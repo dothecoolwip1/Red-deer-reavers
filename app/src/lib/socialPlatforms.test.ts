@@ -235,6 +235,11 @@ describe("posting", () => {
     expect(r.note).toMatch(/drafts/);
     expect(JSON.parse(calls[1].body)).toEqual({ source_info: { source: "FILE_UPLOAD", video_size: 4, chunk_size: 4, total_chunk_count: 1 } });
   });
+  it("TikTok: a generic message carries TikTok's error code", async () => {
+    const { ctx } = fake([["POST", "https://open.tiktokapis.com/v2/post/publish/creator_info/query/", { error: { code: "spam_risk_too_many_posts", message: "Please review our integration guidelines" } }, 403]]);
+    const e = await publish(ctx, "tiktok", cfg, post({ media: [video] }), { external_id: "o", name: "R" }, tok).catch(x => x);
+    expect(e.message).toBe("TikTok: Please review our integration guidelines (spam_risk_too_many_posts)");
+  });
   it("TikTok: an error code in the body is an error", async () => {
     const { ctx } = fake([["POST", "https://open.tiktokapis.com/v2/post/publish/creator_info/query/", { error: { code: "access_token_invalid", message: "The access token is invalid" } }, 401]]);
     const e = await publish(ctx, "tiktok", cfg, post({ media: [video] }), { external_id: "o", name: "R" }, tok).catch(x => x);
