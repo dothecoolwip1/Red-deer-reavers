@@ -101,7 +101,9 @@ async function call<T = Record<string, unknown>>(ctx: Ctx, label: string, url: s
   const reconnect = res.status === 401 || code === 190 || code === "access_token_invalid" || err === "invalid_grant"
     || body.error === "AuthenticationRequired" || body.error === "ExpiredToken" || body.error === "InvalidToken";
   const retry = !reconnect && (res.status >= 500 || res.status === 429 || code === 1 || code === 2 || code === 4 || code === 17 || code === 32 || code === 613);
-  throw new PlatformError(`${label}: ${said}`, reconnect, retry);
+  // TikTok's message is often generic ("Please review our integration guidelines"); its code says what actually went wrong.
+  const detail = typeof code === "string" && code !== "ok" && !said.includes(code) ? ` (${code})` : "";
+  throw new PlatformError(`${label}: ${said}${detail}`, reconnect, retry);
 }
 
 async function bytes(ctx: Ctx, url: string): Promise<ArrayBuffer> {
