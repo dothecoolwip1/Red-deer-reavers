@@ -96,7 +96,9 @@ $$);
 ```
 
 Each run posts up to 6 accounts' worth of what's due (more goes out 5 minutes later), refreshes the numbers on recent
-posts, and renews Instagram keys before they run out. A post scheduled for 10:00 goes out between 10:00 and 10:05.
+posts, and renews Instagram keys before they run out. Each post from the last 30 days is checked about every 30 minutes;
+when it was deleted on Facebook, Instagram, YouTube, Bluesky or Discord, that copy leaves the app, and the post goes once
+none of its copies are still up. X (paid per read) and TikTok (drafts have no id) can't be checked: use Delete in the app. A post scheduled for 10:00 goes out between 10:00 and 10:05.
 "Post now" in the app doesn't wait for the schedule. To stop it: `select cron.unschedule('reavers-social-every-5-min');`
 
 ## 4. Each platform

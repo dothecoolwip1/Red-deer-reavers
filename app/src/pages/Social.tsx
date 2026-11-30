@@ -40,13 +40,23 @@ export function Social() {
   const [busy, setBusy] = useState(false);
   const run = useAction();
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (quiet = false) => {
     try {
       const [a, p] = await Promise.all([store.social.accounts(), store.social.posts()]);
       setAccounts(a); setData(p);
-    } catch (e) { toast(errorText(e), true); setAccounts(null); setData({ posts: [], targets: [] }); }
+    } catch (e) {
+      if (quiet) return; // a missed background refresh keeps what's on screen
+      toast(errorText(e), true); setAccounts(null); setData({ posts: [], targets: [] });
+    }
   }, [store, toast]);
   useEffect(() => { void load(); store.social.status().then(setStatus, () => setStatus(null)); }, [load, store]);
+  // Keep the list current: posting, numbers and posts deleted on the platforms all change in the background.
+  useEffect(() => {
+    const tick = () => { if (document.visibilityState === "visible") void load(true); };
+    const id = window.setInterval(tick, 60_000);
+    document.addEventListener("visibilitychange", tick);
+    return () => { window.clearInterval(id); document.removeEventListener("visibilitychange", tick); };
+  }, [load]);
 
   // Coming back from a platform's sign-in page.
   useEffect(() => {

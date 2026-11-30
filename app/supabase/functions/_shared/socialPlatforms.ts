@@ -38,7 +38,7 @@ export type Ctx = { fetch: typeof fetch; wait: (ms: number) => Promise<void>; no
 
 /** A platform said no. reconnect: the keys are no good any more, someone has to connect the account again. retry: worth trying later. */
 export class PlatformError extends Error {
-  constructor(message: string, public reconnect = false, public retry = true) { super(message); }
+  constructor(message: string, public reconnect = false, public retry = true, public gone = false) { super(message); }
 }
 
 // ------------------------------------------------------------------ what's set up
@@ -103,7 +103,9 @@ async function call<T = Record<string, unknown>>(ctx: Ctx, label: string, url: s
   const retry = !reconnect && (res.status >= 500 || res.status === 429 || code === 1 || code === 2 || code === 4 || code === 17 || code === 32 || code === 613);
   // TikTok's message is often generic ("Please review our integration guidelines"); its code says what actually went wrong.
   const detail = typeof code === "string" && code !== "ok" && !said.includes(code) ? ` (${code})` : "";
-  throw new PlatformError(`${label}: ${said}${detail}`, reconnect, retry);
+  // The post itself no longer exists: Meta's "object does not exist" (100/33), Discord's "Unknown Message" (10008).
+  const gone = (code === 100 && (err as Record<string, unknown>)?.error_subcode === 33) || body.code === 10008;
+  throw new PlatformError(`${label}: ${said}${detail}`, reconnect, retry && !gone, gone);
 }
 
 async function bytes(ctx: Ctx, url: string): Promise<ArrayBuffer> {
@@ -571,8 +573,23 @@ async function discord(ctx: Ctx, post: PostDraft, t: Token): Promise<Published> 
 
 // ------------------------------------------------------------------ likes, comments and views
 
-/** Numbers for one live post, or null where the platform doesn't give them here (X charges per read; TikTok and Discord don't share them). */
-export async function stats(ctx: Ctx, p: Platform, c: Config, externalId: string, t: Token): Promise<PostStats | null> {
+/** Platforms where the app can tell that a post was deleted there. X charges per read; TikTok gives no id for drafts. */
+export const CHECKABLE: Platform[] = ["facebook", "instagram", "youtube", "bluesky", "discord"];
+
+/**
+ * Numbers for one live post, or null where the platform doesn't give them here (X charges per read; TikTok and Discord
+ * don't share them). "gone" when the platform says the post was deleted there.
+ */
+export async function stats(ctx: Ctx, p: Platform, c: Config, externalId: string, t: Token): Promise<PostStats | null | "gone"> {
+  try {
+    return await readStats(ctx, p, c, externalId, t);
+  } catch (e) {
+    if (e instanceof PlatformError && e.gone) return "gone";
+    throw e;
+  }
+}
+
+async function readStats(ctx: Ctx, p: Platform, c: Config, externalId: string, t: Token): Promise<PostStats | null | "gone"> {
   switch (p) {
     case "facebook": {
       const r = await call<{ reactions?: { summary?: { total_count?: number } }; comments?: { summary?: { total_count?: number } }; shares?: { count?: number } }>(
@@ -586,14 +603,22 @@ export async function stats(ctx: Ctx, p: Platform, c: Config, externalId: string
     case "youtube": {
       const r = await call<{ items?: { statistics: { viewCount?: string; likeCount?: string; commentCount?: string } }[] }>(
         ctx, "YouTube", `https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${encodeURIComponent(externalId)}`, { headers: { Authorization: `Bearer ${t.access_token}` } });
-      const s = r.items?.[0]?.statistics;
-      return s ? { views: Number(s.viewCount ?? 0), likes: Number(s.likeCount ?? 0), comments: Number(s.commentCount ?? 0) } : null;
+      // A deleted video simply isn't in the list.
+      if (!r.items?.length) return "gone";
+      const s = r.items[0].statistics;
+      return { views: Number(s.viewCount ?? 0), likes: Number(s.likeCount ?? 0), comments: Number(s.commentCount ?? 0) };
     }
     case "bluesky": {
       const r = await call<{ posts?: { likeCount?: number; replyCount?: number; repostCount?: number; quoteCount?: number }[] }>(
         ctx, "Bluesky", `${BSKY_PUBLIC}/app.bsky.feed.getPosts?uris=${encodeURIComponent(externalId)}`);
       const s = r.posts?.[0];
-      return s ? { likes: s.likeCount ?? 0, comments: s.replyCount ?? 0, shares: (s.repostCount ?? 0) + (s.quoteCount ?? 0) } : null;
+      if (!s) return "gone";
+      return { likes: s.likeCount ?? 0, comments: s.replyCount ?? 0, shares: (s.repostCount ?? 0) + (s.quoteCount ?? 0) };
+    }
+    case "discord": {
+      // Only checks the message is still there; a deleted message answers "Unknown Message".
+      await call(ctx, "Discord", `${t.access_token}/messages/${encodeURIComponent(externalId)}`);
+      return null;
     }
     default:
       return null;
