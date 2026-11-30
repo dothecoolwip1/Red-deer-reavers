@@ -51,6 +51,7 @@ export default () => `${head({
 
     <h2>The club's social media</h2>
     <p>The Reavers app lets the executive post to the club's own accounts on Facebook, Instagram, YouTube, TikTok, X, Bluesky and Discord. Posts must follow each platform's own rules. Only people the executive allows can use it, and they post on the club's behalf.</p>
+    <p><strong>YouTube.</strong> The app uses YouTube API Services to upload videos to the club's YouTube channel. By using that part of the app you agree to be bound by the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a>. How Google handles data is covered by the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>, and our <a href="privacy.html">privacy policy</a> explains what the app keeps and how to remove its access.</p>
 
     <h2>No warranty</h2>
     <p>We run the website and the app as volunteers and do our best to keep them working and accurate, but they're provided as they are, without any guarantee. To the extent the law allows, the club isn't liable for losses from using them or from them being unavailable.</p>
