@@ -11,6 +11,7 @@ export default () => {
     title: "Donate | Red Deer Reavers",
     description: "Support the Red Deer Reavers, Central Alberta's armoured combat club. Donate any amount online through Square to pay for loaner armour, training space and tournament travel.",
     page: "donate",
+    path: "/donate",
     ogImage: 14,
     extra: `\n  <link rel="stylesheet" href="assets/store.css?v=${V}">`
   })}${header("donate")}

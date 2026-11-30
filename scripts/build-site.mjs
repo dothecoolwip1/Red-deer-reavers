@@ -27,6 +27,8 @@ const generatedGallery = path.join(out, "assets", "generated", "gallery");
 const generatedQr = path.join(out, "assets", "generated", "qr");
 await fs.mkdir(generatedGallery, { recursive: true });
 await fs.mkdir(generatedQr, { recursive: true });
+const generatedOg = path.join(out, "assets", "generated", "og");
+await fs.mkdir(generatedOg, { recursive: true });
 
 const galleryDir = path.join(root, "assets", "gallery");
 const galleryFiles = (await fs.readdir(galleryDir))
@@ -58,6 +60,13 @@ for (const filename of galleryFiles) {
       height: actualHeight
     };
   }
+
+  // Link-preview image (Facebook, Instagram DMs, Discord, iMessage, Google): 1200x630 JPG, the size and format every app accepts.
+  await sharp(source)
+    .rotate()
+    .resize({ width: 1200, height: 630, fit: "cover", position: sharp.strategy.attention })
+    .jpeg({ quality: 82, mozjpeg: true })
+    .toFile(path.join(generatedOg, `image-${String(number).padStart(2, "0")}.jpg`));
 
   manifest.push({
     index: number,
@@ -106,6 +115,28 @@ for (const file of htmlFiles) {
   await fs.writeFile(target, html);
 }
 
+// robots.txt and sitemap.xml. The sitemap lists every page that has a canonical address and is not marked noindex,
+// so a new page shows up as soon as its scripts/pages source passes a `path` to head().
+const sitemapUrls = [];
+for (const file of htmlFiles.sort()) {
+  const html = await fs.readFile(path.join(out, file), "utf8");
+  if (/<meta name="robots" content="[^"]*noindex/i.test(html)) continue;
+  const canonical = html.match(/<link rel="canonical" href="(https:\/\/[^"]+)"/)?.[1];
+  if (canonical) sitemapUrls.push(canonical);
+}
+await fs.writeFile(path.join(out, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapUrls.map(url => `  <url><loc>${url}</loc></url>`).join("\n")}
+</urlset>
+`);
+await fs.writeFile(path.join(out, "robots.txt"), `User-agent: *
+Allow: /
+Disallow: /app/
+Disallow: /members-t
+
+Sitemap: ${siteUrl}sitemap.xml
+`);
+
 const fontFiles = [
   ["@fontsource-variable/grenze-gotisch", "grenze-gotisch-latin-wght-normal.woff2"],
   ["@fontsource-variable/cinzel", "cinzel-latin-wght-normal.woff2"],
@@ -137,4 +168,4 @@ try {
   console.warn("Reavers app not built (run npm run build:app); /app/ is left out of this build.");
 }
 
-console.log(`Built Reavers site: ${manifest.length} gallery images optimized, ${Object.keys(qrTargets).length} QR codes generated.`);
+console.log(`Built Reavers site: ${manifest.length} gallery images optimized, ${Object.keys(qrTargets).length} QR codes generated, ${sitemapUrls.length} pages in sitemap.xml.`);

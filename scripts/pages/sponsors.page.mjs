@@ -11,9 +11,10 @@ const TIERS = [
 
 export const file = "sponsors.html";
 export default () => `${head({
-  title: "Sponsors | Red Deer Reavers",
+  title: "Sponsor Local Armoured Combat | Red Deer Reavers",
   description: "Sponsor the Red Deer Reavers, Central Alberta's armoured combat team. Gold, Silver, Bronze and in-kind sponsorships, and the local businesses who back us.",
   page: "sponsors",
+  path: "/sponsors",
   ogImage: 14,
   extra: `\n  <link rel="stylesheet" href="sponsors.css?v=${V}">`
 })}${header("sponsors", { cta: ["#become", "Sponsor us"] })}

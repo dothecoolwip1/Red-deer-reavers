@@ -2,9 +2,10 @@ import { head, header, footer, dock, scripts, photo, icon, SOCIAL, BOS_SITE } fr
 
 export const file = "events.html";
 export default () => `${head({
-  title: "Events | Red Deer Reavers",
+  title: "Buhurt Tournaments and Events | Red Deer Reavers",
   description: "Red Deer Reavers tournaments, demonstrations, public appearances and results. Add events to your calendar and follow the team's tournament record from BuhurtOS.",
   page: "events",
+  path: "/events",
   ogImage: 22,
   extra: `\n  <script src="vendor/add-to-calendar-button/dist/atcb.min.js" defer></script>`
 })}${header("events", { cta: ["community.html#book", "Book us"] })}

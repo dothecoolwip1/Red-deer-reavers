@@ -5,6 +5,7 @@ export default () => `${head({
   title: "About the Guild | Red Deer Reavers",
   description: "The Red Deer Reavers Guild: a registered nonprofit for historical armoured combat in Central Alberta. Our roadmap, membership, volunteering and sponsorship.",
   page: "about",
+  path: "/about",
   ogImage: 14
 })}${header("about", { cta: ["members.html", "Members"] })}
 <main id="content">

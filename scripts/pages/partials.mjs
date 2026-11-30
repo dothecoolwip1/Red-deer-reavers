@@ -40,8 +40,38 @@ export const heroPicture = (portrait, landscape, { posPortrait = "50% 30%", posL
   return `<picture><source media="(orientation: portrait)" srcset="${set(portrait)}" sizes="100vw"><img src="assets/generated/gallery/image-${String(landscape).padStart(2, "0")}-1600.webp" srcset="${set(landscape)}" sizes="100vw" alt="" fetchpriority="high" decoding="async" style="--pos-portrait:${posPortrait};--pos-landscape:${posLandscape}"></picture>`;
 };
 
-export const head = ({ title, description, page, ogImage = 14, extra = "" }) => `<!doctype html>
-<html lang="en">
+export const SITE = "https://reddeerreavers.com";
+
+/** Who the club is, for search engines (schema.org JSON-LD). Shown on the home page. */
+export const orgJsonLd = () => JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": ["SportsOrganization", "NGO"],
+      "@id": `${SITE}/#club`,
+      name: "Red Deer Reavers",
+      alternateName: "Red Deer Reavers Guild",
+      description: "Central Alberta's full-contact armoured combat (buhurt) club. Medieval combat as a modern sport, in Red Deer, Alberta.",
+      url: `${SITE}/`,
+      logo: `${SITE}/assets/icon-512.png`,
+      image: `${SITE}/assets/generated/og/image-14.jpg`,
+      email: "info@reddeerreavers.com",
+      sport: ["Buhurt", "Armoured combat", "Historical medieval battle"],
+      areaServed: [{ "@type": "City", name: "Red Deer" }, { "@type": "AdministrativeArea", name: "Central Alberta" }],
+      address: { "@type": "PostalAddress", addressLocality: "Red Deer", addressRegion: "AB", addressCountry: "CA" },
+      location: { "@type": "Place", name: "Springbrook Archery Centre", address: { "@type": "PostalAddress", addressLocality: "Springbrook", addressRegion: "AB", addressCountry: "CA" } },
+      sameAs: Object.values(SOCIAL)
+    },
+    { "@type": "WebSite", "@id": `${SITE}/#website`, url: `${SITE}/`, name: "Red Deer Reavers", inLanguage: "en-CA", publisher: { "@id": `${SITE}/#club` } }
+  ]
+}).replace(/</g, "\\u003c");
+
+/**
+ * path: the page's public address ("/" or "/team"), used for the canonical link, og:url and the sitemap.
+ * Leave it out for pages that should not have one (fighter.html?id=… and redirect stubs).
+ */
+export const head = ({ title, description, page, ogImage = 14, ogAlt = "Red Deer Reavers fighters in armour", path, jsonLd = "", extra = "" }) => `<!doctype html>
+<html lang="en-CA">
 <head>
   <meta charset="utf-8">
   <script>/* One address for the team site: old copies (GitHub Pages, *.vercel.app, www) go to the same page on reddeerreavers.com. */(function(l){var h=l.hostname;if(/(^|\\.)github\\.io$/.test(h)||h==="red-deer-reavers.vercel.app"||h==="reavers-site.vercel.app"||h==="www.reddeerreavers.com")l.replace("https://reddeerreavers.com"+l.pathname.replace(/^\\/(Red-deer-reavers|Reavers-Site)(?=\\/|$)/i,"")+l.search+l.hash)})(location)</script>
@@ -52,9 +82,17 @@ export const head = ({ title, description, page, ogImage = 14, extra = "" }) => 
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/generated/gallery/image-${String(ogImage).padStart(2, "0")}-1200.webp">
+  <meta property="og:site_name" content="Red Deer Reavers">
+  <meta property="og:locale" content="en_CA">${path ? `
+  <meta property="og:url" content="${SITE}${path}">
+  <link rel="canonical" href="${SITE}${path}">` : ""}
+  <meta property="og:image" content="${SITE}/assets/generated/og/image-${String(ogImage).padStart(2, "0")}.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${ogAlt}">
   <meta name="twitter:card" content="summary_large_image">
-  <title>${title}</title>
+  <title>${title}</title>${jsonLd ? `
+  <script type="application/ld+json">${jsonLd}</script>` : ""}
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/crest-96.webp" type="image/webp">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">

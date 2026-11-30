@@ -11,6 +11,7 @@ export default () => `${head({
   title: "Privacy policy | Red Deer Reavers",
   description: "What the Red Deer Reavers Guild collects on reddeerreavers.com, the members area and the Reavers app, why, who it's shared with, and how to see or delete it.",
   page: "privacy",
+  path: "/privacy",
   extra: `
   <style>
     .legal{padding:calc(var(--header-h) + 48px) 0 64px}

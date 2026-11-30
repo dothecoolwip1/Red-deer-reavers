@@ -2,9 +2,10 @@ import { head, header, footer, dock, scripts, photo, icon, socialLinks } from ".
 
 export const file = "community.html";
 export default () => `${head({
-  title: "Community | Red Deer Reavers",
+  title: "Book a Medieval Combat Demo | Red Deer Reavers",
   description: "Book the Red Deer Reavers for armoured combat demonstrations, schools, homeschool groups, festivals, birthdays, markets and community events in Central Alberta.",
   page: "community",
+  path: "/community",
   ogImage: 18
 })}${header("community", { cta: ["#book", "Book us"] })}
 <main id="content">
