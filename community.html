@@ -26,7 +26,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="vendor/fonts/grenze-gotisch-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/cinzel-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=30">
+  <link rel="stylesheet" href="styles.css?v=31">
 </head>
 <body data-page="community">
 <a class="skip-link" href="#content">Skip to content</a>
@@ -37,9 +37,18 @@
       <img src="assets/crest-96.webp" alt="" width="52" height="52">
       <span class="brand-word"><strong>Reavers</strong><small>Red Deer · Alberta</small></span>
     </a>
-    <nav class="main-nav" aria-label="Primary"><a href="team.html">Team</a><a href="training.html">Training</a><a href="events.html">Events</a><a href="community.html" aria-current="page">Community</a><a href="media.html" class="nav-wide">Media</a><a href="social.html">Social</a><a href="store.html">Store</a><a href="members.html">Members</a></nav>
-    <a class="btn btn-ember btn-sm header-cta" href="#book">Book us</a>
+    <nav class="main-nav" aria-label="Primary"><a href="team.html">Team</a><a href="training.html">Training</a><a href="events.html">Events</a><a href="community.html" aria-current="page">Community</a><a href="media.html" class="nav-wide">Media</a><a href="social.html" class="nav-mid">Social</a><a href="store.html">Store</a><a href="members.html" class="nav-mid">Members</a></nav>
+    <div class="header-actions">
+      <a class="btn btn-royal btn-sm header-donate" href="donate.html"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#heart"></use></svg><span>Donate</span></a>
+      <a class="btn btn-ember btn-sm header-cta" href="#book">Book us</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle><span class="menu-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr-only">Menu</span></button>
+    </div>
   </div>
+  <nav class="menu-sheet" id="site-menu" aria-label="All pages" hidden data-menu>
+    <div class="shell">
+      <ul><li><a href="index.html">Home</a></li><li><a href="team.html">Team</a></li><li><a href="training.html">Training</a></li><li><a href="events.html">Events</a></li><li><a href="community.html" aria-current="page">Community</a></li><li><a href="media.html">Media</a></li><li><a href="social.html">Social</a></li><li><a href="store.html">Store</a></li><li><a href="sponsors.html">Sponsors</a></li><li><a href="donate.html">Donate</a></li><li><a href="about.html">About the guild</a></li><li><a href="members.html">Members</a></li></ul>
+    </div>
+  </nav>
 </header>
 
 <main id="content">
@@ -47,7 +56,7 @@
     <div class="hero-media" aria-hidden="true"><img src="assets/generated/gallery/image-18-1200.webp" srcset="assets/generated/gallery/image-18-360.webp 360w, assets/generated/gallery/image-18-720.webp 720w, assets/generated/gallery/image-18-1200.webp 1200w, assets/generated/gallery/image-18-1600.webp 1600w" sizes="100vw" alt="" fetchpriority="high" decoding="async" style="object-position:50% 35%"></div>
     <div class="shell hero-content">
       <p class="eyebrow">Reavers in the community</p>
-      <h1>Bring the Steel</h1>
+      <h1>Book the Reavers</h1>
       <p class="lede">Schools, homeschool groups, festivals, markets, birthdays, community organizations and event hosts can bring the Reavers beyond the training hall.</p>
       <div class="btn-row" style="margin-top:22px">
         <a class="btn btn-ember" href="#book"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#horn"></use></svg> Start an inquiry</a>
@@ -60,7 +69,7 @@
     <div class="shell">
       <div class="section-head split">
         <div><p class="eyebrow">What we can do</p><h2 id="options-title">More than a fight in armour</h2></div>
-        <p class="lede">Armoured combat gets attention, and a good Reavers appearance gives people context too: demonstrations, equipment, sport education, questions, photos and audience interaction, shaped to fit your group and space.</p>
+        <p class="lede">A Reavers visit is more than a fight in armour: demonstrations, equipment, sport education, questions, photos and audience interaction, shaped to fit your group and space.</p>
       </div>
       <div class="option-grid">
         <article class="plate option featured rivets" data-reveal><span class="numeral">I</span><div><p class="label">Live demonstration</p><h3>Armoured combat</h3><p>Controlled live combat with an explanation of the rules, equipment, safety, tactics and what the audience is watching.</p></div></article>
@@ -75,7 +84,7 @@
     <div class="shell">
       <div class="section-head center">
         <p class="eyebrow">Good fit for</p>
-        <h2 id="fit-title">Community looks different everywhere</h2>
+        <h2 id="fit-title">Who we visit</h2>
         <p class="lede">You do not need to know exactly what to ask for. Tell us what you are planning and who will be there, and we will work out the right format with you.</p>
       </div>
       <div class="fit-grid">
@@ -120,6 +129,12 @@
         <h2 id="book-title">Tell us what you are thinking</h2>
         <p class="lede" style="margin:0 0 18px">You do not need a finished plan. Send the basics and the Reavers will work out whether we are a fit.</p>
         <div class="chip-row"><span class="chip">Central Alberta</span><span class="chip">Schools &amp; groups</span><span class="chip">Public events</span><span class="chip">Partnerships</span></div>
+        <p class="book-reach">Or reach us at <a href="mailto:info@reddeerreavers.com">info@reddeerreavers.com</a>, or message us on:</p>
+        <ul class="social-links" aria-label="Red Deer Reavers on social media">
+  <li><a href="https://www.facebook.com/share/1aCmkpRwdY/" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#facebook"></use></svg><span>Facebook</span></a></li>
+  <li><a href="https://discord.gg/qzcBpnj8z4" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#discord"></use></svg><span>Discord</span></a></li>
+  <li><a href="https://www.instagram.com/reddeerreavers" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#instagram"></use></svg><span>Instagram</span></a></li>
+</ul>
       </div>
       <form class="plate form" data-community-form>
         <div class="form-row">
@@ -150,7 +165,7 @@
         <label>Tell us about it<textarea name="details" rows="5" maxlength="3000" placeholder="What is the event, who is attending, what would you like people to experience, and anything else we should know?"></textarea></label>
         <label class="website-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
         <button class="btn btn-ember btn-block" type="submit">Send inquiry</button>
-        <p class="form-status" data-community-form-status aria-live="polite">Your inquiry goes directly to the Reavers team admin.</p>
+        <p class="form-status" data-community-form-status aria-live="polite">Your message goes straight to the club organizers.</p>
       </form>
     </div>
   </section>
@@ -166,6 +181,7 @@
           <div><strong>Red Deer Reavers</strong><span>Central Alberta Buhurt</span></div>
         </div>
         <p class="footer-motto">Train together · Fight together</p>
+        <a class="btn btn-ember btn-sm footer-donate" href="https://square.link/u/XXDDkFCX" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#heart"></use></svg> Donate now</a>
       </div>
       <div class="footer-cols">
         <div>
@@ -175,6 +191,7 @@
           <a href="training.html">Training</a>
           <a href="training.html#start">Join a practice</a>
           <a href="members.html">Members area</a>
+          <a href="about.html">About the guild</a>
         </div>
         <div>
           <h2 class="footer-h">The Field</h2>
@@ -184,12 +201,14 @@
           <a href="sponsors.html">Sponsors</a>
           <a href="media.html">Media</a>
           <a href="store.html">Merch store</a>
+          <a href="donate.html">Donate</a>
         </div>
         <div>
           <h2 class="footer-h">Follow</h2>
           <a href="social.html"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#horn"></use></svg>All our channels</a>
-          <a href="https://www.instagram.com/red_deer_reavers/" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#instagram"></use></svg>Instagram</a>
-          <a href="https://www.facebook.com/share/1BZE4wGtyz/" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#facebook"></use></svg>Facebook</a>
+          <a href="https://www.facebook.com/share/1aCmkpRwdY/" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#facebook"></use></svg>Facebook</a>
+          <a href="https://discord.gg/qzcBpnj8z4" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#discord"></use></svg>Discord</a>
+          <a href="https://www.instagram.com/reddeerreavers" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#instagram"></use></svg>Instagram</a>
           <a href="mailto:info@reddeerreavers.com"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#quill"></use></svg>Email</a>
         </div>
       </div>
@@ -209,9 +228,9 @@
   <a href="community.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#horn"></use></svg><span>Book</span></a>
 </nav>
 
-<script src="team-data.js?v=30"></script>
-<script src="buhurtos.js?v=30"></script>
-<script src="site-content.js?v=30"></script>
-<script src="app.js?v=30" defer></script>
+<script src="team-data.js?v=31"></script>
+<script src="buhurtos.js?v=31"></script>
+<script src="site-content.js?v=31"></script>
+<script src="app.js?v=31" defer></script>
 </body>
 </html>

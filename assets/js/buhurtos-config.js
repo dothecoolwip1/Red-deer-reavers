@@ -10,7 +10,7 @@ window.BUHURTOS = {
   // The Red Deer Reavers bylaws (PDF in the club's Google Drive), linked from the sign-up and join screens.
   bylawsUrl: 'https://drive.google.com/file/d/1R9EDu7BpUZ1KM790BDNN0iIaXZYtUtCE/view?usp=drivesdk',
   // The club's Discord server (members hub: quick link on Home, button under Club › Executive and contact).
-  discordInvite: 'https://discord.gg/9855ZUE56',
+  discordInvite: 'https://discord.gg/qzcBpnj8z4',
   // More club documents for Club › Documents: { title, href, note (optional), quick: true to also show it in the Home quick links }.
   documents: []
 };

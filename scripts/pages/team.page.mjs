@@ -26,7 +26,7 @@ export default () => `${head({
     <div class="shell">
       <div class="section-head center">
         <p class="eyebrow">Company record</p>
-        <h2 id="record-title">Honours of the Reavers</h2>
+        <h2 id="record-title">Team record</h2>
       </div>
       <div data-team-record>
         <div class="record-grid"><div class="plate skeleton" style="height:96px"></div><div class="plate skeleton" style="height:96px"></div><div class="plate skeleton" style="height:96px"></div><div class="plate skeleton" style="height:96px"></div></div>
@@ -37,7 +37,7 @@ export default () => `${head({
   <section class="section" id="fighters" aria-labelledby="fighters-title">
     <div class="shell">
       <div class="section-head split">
-        <div><p class="eyebrow">The fighters</p><h2 id="fighters-title">Sworn to the banner</h2></div>
+        <div><p class="eyebrow">The fighters</p><h2 id="fighters-title">Meet the fighters</h2></div>
         <p class="lede">Profiles come straight from BuhurtOS, the permanent record for buhurt fighters. Tap a fighter for their disciplines, record and tournament history.</p>
       </div>
       <div class="fighter-grid" data-fighter-grid></div>
@@ -54,7 +54,7 @@ export default () => `${head({
       <div class="steps">
         <article class="step" data-reveal><span class="step-num">I</span><div><h3>Sign in to BuhurtOS</h3><p>Use Google or your email. It takes a minute and it is free.</p></div></article>
         <article class="step" data-reveal data-delay="1"><span class="step-num">II</span><div><h3>Ask to join the Reavers</h3><p>Pick the Red Deer Reavers. The captain gets a notice and approves you.</p></div></article>
-        <article class="step" data-reveal data-delay="2"><span class="step-num">III</span><div><h3>Forge your profile</h3><p>Add a photo, your disciplines, a short bio and your socials. Results fill in as you compete.</p></div></article>
+        <article class="step" data-reveal data-delay="2"><span class="step-num">III</span><div><h3>Fill in your profile</h3><p>Add a photo, your disciplines, a short bio and your socials. Results fill in as you compete.</p></div></article>
       </div>
       <div class="btn-row" style="justify-content:center;margin-top:34px">
         <a class="btn btn-ember" data-bos-link="join" href="${BOS_SITE}/team-manager?join=red-deer-reavers" target="_blank" rel="noopener">${icon("quill")} Create my profile ${icon("external")}</a>

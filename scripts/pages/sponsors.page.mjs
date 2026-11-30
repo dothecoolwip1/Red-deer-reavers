@@ -17,13 +17,13 @@ export default () => `${head({
   path: "/sponsors",
   ogImage: 14,
   extra: `\n  <link rel="stylesheet" href="sponsors.css?v=${V}">`
-})}${header("", { cta: ["#become", "Sponsor us"] })}
+})}${header("sponsors", { cta: ["#become", "Sponsor us"] })}
 <main id="content">
   <section class="page-hero">
     <div class="hero-media" aria-hidden="true">${photo(14, "", { eager: true, pos: "50% 30%" })}</div>
     <div class="shell hero-content">
       <p class="eyebrow">Sponsors &amp; partners</p>
-      <h1>Back the Steel</h1>
+      <h1>Sponsor the Reavers</h1>
       <p class="lede">The Reavers are a volunteer-run nonprofit. Sponsors put loaner armour on new fighters, get the team to tournaments, and bring live armoured combat to schools and festivals across Central Alberta.</p>
       <div class="btn-row" style="margin-top:22px">
         <a class="btn btn-ember" href="#become">${icon("horn")} Become a sponsor</a>
@@ -82,7 +82,7 @@ ${TIERS.map((t, i) => `        <article class="tier tier-${t.tone}" data-reveal$
     <div class="shell book-grid">
       <div>
         <p class="eyebrow">Become a sponsor</p>
-        <h2 id="become-title">Join the shield wall</h2>
+        <h2 id="become-title">Tell us about your business</h2>
         <p class="lede" style="margin:0 0 18px">Tell us a little about your business and what you have in mind. A Reavers organizer will get back to you within a few days. Nothing is final until we agree on the details together.</p>
         <img class="sponsor-crest" src="assets/reavers-logo-transparent.png" alt="Red Deer Reavers logo" width="220" height="220" decoding="async">
       </div>

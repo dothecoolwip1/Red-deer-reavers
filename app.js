@@ -10,6 +10,26 @@
     window.addEventListener("scroll", onScroll, { passive: true });
   }
 
+  // ---------- phone menu: every page, one tap from the header ----------
+  const menuButton = document.querySelector("[data-menu-toggle]");
+  const menu = document.querySelector("[data-menu]");
+  if (menuButton && menu) {
+    const setMenu = open => {
+      menuButton.setAttribute("aria-expanded", String(open));
+      menu.hidden = !open;
+      header?.classList.toggle("menu-open", open);
+    };
+    menuButton.addEventListener("click", () => setMenu(menu.hidden));
+    menu.addEventListener("click", event => { if (event.target.closest("a")) setMenu(false); });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !menu.hidden) { setMenu(false); menuButton.focus(); }
+    });
+    document.addEventListener("click", event => {
+      if (!menu.hidden && !menu.contains(event.target) && !menuButton.contains(event.target)) setMenu(false);
+    });
+    window.matchMedia("(min-width: 760px)").addEventListener("change", event => { if (event.matches) setMenu(false); });
+  }
+
   // ---------- reveal on scroll ----------
   const revealAll = root => {
     const items = (root || document).querySelectorAll("[data-reveal]:not(.is-in)");
@@ -271,7 +291,7 @@
   }
 
   function eventTeaser(event) {
-    if (!event) return `<div class="hub-empty"><strong>No public event confirmed</strong><small>The next tournament or demo appears here once it is locked in.</small></div>`;
+    if (!event) return `<div class="hub-empty"><strong>No public event confirmed</strong><small>The next tournament or demo shows here once it is confirmed.</small></div>`;
     const signup = signupsByEvent.get(String(event.id || ""));
     return `<a class="hub-live" href="${escapeHtml(signup ? signupHref(signup.event_id) : safeHref(event.href || "events.html"))}"><span class="hub-kicker">${escapeHtml(event.date || "Date TBA")}</span><strong>${escapeHtml(event.title || "Upcoming event")}</strong><small>${escapeHtml(event.location || "")}</small></a>`;
   }
@@ -340,7 +360,7 @@
     };
     const renderPast = () => {
       if (bosFailed) pastEl.innerHTML = `<div class="plate empty"><strong>Past events out of reach</strong><p>The event history could not be loaded from BuhurtOS just now. It will be back on the next visit.</p></div>`;
-      else if (!bosPast.length) pastEl.innerHTML = `<div class="plate empty"><strong>No past events yet</strong><p>Once events have finished on BuhurtOS, they are kept here permanently, newest first.</p></div>`;
+      else if (!bosPast.length) pastEl.innerHTML = `<div class="plate empty"><strong>No past events yet</strong><p>Finished events show here, newest first.</p></div>`;
       else pastEl.innerHTML = bosPast.slice(0, limit).map(pastCard).join("");
       if (moreRow) moreRow.hidden = bosPast.length <= limit;
       if (count) count.textContent = bosPast.length ? `${Math.min(limit, bosPast.length)} of ${bosPast.length} shown` : "";
@@ -464,9 +484,9 @@
       <div class="record-grid">
         ${tile(s.events, "Tournaments", 0)}${tile(s.matches, "Fights", 1)}${tile(`${s.wins}–${s.losses}${s.draws ? `–${s.draws}` : ""}`, s.draws ? "Won · Lost · Drawn" : "Won · Lost", 2)}${tile(s.podiums, "Podiums", 3)}
       </div>
-      <div class="medals" data-reveal><span class="medal gold"><i></i>${s.golds}</span><span class="medal silver"><i></i>${s.silvers}</span><span class="medal bronze"><i></i>${s.bronzes}</span></div>
+      <div class="medals" data-reveal><span class="medal gold"><i></i>${s.golds}<span class="sr-only"> gold</span></span><span class="medal silver"><i></i>${s.silvers}<span class="sr-only"> silver</span></span><span class="medal bronze"><i></i>${s.bronzes}<span class="sr-only"> bronze</span></span></div>
       ${s.form.length ? `<div class="form-dots" aria-label="Recent form">${s.form.map(c => `<i class="${c}">${c}</i>`).join("")}</div>` : ""}
-      <p class="muted" style="text-align:center;margin:14px 0 0">${s.matches ? "Official record from BuhurtOS. Test events are never counted." : "The record starts with the team's first BuhurtOS tournament."}</p>`;
+      <p class="muted" style="text-align:center;margin:14px 0 0">${s.matches ? "Official tournament record from BuhurtOS." : "The record starts with the team's first BuhurtOS tournament."}</p>`;
     reveal(recordEl);
   }
 
@@ -588,6 +608,9 @@
   }
 
   if (feedEl) {
+    // Until the Instagram/Facebook sync is switched on there are no posts, so the section stays hidden.
+    const feedSection = feedEl.closest("[data-social-feed-section]");
+    if (feedSection && posts.length) feedSection.hidden = false;
     const filters = document.querySelector("[data-feed-filters]");
     const moreRow = document.querySelector("[data-feed-more-row]");
     const more = document.querySelector("[data-feed-more]");
@@ -597,7 +620,7 @@
       const list = posts.filter(p => source === "all" || p.source === source);
       feedEl.innerHTML = list.length
         ? list.slice(0, limit).map((p, i) => postCard(p, i, false)).join("")
-        : `<div class="plate empty"><strong>${posts.length ? `Nothing from ${escapeHtml(LABEL[source] || "there")} yet` : "Fresh posts are on the way"}</strong><p>The newest photos from our Instagram and Facebook appear here automatically. Until then, follow along on <a href="https://www.instagram.com/red_deer_reavers/" target="_blank" rel="noopener">Instagram</a> and <a href="https://www.facebook.com/share/1BZE4wGtyz/" target="_blank" rel="noopener">Facebook</a>.</p></div>`;
+        : `<div class="plate empty"><strong>${posts.length ? `Nothing from ${escapeHtml(LABEL[source] || "there")} yet` : "Fresh posts are on the way"}</strong><p>The newest photos from our Instagram and Facebook appear here automatically. Until then, follow along on <a href="https://www.instagram.com/reddeerreavers" target="_blank" rel="noopener">Instagram</a> and <a href="https://www.facebook.com/share/1aCmkpRwdY/" target="_blank" rel="noopener">Facebook</a>.</p></div>`;
       if (moreRow) moreRow.hidden = list.length <= limit;
       reveal(feedEl);
     };

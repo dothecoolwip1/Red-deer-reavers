@@ -33,20 +33,11 @@ export default () => `${head({
   <section class="section-tight" id="war-table" aria-labelledby="war-title">
     <div class="shell">
       <div class="section-head split">
-        <div><p class="eyebrow">The war table</p><h2 id="war-title">What’s happening now</h2></div>
+        <div><p class="eyebrow">This week</p><h2 id="war-title">What’s happening now</h2></div>
         <a class="text-link head-link" href="events.html">Full schedule ${icon("arrow")}</a>
       </div>
       <div class="war-grid">
         <article class="plate plate-ember rivets war-card" data-reveal>
-          <div class="war-top"><span class="label"><i class="pulse" aria-hidden="true"></i> AGM vote</span><span class="war-date">Sun Oct 18 · 5:30 PM</span></div>
-          <h3>Vote at the AGM</h3>
-          <p>Members vote on their phone in the members area. Ballots are secret: nobody sees how you voted.</p>
-          <div class="war-actions">
-            <a class="text-link" href="members.html?view=agm">Sign in to vote ${icon("arrow")}</a>
-            <a class="text-link" href="agm.html">About the AGM ${icon("arrow")}</a>
-          </div>
-        </article>
-        <article class="plate rivets war-card" data-reveal>
           <div class="war-top"><span class="label"><i class="pulse" aria-hidden="true"></i> Next practice</span><span class="war-date" data-next-practice-date>Weekly</span></div>
           <h3 data-next-practice-title>Sunday practice</h3>
           <p data-next-practice-meta>5:00 PM to 8:00 PM · Springbrook Archery Centre</p>
@@ -95,8 +86,8 @@ export default () => `${head({
   <section class="section" aria-labelledby="fighters-title">
     <div class="shell">
       <div class="section-head split">
-        <div><p class="eyebrow">The fighters</p><h2 id="fighters-title">Sworn to the banner</h2></div>
-        <p class="lede">Every profile is pulled live from BuhurtOS. Records, disciplines and photos stay current as the fighters update them.</p>
+        <div><p class="eyebrow">The fighters</p><h2 id="fighters-title">Meet the fighters</h2></div>
+        <p class="lede">The people who train and compete with the club. Tap a fighter for their disciplines and tournament record.</p>
       </div>
       <div class="fighter-rail" data-fighter-rail></div>
       <div class="btn-row" style="margin-top:26px">
@@ -150,7 +141,7 @@ export default () => `${head({
   <section class="section" aria-labelledby="gallery-title">
     <div class="shell">
       <div class="section-head split">
-        <div><p class="eyebrow">From the rail</p><h2 id="gallery-title">Steel in motion</h2></div>
+        <div><p class="eyebrow">From the rail</p><h2 id="gallery-title">Practice and tournament photos</h2></div>
         <a class="text-link head-link" href="media.html">Open the gallery ${icon("arrow")}</a>
       </div>
       <div class="mosaic">
@@ -177,8 +168,8 @@ export default () => `${head({
   <section class="section parchment" aria-labelledby="news-title">
     <div class="shell">
       <div class="section-head center">
-        <p class="eyebrow">Proclamations</p>
-        <h2 id="news-title">From the team board</h2>
+        <p class="eyebrow">Club news</p>
+        <h2 id="news-title">What’s new with the Reavers</h2>
       </div>
       <div class="news-grid" data-team-updates></div>
     </div>
@@ -188,7 +179,7 @@ export default () => `${head({
     <div class="call-media" aria-hidden="true">${photo(7, "", { sizes: "100vw" })}</div>
     <div class="shell">
       <p class="eyebrow">Schools · Festivals · Markets · Birthdays</p>
-      <h2 id="call-title">Bring the steel<br>to your people</h2>
+      <h2 id="call-title">Book an armoured<br>combat demo</h2>
       <p class="lede">Live armoured combat demonstrations, armour up close, and fighters to meet. We shape the visit around your audience and space.</p>
       <div class="btn-row">
         <a class="btn btn-ember" href="community.html#book">${icon("horn")} Book the Reavers</a>

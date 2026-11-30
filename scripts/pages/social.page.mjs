@@ -14,7 +14,7 @@ export default () => `${head({
     <div class="shell hero-content">
       <p class="eyebrow">Every channel, one place</p>
       <h1>Social</h1>
-      <p class="lede">Follow the Reavers wherever you are. Photos from our latest posts land on this page automatically.</p>
+      <p class="lede">Practice updates, event news and photos. Pick the channel you already use.</p>
     </div>
   </section>
 
@@ -25,7 +25,7 @@ export default () => `${head({
         <a class="plate channel-card ig rivets" href="${SOCIAL.instagram}" target="_blank" rel="noopener" data-reveal>
           <span class="channel-icon">${icon("instagram")}</span>
           <span class="label">Instagram</span>
-          <strong>@red_deer_reavers</strong>
+          <strong>@reddeerreavers</strong>
           <p>Fight photos, practice clips and tournament-day stories.</p>
           <span class="text-link">Follow ${icon("external")}</span>
         </a>
@@ -36,11 +36,18 @@ export default () => `${head({
           <p>Event announcements, photo albums and community news.</p>
           <span class="text-link">Follow ${icon("external")}</span>
         </a>
+        <a class="plate channel-card dc rivets" href="${SOCIAL.discord}" target="_blank" rel="noopener" data-reveal data-delay="2">
+          <span class="channel-icon">${icon("discord")}</span>
+          <span class="label">Discord</span>
+          <strong>Reavers server</strong>
+          <p>Chat with the crew, ask about practice and find rides to events.</p>
+          <span class="text-link">Join the server ${icon("external")}</span>
+        </a>
         <a class="plate channel-card bos" href="${BOS_SITE}/teams/red-deer-reavers" target="_blank" rel="noopener" data-reveal data-delay="2">
           <span class="channel-icon">${icon("shield")}</span>
           <span class="label">BuhurtOS</span>
           <strong>Fighter records</strong>
-          <p>Our fighters, results and tournament history, kept permanently.</p>
+          <p>Our fighters, results and tournament history.</p>
           <span class="text-link">View the team ${icon("external")}</span>
         </a>
         <a class="plate channel-card mail" href="mailto:info@reddeerreavers.com" data-reveal data-delay="3">
@@ -54,7 +61,7 @@ export default () => `${head({
     </div>
   </section>
 
-  <section class="section" aria-labelledby="feed-title">
+  <section class="section" aria-labelledby="feed-title" data-social-feed-section hidden>
     <div class="shell">
       <div class="section-head split">
         <div><p class="eyebrow">From our posts</p><h2 id="feed-title">Fresh from the feed</h2></div>
@@ -75,12 +82,12 @@ export default () => `${head({
       <div data-reveal>
         <p class="eyebrow">Caught us on camera?</p>
         <h2 id="tag-title">Tag the Reavers</h2>
-        <p class="illuminated">Took photos at a tournament, demo or market? Tag @red_deer_reavers on Instagram or the Red Deer Reavers page on Facebook. When we share it, it can end up right here on the site.</p>
+        <p class="illuminated">Took photos at a tournament, demo or market? Tag @reddeerreavers on Instagram or the Red Deer Reavers page on Facebook. When we share it, it can end up right here on the site.</p>
       </div>
       <div class="pillars">
-        <article class="pillar" data-reveal data-delay="1"><span class="sigil">${icon("instagram")}</span><div><h3>Instagram</h3><p>Tag @red_deer_reavers in your post or story.</p></div></article>
+        <article class="pillar" data-reveal data-delay="1"><span class="sigil">${icon("instagram")}</span><div><h3>Instagram</h3><p>Tag @reddeerreavers in your post or story.</p></div></article>
         <article class="pillar" data-reveal data-delay="2"><span class="sigil">${icon("facebook")}</span><div><h3>Facebook</h3><p>Tag the Red Deer Reavers page or post in the comments of our event.</p></div></article>
-        <article class="pillar" data-reveal data-delay="3"><span class="sigil">${icon("frame")}</span><div><h3>The gallery</h3><p>Synced photos also join the <a href="media.html">Media gallery</a>.</p></div></article>
+        <article class="pillar" data-reveal data-delay="3"><span class="sigil">${icon("frame")}</span><div><h3>The gallery</h3><p>More photos from practices and tournaments are in the <a href="media.html">Media gallery</a>.</p></div></article>
       </div>
     </div>
   </section>
@@ -90,7 +97,7 @@ export default () => `${head({
     <div class="shell">
       <p class="eyebrow">See it in person</p>
       <h2 id="call-title">Come to a practice</h2>
-      <p class="lede">The feed is good. The real thing is louder. Watch a practice or try it yourself.</p>
+      <p class="lede">Photos only go so far. Come watch a practice, or try one yourself.</p>
       <div class="btn-row"><a class="btn btn-ember" href="training.html#start">${icon("swords")} Join a practice</a><a class="btn" href="events.html">${icon("banner")} Upcoming events</a></div>
     </div>
   </section>

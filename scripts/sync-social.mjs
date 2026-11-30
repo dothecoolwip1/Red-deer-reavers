@@ -25,8 +25,8 @@ const maxImagesPerPost = 6;
 const version = (process.env.META_GRAPH_VERSION || "").trim().replace(/^\/|\/$/g, "");
 const v = version ? `${version}/` : "";
 const ACCOUNTS = {
-  instagram: { label: "Instagram", handle: "@red_deer_reavers", url: "https://www.instagram.com/red_deer_reavers/" },
-  facebook: { label: "Facebook", handle: "Red Deer Reavers", url: "https://www.facebook.com/share/1BZE4wGtyz/" }
+  instagram: { label: "Instagram", handle: "@reddeerreavers", url: "https://www.instagram.com/reddeerreavers" },
+  facebook: { label: "Facebook", handle: "Red Deer Reavers", url: "https://www.facebook.com/share/1aCmkpRwdY/" }
 };
 
 const log = message => console.log(message);

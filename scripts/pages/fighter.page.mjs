@@ -13,7 +13,7 @@ export default () => `${head({
       <div class="shell">
         <div class="shield lg skeleton" style="margin:0 auto 18px" aria-hidden="true"><div class="shield-inner"></div></div>
         <p class="eyebrow">Fighter profile</p>
-        <h1>Summoning…</h1>
+        <h1>Loading…</h1>
         <p class="lede" style="margin:0 auto">Loading this fighter’s record from BuhurtOS.</p>
       </div>
     </section>

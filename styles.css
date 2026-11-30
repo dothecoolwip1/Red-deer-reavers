@@ -239,6 +239,12 @@ a.plate:active{transform:translateY(-1px);transition-duration:60ms}
 .brand:active{transform:scale(.98)}
 .main-nav{display:none}
 .header-cta{display:inline-flex}
+.header-actions{display:flex;align-items:center;gap:8px}
+.header-donate .icon{width:1.2em;height:1.2em}
+@media (max-width:419px){
+  .header-donate{padding-inline:.85em}
+  .header-donate span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+}
 
 /* ---------- mobile dock ---------- */
 .dock{
@@ -502,6 +508,14 @@ a.plate:active{transform:translateY(-1px);transition-duration:60ms}
 .footer-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:36px;padding-top:20px;border-top:1px solid rgba(214,168,76,.14);color:var(--bone-mute);font-size:.88rem}
 .footer-base a{color:var(--bone-dim)}
 .powered{display:inline-flex;align-items:center;gap:6px}
+.footer-donate{margin-top:18px}
+
+/* ---------- social links (Facebook, Discord, Instagram) ---------- */
+.social-links{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+.social-links a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid rgba(214,168,76,.3);border-radius:2px;background:rgba(9,7,10,.55);color:var(--bone);font-family:var(--font-caps);font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;transition:border-color var(--dur-1) var(--ease),color var(--dur-1) var(--ease),transform var(--dur-1) var(--ease)}
+.social-links a:hover{color:var(--ember-hi);border-color:rgba(214,168,76,.6);transform:translateY(-2px)}
+.social-links .icon{width:20px;height:20px}
+.book-reach{margin:22px 0 12px;color:var(--bone-dim)}
 
 /* ---------- forms ---------- */
 .form{display:grid;gap:16px;padding:24px 20px}
@@ -806,6 +820,7 @@ add-to-calendar-button{--btn-background:var(--iron-700);--btn-text:var(--bone);-
 .channel-icon .icon{width:28px;height:28px;margin-top:-6px}
 .channel-card.ig .channel-icon{background:linear-gradient(160deg,#feda75 0%,#fa7e1e 30%,#d62976 60%,#962fbf 85%,#4f5bd5 100%)}
 .channel-card.fb .channel-icon{background:linear-gradient(180deg,#3b82f6,#1d4ed8)}
+.channel-card.dc .channel-icon{background:linear-gradient(180deg,#7b86ff,#5865f2)}
 .channel-card.bos .channel-icon{background:linear-gradient(90deg,var(--royal) 0 50%,var(--ember-lo) 50% 100%)}
 .channel-card.mail .channel-icon{background:linear-gradient(180deg,var(--gilt-hi),var(--gilt-lo));color:var(--iron-950)}
 .channel-card.ig .label{color:#fa7e1e}
@@ -855,7 +870,7 @@ a.post-card:hover .post-media img,a.strip-card:hover .post-media img{transform:s
   .nav-wide{display:inline-block!important}
 }
 @media (min-width:1200px){
-  .channel-grid{grid-template-columns:repeat(4,1fr)}
+  .channel-grid{grid-template-columns:repeat(3,1fr)}
 }
 @media (orientation:landscape){
   .hero-media img{object-position:var(--pos-landscape,50% 35%)}
@@ -866,3 +881,62 @@ a.post-card:hover .post-media img,a.strip-card:hover .post-media img{transform:s
 .event-past{color:var(--bone);text-decoration:none;transition:transform .25s var(--ease),border-color .25s}
 .event-past:hover{color:var(--bone);transform:translateY(-3px);border-color:rgba(214,168,76,.5)}
 .event-past .seal{filter:grayscale(.55) brightness(.85)}
+
+/* ---------- header fit + menu button ---------- */
+/* The crest and the buttons never shrink. Links that don't fit at a width move into the menu button instead of
+   sliding under the crest or the Donate button. */
+.brand,.header-actions{flex-shrink:0}
+.main-nav{min-width:0;overflow:hidden}
+.header-actions .btn{white-space:nowrap}
+.brand-word small{white-space:nowrap}
+.menu-toggle{display:inline-grid;place-items:center;width:42px;height:40px;padding:0;border:1px solid rgba(214,168,76,.35);border-radius:2px;background:rgba(20,16,23,.7);color:var(--bone);cursor:pointer}
+.menu-toggle:hover{border-color:var(--gilt)}
+.menu-bars{display:grid;gap:4px;width:18px}
+.menu-bars i{display:block;height:2px;background:currentColor;transition:transform var(--dur-2) var(--ease),opacity var(--dur-1) var(--ease)}
+.menu-toggle[aria-expanded="true"] .menu-bars i:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.menu-toggle[aria-expanded="true"] .menu-bars i:nth-child(2){opacity:0}
+.menu-toggle[aria-expanded="true"] .menu-bars i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.menu-sheet{position:absolute;left:0;right:0;top:100%;max-height:calc(100dvh - var(--header-h) - var(--dock-h));overflow-y:auto;background:rgba(12,9,14,.97);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(214,168,76,.28);box-shadow:0 24px 40px -20px rgba(0,0,0,.9)}
+.menu-sheet[hidden]{display:none}
+.menu-sheet ul{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:0;padding:10px 0 16px;list-style:none}
+.menu-sheet a{display:flex;align-items:center;min-height:48px;border-bottom:1px solid rgba(214,168,76,.12);color:var(--bone-dim);text-decoration:none;font-family:var(--font-caps);font-size:.78rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.menu-sheet a:hover{color:var(--bone)}
+.menu-sheet a[aria-current="page"]{color:var(--gilt-hi)}
+.site-header.menu-open{background:rgba(12,9,14,.97);border-bottom-color:rgba(214,168,76,.18)}
+@media (max-width:519px){
+  .brand-word small{display:none}
+  .brand-word strong{font-size:1.35rem}
+  .brand{gap:6px}
+  .header-actions{gap:5px}
+  .header-actions .btn-sm{padding-inline:.8em;letter-spacing:.1em}
+}
+@media (max-width:379px){
+  .brand-word{display:none}
+}
+@media (min-width:760px){
+  .menu-sheet{max-height:calc(100dvh - var(--header-h))}
+  .menu-sheet ul{grid-template-columns:repeat(4,1fr)}
+}
+@media (min-width:1280px){
+  .menu-toggle,.menu-sheet{display:none!important}
+}
+/* Tablets: Social and Members move into the menu; on small tablets the crest stands alone and Donate is an icon. */
+@media (min-width:760px) and (max-width:1279px){
+  .nav-mid{display:none}
+}
+@media (min-width:760px) and (max-width:1023px){
+  .brand-word{display:none}
+  .header-donate{padding-inline:.85em}
+  .header-donate span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+}
+@media (min-width:1024px){
+  .main-nav a{padding:10px 8px;letter-spacing:.12em}
+  .main-nav a::after{left:8px;right:8px}
+}
+@media (min-width:1024px) and (max-width:1439px){
+  .brand-word small{display:none}
+}
+/* Media joins the bar from 1280px; below that it's in the menu. */
+@media (max-width:1279px){
+  .nav-wide{display:none!important}
+}

@@ -26,7 +26,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="vendor/fonts/grenze-gotisch-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/cinzel-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=30">
+  <link rel="stylesheet" href="styles.css?v=31">
 </head>
 <body data-page="social">
 <a class="skip-link" href="#content">Skip to content</a>
@@ -37,9 +37,18 @@
       <img src="assets/crest-96.webp" alt="" width="52" height="52">
       <span class="brand-word"><strong>Reavers</strong><small>Red Deer · Alberta</small></span>
     </a>
-    <nav class="main-nav" aria-label="Primary"><a href="team.html">Team</a><a href="training.html">Training</a><a href="events.html">Events</a><a href="community.html">Community</a><a href="media.html" class="nav-wide">Media</a><a href="social.html" aria-current="page">Social</a><a href="store.html">Store</a><a href="members.html">Members</a></nav>
-    <a class="btn btn-ember btn-sm header-cta" href="https://www.instagram.com/red_deer_reavers/">Follow</a>
+    <nav class="main-nav" aria-label="Primary"><a href="team.html">Team</a><a href="training.html">Training</a><a href="events.html">Events</a><a href="community.html">Community</a><a href="media.html" class="nav-wide">Media</a><a href="social.html" class="nav-mid" aria-current="page">Social</a><a href="store.html">Store</a><a href="members.html" class="nav-mid">Members</a></nav>
+    <div class="header-actions">
+      <a class="btn btn-royal btn-sm header-donate" href="donate.html"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#heart"></use></svg><span>Donate</span></a>
+      <a class="btn btn-ember btn-sm header-cta" href="https://www.instagram.com/reddeerreavers">Follow</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle><span class="menu-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr-only">Menu</span></button>
+    </div>
   </div>
+  <nav class="menu-sheet" id="site-menu" aria-label="All pages" hidden data-menu>
+    <div class="shell">
+      <ul><li><a href="index.html">Home</a></li><li><a href="team.html">Team</a></li><li><a href="training.html">Training</a></li><li><a href="events.html">Events</a></li><li><a href="community.html">Community</a></li><li><a href="media.html">Media</a></li><li><a href="social.html" aria-current="page">Social</a></li><li><a href="store.html">Store</a></li><li><a href="sponsors.html">Sponsors</a></li><li><a href="donate.html">Donate</a></li><li><a href="about.html">About the guild</a></li><li><a href="members.html">Members</a></li></ul>
+    </div>
+  </nav>
 </header>
 
 <main id="content">
@@ -48,7 +57,7 @@
     <div class="shell hero-content">
       <p class="eyebrow">Every channel, one place</p>
       <h1>Social</h1>
-      <p class="lede">Follow the Reavers wherever you are. Photos from our latest posts land on this page automatically.</p>
+      <p class="lede">Practice updates, event news and photos. Pick the channel you already use.</p>
     </div>
   </section>
 
@@ -56,25 +65,32 @@
     <div class="shell">
       <h2 id="channels-title" class="sr-only">Our channels</h2>
       <div class="channel-grid">
-        <a class="plate channel-card ig rivets" href="https://www.instagram.com/red_deer_reavers/" target="_blank" rel="noopener" data-reveal>
+        <a class="plate channel-card ig rivets" href="https://www.instagram.com/reddeerreavers" target="_blank" rel="noopener" data-reveal>
           <span class="channel-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#instagram"></use></svg></span>
           <span class="label">Instagram</span>
-          <strong>@red_deer_reavers</strong>
+          <strong>@reddeerreavers</strong>
           <p>Fight photos, practice clips and tournament-day stories.</p>
           <span class="text-link">Follow <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"></use></svg></span>
         </a>
-        <a class="plate channel-card fb rivets" href="https://www.facebook.com/share/1BZE4wGtyz/" target="_blank" rel="noopener" data-reveal data-delay="1">
+        <a class="plate channel-card fb rivets" href="https://www.facebook.com/share/1aCmkpRwdY/" target="_blank" rel="noopener" data-reveal data-delay="1">
           <span class="channel-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#facebook"></use></svg></span>
           <span class="label">Facebook</span>
           <strong>Red Deer Reavers</strong>
           <p>Event announcements, photo albums and community news.</p>
           <span class="text-link">Follow <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"></use></svg></span>
         </a>
+        <a class="plate channel-card dc rivets" href="https://discord.gg/qzcBpnj8z4" target="_blank" rel="noopener" data-reveal data-delay="2">
+          <span class="channel-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#discord"></use></svg></span>
+          <span class="label">Discord</span>
+          <strong>Reavers server</strong>
+          <p>Chat with the crew, ask about practice and find rides to events.</p>
+          <span class="text-link">Join the server <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"></use></svg></span>
+        </a>
         <a class="plate channel-card bos" href="https://buhurt-os.app/teams/red-deer-reavers" target="_blank" rel="noopener" data-reveal data-delay="2">
           <span class="channel-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#shield"></use></svg></span>
           <span class="label">BuhurtOS</span>
           <strong>Fighter records</strong>
-          <p>Our fighters, results and tournament history, kept permanently.</p>
+          <p>Our fighters, results and tournament history.</p>
           <span class="text-link">View the team <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"></use></svg></span>
         </a>
         <a class="plate channel-card mail" href="mailto:info@reddeerreavers.com" data-reveal data-delay="3">
@@ -88,7 +104,7 @@
     </div>
   </section>
 
-  <section class="section" aria-labelledby="feed-title">
+  <section class="section" aria-labelledby="feed-title" data-social-feed-section hidden>
     <div class="shell">
       <div class="section-head split">
         <div><p class="eyebrow">From our posts</p><h2 id="feed-title">Fresh from the feed</h2></div>
@@ -109,12 +125,12 @@
       <div data-reveal>
         <p class="eyebrow">Caught us on camera?</p>
         <h2 id="tag-title">Tag the Reavers</h2>
-        <p class="illuminated">Took photos at a tournament, demo or market? Tag @red_deer_reavers on Instagram or the Red Deer Reavers page on Facebook. When we share it, it can end up right here on the site.</p>
+        <p class="illuminated">Took photos at a tournament, demo or market? Tag @reddeerreavers on Instagram or the Red Deer Reavers page on Facebook. When we share it, it can end up right here on the site.</p>
       </div>
       <div class="pillars">
-        <article class="pillar" data-reveal data-delay="1"><span class="sigil"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#instagram"></use></svg></span><div><h3>Instagram</h3><p>Tag @red_deer_reavers in your post or story.</p></div></article>
+        <article class="pillar" data-reveal data-delay="1"><span class="sigil"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#instagram"></use></svg></span><div><h3>Instagram</h3><p>Tag @reddeerreavers in your post or story.</p></div></article>
         <article class="pillar" data-reveal data-delay="2"><span class="sigil"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#facebook"></use></svg></span><div><h3>Facebook</h3><p>Tag the Red Deer Reavers page or post in the comments of our event.</p></div></article>
-        <article class="pillar" data-reveal data-delay="3"><span class="sigil"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#frame"></use></svg></span><div><h3>The gallery</h3><p>Synced photos also join the <a href="media.html">Media gallery</a>.</p></div></article>
+        <article class="pillar" data-reveal data-delay="3"><span class="sigil"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#frame"></use></svg></span><div><h3>The gallery</h3><p>More photos from practices and tournaments are in the <a href="media.html">Media gallery</a>.</p></div></article>
       </div>
     </div>
   </section>
@@ -124,7 +140,7 @@
     <div class="shell">
       <p class="eyebrow">See it in person</p>
       <h2 id="call-title">Come to a practice</h2>
-      <p class="lede">The feed is good. The real thing is louder. Watch a practice or try it yourself.</p>
+      <p class="lede">Photos only go so far. Come watch a practice, or try one yourself.</p>
       <div class="btn-row"><a class="btn btn-ember" href="training.html#start"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#swords"></use></svg> Join a practice</a><a class="btn" href="events.html"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#banner"></use></svg> Upcoming events</a></div>
     </div>
   </section>
@@ -140,6 +156,7 @@
           <div><strong>Red Deer Reavers</strong><span>Central Alberta Buhurt</span></div>
         </div>
         <p class="footer-motto">Train together · Fight together</p>
+        <a class="btn btn-ember btn-sm footer-donate" href="https://square.link/u/XXDDkFCX" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#heart"></use></svg> Donate now</a>
       </div>
       <div class="footer-cols">
         <div>
@@ -149,6 +166,7 @@
           <a href="training.html">Training</a>
           <a href="training.html#start">Join a practice</a>
           <a href="members.html">Members area</a>
+          <a href="about.html">About the guild</a>
         </div>
         <div>
           <h2 class="footer-h">The Field</h2>
@@ -158,12 +176,14 @@
           <a href="sponsors.html">Sponsors</a>
           <a href="media.html">Media</a>
           <a href="store.html">Merch store</a>
+          <a href="donate.html">Donate</a>
         </div>
         <div>
           <h2 class="footer-h">Follow</h2>
           <a href="social.html"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#horn"></use></svg>All our channels</a>
-          <a href="https://www.instagram.com/red_deer_reavers/" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#instagram"></use></svg>Instagram</a>
-          <a href="https://www.facebook.com/share/1BZE4wGtyz/" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#facebook"></use></svg>Facebook</a>
+          <a href="https://www.facebook.com/share/1aCmkpRwdY/" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#facebook"></use></svg>Facebook</a>
+          <a href="https://discord.gg/qzcBpnj8z4" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#discord"></use></svg>Discord</a>
+          <a href="https://www.instagram.com/reddeerreavers" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#instagram"></use></svg>Instagram</a>
           <a href="mailto:info@reddeerreavers.com"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#quill"></use></svg>Email</a>
         </div>
       </div>
@@ -183,9 +203,9 @@
   <a href="community.html"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#horn"></use></svg><span>Book</span></a>
 </nav>
 
-<script src="team-data.js?v=30"></script>
-<script src="buhurtos.js?v=30"></script>
-<script src="site-content.js?v=30"></script>
-<script src="app.js?v=30" defer></script>
+<script src="team-data.js?v=31"></script>
+<script src="buhurtos.js?v=31"></script>
+<script src="site-content.js?v=31"></script>
+<script src="app.js?v=31" defer></script>
 </body>
 </html>
