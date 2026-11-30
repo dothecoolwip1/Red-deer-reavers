@@ -64,6 +64,17 @@
     return new Intl.DateTimeFormat("en-CA", { month: "short", day: "numeric", year: "numeric" }).format(new Date(y, m - 1, d));
   };
 
+  // A practice venue can carry map coordinates, set on the app's Practices page: "Name (map: 52.26812, -113.81123)".
+  // Show the name only; Directions links go to the exact pin, or search the name when there are no coordinates.
+  const VENUE_MAP = /\s*\(map:\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)\s*$/i;
+  const splitVenue = raw => {
+    const text = String(raw || "");
+    const m = text.match(VENUE_MAP);
+    const name = (m ? text.slice(0, m.index) : text).trim();
+    const query = m ? `${Number(m[1])},${Number(m[2])}` : name;
+    return { name, map: query ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}` : "" };
+  };
+
   window.REAVERS_DATA = fallback;
   window.REAVERS_API = API;
   window.REAVERS_BACKEND = BACKEND;
@@ -86,12 +97,12 @@
         .filter(item => item.event_date >= today)
         .sort((a, b) => `${a.event_date} ${a.start_time || ""}`.localeCompare(`${b.event_date} ${b.start_time || ""}`));
       const sessions = practices.map(item => ({
+        ...(venue => ({ venue: venue.name, map: venue.map }))(splitVenue(item.venue)),
         id: item.id,
         day: Number(item.weekday),
         label: item.label,
         time: formatClock(item.start_time),
         end: formatClock(item.end_time),
-        venue: item.venue,
         fee: item.fee || "$10"
       }));
       const mappedEvents = publicEvents.map(item => ({
@@ -116,6 +127,7 @@
         contactEmail: settings.contact_email || fallback.contactEmail,
         practice: {
           venue: sessions[0]?.venue || fallback.practice.venue,
+          map: sessions[0]?.venue ? sessions[0].map : "",
           fee: sessions[0]?.fee || fallback.practice.fee,
           sessions: sessions.length ? sessions : fallback.practice.sessions
         },

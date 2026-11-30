@@ -64,6 +64,14 @@ describe("wording", () => {
     expect(m.discord).toContain(`<t:${redDeerInstant("2026-12-06", "17:00").getTime() / 1000}:F>`);
     expect(m.text).toContain("Sunday, December 6, 5:00 PM to 8:00 PM");
     expect(m.text).toContain("Springbrook · $10");
+    expect(m.text).not.toContain("Directions");
+  });
+  it("practice: hides venue coordinates and links the pin", () => {
+    const m = practiceMessage({ ref: "r", day: "2026-12-06", label: "Sunday", start_time: "14:00:00", end_time: "17:00:00", venue: "Tuff Steam & Vac (map: 52.26812, -113.81123)", fee: "$0" }, links);
+    expect(m.text).toContain("Tuff Steam & Vac · $0");
+    expect(m.text).not.toContain("(map:");
+    expect(m.text).toContain("query=52.26812%2C-113.81123");
+    expect(m.discord).toContain("<https://www.google.com/maps/search/?api=1&query=52.26812%2C-113.81123>");
   });
   it("event: says how soon and escapes Discord formatting", () => {
     const m = eventMessage({ ref: "r", title: "Demo @everyone", event_type: "demo", day: "2026-12-07", start_time: null, end_time: null, location: null, details: null, href: null }, "2026-12-05", links);

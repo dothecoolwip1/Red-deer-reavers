@@ -74,13 +74,24 @@ export function duesMessage(d: DuesDue, links: Links): Message {
   return { subject, discord, text: `${lines.join("\n\n")}\n\nRed Deer Reavers` };
 }
 
+// A venue can carry map coordinates as "Name (map: 52.26812, -113.81123)" (set on the app's Practices page). Same rule as
+// app/src/lib/venue.ts: show the name only, and link the exact pin.
+const VENUE_MAP = /\s*\(map:\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)\s*$/i;
+export function venueParts(venue: string | null): { name: string; map: string | null } {
+  const text = String(venue || "");
+  const m = text.match(VENUE_MAP);
+  if (!m) return { name: text.trim(), map: null };
+  return { name: text.slice(0, m.index).trim(), map: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${Number(m[1])},${Number(m[2])}`)}` };
+}
+
 export function practiceMessage(p: PracticeDue, links: Links): Message {
   const when = `${longDate(p.day)}, ${clock(p.start_time)} to ${clock(p.end_time)}`;
-  const where = [p.venue, p.fee].filter(Boolean).join(" · ");
+  const venue = venueParts(p.venue);
+  const where = [venue.name, p.fee].filter(Boolean).join(" · ");
   const subject = `Reavers practice ${longDate(p.day)} at ${clock(p.start_time)}`;
-  const discord = [`🛡️ **Practice ${stamp(p.day, p.start_time, "R")}**: ${stamp(p.day, p.start_time)} to ${stamp(p.day, p.end_time, "t")}`, where && clean(where), "Bring water and your kit. Loaner gear is there if you need it."]
+  const discord = [`🛡️ **Practice ${stamp(p.day, p.start_time, "R")}**: ${stamp(p.day, p.start_time)} to ${stamp(p.day, p.end_time, "t")}`, where && clean(where), venue.map && `📍 Directions: <${venue.map}>`, "Bring water and your kit. Loaner gear is there if you need it."]
     .filter(Boolean).join("\n");
-  const text = [`Reavers practice: ${when}.`, where, "Bring water and your kit. Loaner gear is there if you need it.", `Practice times: ${links.training}`, "Red Deer Reavers"]
+  const text = [`Reavers practice: ${when}.`, where, venue.map && `Directions: ${venue.map}`, "Bring water and your kit. Loaner gear is there if you need it.", `Practice times: ${links.training}`, "Red Deer Reavers"]
     .filter(Boolean).join("\n\n");
   return { subject, discord, text };
 }
