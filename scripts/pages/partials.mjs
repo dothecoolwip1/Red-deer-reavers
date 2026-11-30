@@ -1,5 +1,5 @@
 // Shared page chrome for the Reavers site. `npm run pages` writes the root HTML files from scripts/pages/*.page.mjs.
-export const V = "34";
+export const V = "35";
 
 /** BuhurtOS is served from GitHub Pages. (buhurtos.ca is NOT a working address.) */
 export const BOS_SITE = "https://buhurt-os.app";
@@ -64,7 +64,7 @@ export const orgJsonLd = () => JSON.stringify({
       sport: ["Buhurt", "Armoured combat", "Historical medieval battle"],
       areaServed: [{ "@type": "City", name: "Red Deer" }, { "@type": "AdministrativeArea", name: "Central Alberta" }],
       address: { "@type": "PostalAddress", addressLocality: "Red Deer", addressRegion: "AB", addressCountry: "CA" },
-      location: { "@type": "Place", name: "Springbrook Archery Centre", address: { "@type": "PostalAddress", addressLocality: "Springbrook", addressRegion: "AB", addressCountry: "CA" } },
+      location: { "@type": "Place", name: "Tuff Steam & Vac", address: { "@type": "PostalAddress", addressLocality: "Red Deer", addressRegion: "AB", addressCountry: "CA" } },
       sameAs: Object.values(SOCIAL)
     },
     { "@type": "WebSite", "@id": `${SITE}/#website`, url: `${SITE}/`, name: "Red Deer Reavers", inLanguage: "en-CA", publisher: { "@id": `${SITE}/#club` } }

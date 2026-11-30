@@ -24,11 +24,11 @@
     location: "Central Alberta",
     contactEmail: "info@reddeerreavers.com",
     practice: {
-      venue: "Springbrook Archery Centre",
-      fee: "$10",
+      venue: "Tuff Steam & Vac - Red Deer AB",
+      fee: "$0",
       sessions: [
-        { day: 3, label: "Wednesday", time: "5:30 PM", end: "8:00 PM", venue: "Springbrook Archery Centre", fee: "$10" },
-        { day: 0, label: "Sunday", time: "5:00 PM", end: "8:00 PM", venue: "Springbrook Archery Centre", fee: "$10" }
+        { day: 3, label: "Wednesday", time: "5:30 PM", end: "8:00 PM", venue: "Tuff Steam & Vac - Red Deer AB", fee: "$0" },
+        { day: 0, label: "Sunday", time: "2:00 PM", end: "5:00 PM", venue: "Tuff Steam & Vac - Red Deer AB", fee: "$0" }
       ]
     },
     upcomingEvents: [],
@@ -38,7 +38,7 @@
     hiddenFighters: [],
     updates: [
       { tag: "Recruiting", title: "New fighters are welcome", copy: "No armour or combat experience is required to start. Come meet the team and try the basics first.", href: "training.html#start", cta: "Start here" },
-      { tag: "Training", title: "Two team practices every week", copy: "Wednesday evenings and Sunday evenings at Springbrook Archery Centre.", href: "training.html", cta: "Training details" },
+      { tag: "Training", title: "Two team practices every week", copy: "Wednesday evenings and Sunday afternoons in Red Deer.", href: "training.html", cta: "Training details" },
       { tag: "Community", title: "Book the Reavers", copy: "Armoured combat demos, school sessions, markets, festivals, birthdays and community events.", href: "community.html", cta: "Community options" }
     ]
   };

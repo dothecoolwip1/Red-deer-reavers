@@ -40,10 +40,10 @@ export default () => `${head({
         <article class="plate plate-ember rivets war-card" data-reveal>
           <div class="war-top"><span class="label"><i class="pulse" aria-hidden="true"></i> Next practice</span><span class="war-date" data-next-practice-date>Weekly</span></div>
           <h3 data-next-practice-title>Sunday practice</h3>
-          <p data-next-practice-meta>5:00 PM to 8:00 PM · Springbrook Archery Centre</p>
+          <p data-next-practice-meta>2:00 PM to 5:00 PM · Tuff Steam &amp; Vac - Red Deer AB</p>
           <div class="war-actions">
             <a class="text-link" href="training.html#start">Try a practice ${icon("arrow")}</a>
-            <a class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=Springbrook+Archery+Centre+Alberta" target="_blank" rel="noopener">${icon("pin")} Map</a>
+            <a class="text-link" data-practice-map href="https://www.google.com/maps/search/?api=1&amp;query=Tuff+Steam+%26+Vac+Red+Deer+AB" target="_blank" rel="noopener">${icon("pin")} Map</a>
           </div>
         </article>
         <article class="plate war-card" data-reveal data-delay="1">
@@ -118,21 +118,21 @@ export default () => `${head({
     <div class="shell">
       <div class="plate plate-royal rivets muster" data-reveal>
         <div class="section-head split" style="margin:0">
-          <div><p class="eyebrow">Weekly muster</p><h2 id="muster-title">Springbrook Archery Centre</h2></div>
+          <div><p class="eyebrow">Weekly muster</p><h2 id="muster-title" data-practice-venue>Tuff Steam &amp; Vac - Red Deer AB</h2></div>
           <p class="lede" style="margin:0">Two team practices every week. Come watch, or come try it.</p>
         </div>
         <div class="muster-times" data-practice-times>
           <div class="muster-time"><span>WED</span><strong>5:30 PM</strong><small>to 8:00 PM</small></div>
-          <div class="muster-time"><span>SUN</span><strong>5:00 PM</strong><small>to 8:00 PM</small></div>
+          <div class="muster-time"><span>SUN</span><strong>2:00 PM</strong><small>to 5:00 PM</small></div>
         </div>
         <div class="facts">
-          <span class="fact">${icon("coin")}<b data-practice-fee>$10</b> venue fee</span>
+          <span class="fact">${icon("coin")}<b data-practice-fee>$0</b> venue fee</span>
           <span class="fact">${icon("helm")}<b>18+</b> fighter program</span>
           <span class="fact">${icon("flame")}<b>Beginner</b> friendly</span>
         </div>
         <div class="btn-row">
           <a class="btn btn-ember" href="training.html">Training details ${icon("arrow")}</a>
-          <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Springbrook+Archery+Centre+Alberta" target="_blank" rel="noopener">${icon("pin")} Directions</a>
+          <a class="btn" data-practice-map href="https://www.google.com/maps/search/?api=1&amp;query=Tuff+Steam+%26+Vac+Red+Deer+AB" target="_blank" rel="noopener">${icon("pin")} Directions</a>
         </div>
       </div>
     </div>

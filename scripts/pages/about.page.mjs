@@ -28,7 +28,7 @@ export default () => `${head({
       <ol class="roadmap">
         <li><span class="when">2023</span><h3>Foundation <span class="pennant gilt">Done</span></h3><p>The guild is incorporated. Early fundraising and first partnerships followed, with the World Tournament as the goal.</p></li>
         <li><span class="when">2024</span><h3>Growth</h3><p>Regional tournaments and youth programs. Engaging the community through events, youth development and regional involvement.</p></li>
-        <li><span class="when">2025</span><h3>Leadership</h3><p>A place to train: for now we practise at Springbrook Archery Centre, a temporary home while we work toward a training hub of our own. Alongside it, provincial leadership and mentoring new leaders.</p></li>
+        <li><span class="when">2025</span><h3>Leadership</h3><p>A place to train: we practised at Springbrook Archery Centre, a temporary home while we worked toward a training hub of our own. Alongside it, provincial leadership and mentoring new leaders.</p></li>
         <li><span class="when">2026–2027</span><h3>National recognition</h3><p>Hosting Canadian championships and building a strong competitive presence across the country.</p></li>
         <li><span class="when">2028–2030</span><h3>Legacy</h3><p>A permanent buhurt arena and international tournaments: Alberta as a hub for historical armoured combat.</p></li>
       </ol>
