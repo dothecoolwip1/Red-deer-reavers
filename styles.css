@@ -240,11 +240,13 @@ a.plate:active{transform:translateY(-1px);transition-duration:60ms}
 .main-nav{display:none}
 .header-cta{display:inline-flex}
 .header-actions{display:flex;align-items:center;gap:8px}
-.header-donate .icon{width:1.2em;height:1.2em}
-@media (max-width:419px){
-  .header-donate{padding-inline:.85em}
-  .header-donate span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
-}
+/* Donate: a gold-edged button with a filled heart, always labelled. Join stays the one orange button. */
+.btn-donate{--b-bg:linear-gradient(180deg,#2a1f2c,#160f18);--b-fg:var(--gilt-hi);box-shadow:inset 0 0 0 1.5px var(--gilt),inset 0 1px 0 rgba(255,255,255,.14)}
+.btn-donate:hover{--b-fg:#fff3d6;box-shadow:inset 0 0 0 1.5px var(--gilt-hi),inset 0 1px 0 rgba(255,255,255,.18)}
+.btn-donate[aria-current="page"]{--b-bg:linear-gradient(180deg,#3a2a1a,#1e150c)}
+.btn-donate .donate-heart{width:1.05em;height:1.05em;fill:#e2543e;stroke:none;transition:transform var(--dur-2) var(--ease)}
+.btn-donate:hover .donate-heart{transform:scale(1.15)}
+.header-donate{gap:.45em}
 
 /* ---------- mobile dock ---------- */
 .dock{
@@ -820,6 +822,7 @@ add-to-calendar-button{--btn-background:var(--iron-700);--btn-text:var(--bone);-
 .channel-icon .icon{width:28px;height:28px;margin-top:-6px}
 .channel-card.ig .channel-icon{background:linear-gradient(160deg,#feda75 0%,#fa7e1e 30%,#d62976 60%,#962fbf 85%,#4f5bd5 100%)}
 .channel-card.fb .channel-icon{background:linear-gradient(180deg,#3b82f6,#1d4ed8)}
+.channel-card.tt .channel-icon{background:linear-gradient(135deg,#25f4ee 0%,#111 40%,#111 60%,#fe2c55 100%)}
 .channel-card.dc .channel-icon{background:linear-gradient(180deg,#7b86ff,#5865f2)}
 .channel-card.bos .channel-icon{background:linear-gradient(90deg,var(--royal) 0 50%,var(--ember-lo) 50% 100%)}
 .channel-card.mail .channel-icon{background:linear-gradient(180deg,var(--gilt-hi),var(--gilt-lo));color:var(--iron-950)}
@@ -910,8 +913,12 @@ a.post-card:hover .post-media img,a.strip-card:hover .post-media img{transform:s
   .header-actions{gap:5px}
   .header-actions .btn-sm{padding-inline:.8em;letter-spacing:.1em}
 }
-@media (max-width:379px){
+@media (max-width:439px){
   .brand-word{display:none}
+  .header-actions .btn-sm{padding-inline:.7em;letter-spacing:.08em}
+}
+@media (max-width:359px){
+  .header-donate .donate-heart{display:none}
 }
 @media (min-width:760px){
   .menu-sheet{max-height:calc(100dvh - var(--header-h))}
@@ -920,14 +927,15 @@ a.post-card:hover .post-media img,a.strip-card:hover .post-media img{transform:s
 @media (min-width:1280px){
   .menu-toggle,.menu-sheet{display:none!important}
 }
-/* Tablets: Social and Members move into the menu; on small tablets the crest stands alone and Donate is an icon. */
+/* Tablets: Social and Members move into the menu; on small tablets the crest stands alone. */
 @media (min-width:760px) and (max-width:1279px){
   .nav-mid{display:none}
 }
 @media (min-width:760px) and (max-width:1023px){
   .brand-word{display:none}
-  .header-donate{padding-inline:.85em}
-  .header-donate span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  .header-actions{gap:6px}
+  .header-actions .btn-sm{padding-inline:.8em;letter-spacing:.1em}
+  .main-nav a{padding-inline:6px;letter-spacing:.08em}
 }
 @media (min-width:1024px){
   .main-nav a{padding:10px 8px;letter-spacing:.12em}

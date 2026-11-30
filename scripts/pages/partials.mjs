@@ -1,5 +1,5 @@
 // Shared page chrome for the Reavers site. `npm run pages` writes the root HTML files from scripts/pages/*.page.mjs.
-export const V = "31";
+export const V = "32";
 
 /** BuhurtOS is served from GitHub Pages. (buhurtos.ca is NOT a working address.) */
 export const BOS_SITE = "https://buhurt-os.app";
@@ -7,7 +7,8 @@ export const BOS_SITE = "https://buhurt-os.app";
 export const SOCIAL = {
   facebook: "https://www.facebook.com/share/1aCmkpRwdY/",
   discord: "https://discord.gg/qzcBpnj8z4",
-  instagram: "https://www.instagram.com/reddeerreavers"
+  instagram: "https://www.instagram.com/reddeerreavers",
+  tiktok: "https://www.tiktok.com/@red.deer.reavers"
 };
 
 /**
@@ -17,14 +18,18 @@ export const SOCIAL = {
  */
 export const DONATE_URL = "https://square.link/u/XXDDkFCX";
 
-/** Facebook, Discord and Instagram as icon links, for footers and contact areas. */
+/** Facebook, Discord, Instagram and TikTok as icon links, for footers and contact areas. */
 export const socialLinks = (cls = "social-links") => `<ul class="${cls}" aria-label="Red Deer Reavers on social media">
   <li><a href="${SOCIAL.facebook}" target="_blank" rel="noopener">${icon("facebook")}<span>Facebook</span></a></li>
   <li><a href="${SOCIAL.discord}" target="_blank" rel="noopener">${icon("discord")}<span>Discord</span></a></li>
   <li><a href="${SOCIAL.instagram}" target="_blank" rel="noopener">${icon("instagram")}<span>Instagram</span></a></li>
+  <li><a href="${SOCIAL.tiktok}" target="_blank" rel="noopener">${icon("tiktok")}<span>TikTok</span></a></li>
 </ul>`;
 
-export const icon = (id, cls = "icon") => `<svg class="${cls}" aria-hidden="true"><use href="assets/icons.svg#${id}"></use></svg>`;
+export const icon = (id, cls = "icon") => `<svg class="${cls}" aria-hidden="true"><use href="assets/icons.svg?v=${V}#${id}"></use></svg>`;
+
+/** The header's Donate heart is drawn inline, so it shows even before (or without) the icon sprite loading. */
+const HEART = `<svg class="icon donate-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.8-4.6-9-10A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 9 3.7c-1.2 5.4-9 10-9 10Z"/></svg>`;
 
 const widths = [360, 720, 1200, 1600];
 /** Responsive gallery image from the generated WebP set (built by scripts/build-site.mjs). */
@@ -134,7 +139,7 @@ export const header = (active, { solid = false, cta = ["training.html#start", "J
     </a>
     <nav class="main-nav" aria-label="Primary">${NAV.map(([key, href, label, cls]) => `<a href="${href}"${cls ? ` class="${cls}"` : ""}${key === active ? ` aria-current="page"` : ""}>${label}</a>`).join("")}</nav>
     <div class="header-actions">
-      <a class="btn btn-royal btn-sm header-donate" href="donate.html"${active === "donate" ? ` aria-current="page"` : ""}>${icon("heart")}<span>Donate</span></a>
+      <a class="btn btn-sm btn-donate header-donate" href="donate.html"${active === "donate" ? ` aria-current="page"` : ""}>${HEART}<span>Donate</span></a>
       <a class="btn btn-ember btn-sm header-cta" href="${cta[0]}">${cta[1]}</a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle><span class="menu-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr-only">Menu</span></button>
     </div>
@@ -202,6 +207,7 @@ export const footer = () => `
           <a href="${SOCIAL.facebook}" target="_blank" rel="noopener">${icon("facebook")}Facebook</a>
           <a href="${SOCIAL.discord}" target="_blank" rel="noopener">${icon("discord")}Discord</a>
           <a href="${SOCIAL.instagram}" target="_blank" rel="noopener">${icon("instagram")}Instagram</a>
+          <a href="${SOCIAL.tiktok}" target="_blank" rel="noopener">${icon("tiktok")}TikTok</a>
           <a href="mailto:info@reddeerreavers.com">${icon("quill")}Email</a>
         </div>
       </div>

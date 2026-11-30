@@ -1,4 +1,4 @@
-const CACHE="reavers-forged-v42";
+const CACHE="reavers-forged-v43";
 // Cloudflare Pages answers "/team.html" with a redirect to "/team", so the pages are cached under their clean addresses
 // (a redirected response can't be served for a page load when offline).
 const STATIC=[
@@ -10,20 +10,20 @@ const STATIC=[
   "./community",
   "./media",
   "./social",
-  "./styles.css?v=31",
-  "./app.js?v=31",
-  "./team-data.js?v=31",
-  "./buhurtos.js?v=31",
-  "./site-content.js?v=31",
+  "./styles.css?v=32",
+  "./app.js?v=32",
+  "./team-data.js?v=32",
+  "./buhurtos.js?v=32",
+  "./site-content.js?v=32",
   "./members",
   "./members.webmanifest",
   "./assets/members-app.css?v=3",
   "./assets/js/buhurtos-config.js",
   "./assets/js/member-portal.js?v=2",
   "./assets/js/vendor/supabase-js-2.117.2.umd.js",
-  "./fighter.js?v=31",
-  "./gallery.js?v=31",
-  "./assets/icons.svg",
+  "./fighter.js?v=32",
+  "./gallery.js?v=32",
+  "./assets/icons.svg?v=32",
   "./assets/crest-96.webp",
   "./assets/crest-256.webp",
   "./assets/crest-640.webp",
@@ -31,7 +31,7 @@ const STATIC=[
   "./vendor/fonts/cinzel-latin-wght-normal.woff2",
   "./vendor/fonts/alegreya-sans-latin-400-normal.woff2",
   "./vendor/fonts/alegreya-sans-latin-700-normal.woff2",
-  "./vendor/photoswipe/photoswipe.css?v=31",
+  "./vendor/photoswipe/photoswipe.css?v=32",
   "./vendor/photoswipe/photoswipe-lightbox.esm.js",
   "./vendor/photoswipe/photoswipe.esm.js"
 ];

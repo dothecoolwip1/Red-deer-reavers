@@ -43,6 +43,13 @@ export default () => `${head({
           <p>Chat with the crew, ask about practice and find rides to events.</p>
           <span class="text-link">Join the server ${icon("external")}</span>
         </a>
+        <a class="plate channel-card tt rivets" href="${SOCIAL.tiktok}" target="_blank" rel="noopener" data-reveal data-delay="2">
+          <span class="channel-icon">${icon("tiktok")}</span>
+          <span class="label">TikTok</span>
+          <strong>@red.deer.reavers</strong>
+          <p>Short fight clips and highlights from practice and tournaments.</p>
+          <span class="text-link">Follow ${icon("external")}</span>
+        </a>
         <a class="plate channel-card bos" href="${BOS_SITE}/teams/red-deer-reavers" target="_blank" rel="noopener" data-reveal data-delay="2">
           <span class="channel-icon">${icon("shield")}</span>
           <span class="label">BuhurtOS</span>
