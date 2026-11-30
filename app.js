@@ -145,7 +145,7 @@
     return "#";
   };
   const safeImg = value => (/^(https:\/\/|assets\/)/i.test(String(value || "").trim()) ? String(value).trim() : "");
-  const icon = id => `<svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=32#${id}"></use></svg>`;
+  const icon = id => `<svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=33#${id}"></use></svg>`;
   const initialsOf = name => String(name || "R").split(/\s+/).filter(Boolean).map(part => part[0]).join("").slice(0, 2).toUpperCase();
   const norm = value => String(value || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
   const reveal = root => window.REAVERS_REVEAL && window.REAVERS_REVEAL(root);
@@ -537,8 +537,17 @@
       event_date: String(data.get("event_date") || ""),
       location: String(data.get("location") || "").trim(),
       audience_size: String(data.get("audience_size") || ""),
-      details: String(data.get("details") || "").trim()
+      details: ""
     };
+    // The inquiry record has no columns for these, so they go at the top of the details the club sees in the app.
+    const extra = [
+      ["Start time", String(data.get("start_time") || "")],
+      ["Indoors or outdoors", String(data.get("setting") || "")],
+      ["Ages", String(data.get("ages") || "").trim()],
+      ["Wants", data.getAll("wants").map(String).join(", ")]
+    ].filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`);
+    const message = String(data.get("details") || "").trim();
+    item.details = [extra.join("\n"), message].filter(Boolean).join("\n\n").slice(0, 3000);
     const website = String(data.get("website") || "");
     if (!item.name || !item.contact) {
       if (status) status.textContent = "Please add your name and a way for us to contact you.";
@@ -565,7 +574,7 @@
   const stripEl = document.querySelector("[data-social-strip]");
   if (!feedEl && !stripEl) return;
   const escapeHtml = value => String(value ?? "").replace(/[&<>'"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
-  const icon = id => `<svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=32#${id}"></use></svg>`;
+  const icon = id => `<svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=33#${id}"></use></svg>`;
   const LABEL = { instagram: "Instagram", facebook: "Facebook" };
   const safeLink = url => (/^https:\/\/(www\.|m\.)?(instagram\.com|facebook\.com|fb\.watch)\//i.test(String(url || "")) ? String(url) : "");
   const safeSrc = src => (/^assets\/social\/[\w.-]+\.webp$/.test(String(src || "")) ? src : "");
