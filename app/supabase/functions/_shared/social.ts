@@ -29,7 +29,7 @@ export const PLATFORMS: PlatformInfo[] = [
   { id: "youtube", label: "YouTube", maxText: 5000, needs: "video", maxImages: 0, video: true, maxImageBytes: null, connect: "oauth",
     approval: "Google's YouTube API audit. Until it passes, every upload is locked to private, whatever you pick." },
   { id: "tiktok", label: "TikTok", maxText: 2200, needs: "video", maxImages: 0, video: true, maxImageBytes: null, connect: "oauth",
-    approval: "TikTok's Content Posting API audit. Until it passes, posts can only be private (Only me)." },
+    approval: "TikTok's app review and Content Posting API audit. Until then, send videos to TikTok drafts and post them from the phone." },
   { id: "x", label: "X (Twitter)", maxText: 280, needs: "none", maxImages: 4, video: false, maxImageBytes: 5_000_000, connect: "oauth",
     approval: "X charges per post (pay-per-use credits in the X developer console)." },
   { id: "bluesky", label: "Bluesky", maxText: 300, needs: "none", maxImages: 4, video: false, maxImageBytes: 1_000_000, connect: "form",
@@ -46,7 +46,9 @@ export type MediaItem = {
 };
 export type YoutubePrivacy = "public" | "unlisted" | "private";
 export type TiktokPrivacy = "PUBLIC_TO_EVERYONE" | "MUTUAL_FOLLOW_FRIENDS" | "FOLLOWER_OF_CREATOR" | "SELF_ONLY";
-export type PostOptions = { youtube_title?: string; youtube_privacy?: YoutubePrivacy; tiktok_privacy?: TiktokPrivacy };
+/** post: TikTok publishes it (public only once TikTok's audit passes). draft: it lands in the account's TikTok inbox to finish and post from the phone. */
+export type TiktokMode = "post" | "draft";
+export type PostOptions = { youtube_title?: string; youtube_privacy?: YoutubePrivacy; tiktok_privacy?: TiktokPrivacy; tiktok_mode?: TiktokMode };
 export type PostDraft = {
   body: string;
   /** Different wording for one platform (say a shorter one for X). Empty or missing uses body. */

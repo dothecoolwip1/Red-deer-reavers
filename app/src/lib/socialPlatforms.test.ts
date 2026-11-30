@@ -223,6 +223,18 @@ describe("posting", () => {
     expect(JSON.parse(calls[3].body).post_info.privacy_level).toBe("SELF_ONLY");
     expect(r.note).toMatch(/Only me/);
   });
+  it("TikTok drafts: sends the video to the inbox without a caption or privacy", async () => {
+    const { ctx, calls } = fake([
+      ["GET", "https://store.test/v.mp4", "abcd"],
+      ["POST", "https://open.tiktokapis.com/v2/post/publish/inbox/video/init/", { data: { publish_id: "pub2", upload_url: "https://up.tiktok.test/2" }, error: { code: "ok" } }],
+      ["PUT", "https://up.tiktok.test/2", ""],
+      ["POST", "https://open.tiktokapis.com/v2/post/publish/status/fetch/", { data: { status: "SEND_TO_USER_INBOX" }, error: { code: "ok" } }]
+    ]);
+    const r = await publish(ctx, "tiktok", cfg, post({ media: [video], options: { tiktok_mode: "draft" } }), { external_id: "open1", name: "R" }, tok);
+    expect(r).toMatchObject({ external_id: "pub2", url: null });
+    expect(r.note).toMatch(/drafts/);
+    expect(JSON.parse(calls[1].body)).toEqual({ source_info: { source: "FILE_UPLOAD", video_size: 4, chunk_size: 4, total_chunk_count: 1 } });
+  });
   it("TikTok: an error code in the body is an error", async () => {
     const { ctx } = fake([["POST", "https://open.tiktokapis.com/v2/post/publish/creator_info/query/", { error: { code: "access_token_invalid", message: "The access token is invalid" } }, 401]]);
     const e = await publish(ctx, "tiktok", cfg, post({ media: [video] }), { external_id: "o", name: "R" }, tok).catch(x => x);

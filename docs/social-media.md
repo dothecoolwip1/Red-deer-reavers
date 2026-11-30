@@ -168,7 +168,7 @@ of uploads a day is the practical limit. That's plenty for the club.
    policy URL `https://reddeerreavers.com/privacy.html`, terms URL `https://reddeerreavers.com/terms.html`, platform
    **Web**, and the website `https://reddeerreavers.com`.
 2. **Add products**: **Login Kit** and **Content Posting API**. Turn on **Direct Post** under Content Posting API.
-   Scopes: `user.info.basic` and `video.publish`.
+   Scopes: `user.info.basic`, `video.publish` and `video.upload` (drafts: the video lands in the TikTok inbox to post from the phone, which works before the audit on a public account).
 3. **Login Kit → Redirect URI**: add the redirect address.
 4. Copy the **Client key** (`TIKTOK_CLIENT_KEY`) and **Client secret** (`TIKTOK_CLIENT_SECRET`).
 5. To try it before TikTok approves the app, use the app's **Sandbox**: add the club's TikTok as a target user, and use
