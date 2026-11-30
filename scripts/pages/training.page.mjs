@@ -3,7 +3,7 @@ import { head, header, footer, dock, scripts, photo, icon } from "./partials.mjs
 export const file = "training.html";
 export default () => `${head({
   title: "Armoured Combat Training in Red Deer | Red Deer Reavers",
-  description: "Armoured combat training near Red Deer, Alberta. Practices Wednesday and Sunday at Springbrook Archery Centre. No armour or combat experience needed.",
+  description: "Armoured combat training near Red Deer, Alberta. Practices Wednesday and Sunday in Red Deer. No armour or combat experience needed.",
   page: "training",
   path: "/training",
   ogImage: 16
@@ -26,16 +26,16 @@ export default () => `${head({
           <span class="label" style="color:var(--ember-hi)" data-next-practice-date>Weekly</span>
         </div>
         <div>
-          <h2 id="next-title" data-next-practice-title style="margin:0 0 6px">Springbrook</h2>
-          <p class="lede" style="margin:0" data-next-practice-meta>Wednesday 5:30 PM · Sunday 5:00 PM</p>
+          <h2 id="next-title" data-next-practice-title style="margin:0 0 6px">Weekly practice</h2>
+          <p class="lede" style="margin:0" data-next-practice-meta>Wednesday 5:30 PM · Sunday 2:00 PM</p>
         </div>
         <div class="muster-times" data-practice-times>
           <div class="muster-time"><span>WED</span><strong>5:30 PM</strong><small>to 8:00 PM</small></div>
-          <div class="muster-time"><span>SUN</span><strong>5:00 PM</strong><small>to 8:00 PM</small></div>
+          <div class="muster-time"><span>SUN</span><strong>2:00 PM</strong><small>to 5:00 PM</small></div>
         </div>
         <div class="facts">
-          <span class="fact">${icon("pin")}<b data-practice-venue>Springbrook Archery Centre</b></span>
-          <span class="fact">${icon("coin")}<b data-practice-fee>$10</b> venue fee</span>
+          <span class="fact">${icon("pin")}<b data-practice-venue>Tuff Steam &amp; Vac - Red Deer AB</b></span>
+          <span class="fact">${icon("coin")}<b data-practice-fee>$0</b> venue fee</span>
           <span class="fact">${icon("helm")}<b>18+</b> fighter program</span>
           <span class="fact">${icon("shield")}<b>Loaner gear</b> is limited</span>
           <span class="fact">${icon("scroll")}<b>$100</b> HACSA membership once you commit</span>
@@ -43,7 +43,7 @@ export default () => `${head({
         <p class="fact-note">HACSA, the Heavy Armoured Combat Sports Association, is the Alberta league the Reavers compete in. It runs the tournaments and sets the rules, following the international buhurt federations. Try a few practices first. Once you decide to fight, you join HACSA for $100, which lets you enter its tournaments. <a href="https://www.hacsacanada.com/" target="_blank" rel="noopener">About HACSA</a></p>
         <div class="btn-row">
           <a class="btn btn-ember" href="#start">${icon("swords")} Try a practice</a>
-          <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Springbrook+Archery+Centre+Alberta" target="_blank" rel="noopener">${icon("pin")} Directions</a>
+          <a class="btn" data-practice-map href="https://www.google.com/maps/search/?api=1&amp;query=Tuff+Steam+%26+Vac+Red+Deer+AB" target="_blank" rel="noopener">${icon("pin")} Directions</a>
         </div>
       </article>
     </div>
