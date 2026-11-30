@@ -1,6 +1,6 @@
 // The Reavers social media manager: connects the club's accounts, posts on schedule, and reads likes and views.
 //
-//   1. Every 5 minutes pg_cron calls it (header x-reavers-cron): it posts whatever is due and refreshes recent numbers.
+//   1. Every 5 minutes pg_cron calls it (header x-reavers-cron): it posts whatever is due, refreshes recent numbers and notices posts deleted on the platforms.
 //   2. The app (Growth → Social media), signed in, with the "social" page:
 //        { action: "status" }                           which platforms have their developer app keys here (view)
 //        { action: "connect", platform, return_to }     a sign-in link for Facebook, Instagram, YouTube, TikTok or X (use)
@@ -20,7 +20,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { isPlatform, MAX_ATTEMPTS, PLATFORM, problemsFor, retryDelayMinutes, type Platform, type PostDraft } from "../_shared/social.ts";
 import {
-  authorizeUrl, configured, connectWithForm, exchange, missingKeys, pkceChallenge, PlatformError, publish, randomToken, refresh, stats,
+  authorizeUrl, configured, connectWithForm, exchange, missingKeys, pkceChallenge, PlatformError, publish, randomToken, refresh, stats, CHECKABLE,
   type Config, type ConnectedAccount, type Ctx, type Token
 } from "../_shared/socialPlatforms.ts";
 
@@ -222,12 +222,16 @@ async function run() {
   return { published, failed, stats: await refreshStats(), renewed: await renewKeys() };
 }
 
-/** Likes, comments, shares and views for posts from the last 30 days, at most every 3 hours each. */
+/**
+ * Likes, comments, shares and views for posts from the last 30 days, checked about every 30 minutes each. A copy that
+ * was deleted on the platform is taken off its post, and a post with no live copies left is removed from the app.
+ */
 async function refreshStats(): Promise<number> {
-  const { data } = await service.from("reavers_app_social_targets").select("id, account_id, platform, external_id, stats_at")
-    .eq("status", "published").in("platform", ["facebook", "instagram", "youtube", "bluesky"]).not("external_id", "is", null)
+  const { data } = await service.from("reavers_app_social_targets").select("id, post_id, account_id, platform, external_id, stats_at")
+    .eq("status", "published").in("platform", CHECKABLE).not("external_id", "is", null)
     .gt("published_at", new Date(Date.now() - 30 * 86400e3).toISOString())
-    .or(`stats_at.is.null,stats_at.lt.${new Date(Date.now() - 3 * 3600e3).toISOString()}`).limit(15);
+    .or(`stats_at.is.null,stats_at.lt.${new Date(Date.now() - 30 * 60e3).toISOString()}`)
+    .order("stats_at", { ascending: true, nullsFirst: true }).limit(25);
   if (!data?.length) return 0;
   const ids = [...new Set(data.map(d => d.account_id).filter(Boolean))];
   const [{ data: accounts }, { data: tokens }] = await Promise.all([
@@ -241,6 +245,7 @@ async function refreshStats(): Promise<number> {
     if (!a || !k) continue;
     try {
       const s = await stats(ctx, a.platform, cfg, t.external_id!, await freshToken(a, k));
+      if (s === "gone") { await removeGone(t.id, t.post_id); n++; continue; }
       await service.from("reavers_app_social_targets").update({ stats: s, stats_at: new Date().toISOString() }).eq("id", t.id);
       n++;
     } catch (e) {
@@ -250,6 +255,13 @@ async function refreshStats(): Promise<number> {
     }
   }
   return n;
+}
+
+/** Someone deleted this copy on the platform: drop it, and drop the post once nothing it put out is still up. */
+async function removeGone(targetId: string, postId: string) {
+  await service.from("reavers_app_social_targets").delete().eq("id", targetId);
+  const { data: left } = await service.from("reavers_app_social_targets").select("id").eq("post_id", postId).eq("status", "published");
+  if (!left?.length) await service.from("reavers_app_social_posts").delete().eq("id", postId);
 }
 
 /** Instagram keys run out after 60 days unless renewed; renew them well before, even when nothing is being posted. */

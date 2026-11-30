@@ -308,4 +308,22 @@ describe("keys and numbers", () => {
     expect(await stats(ctx, "youtube", cfg, "vid", tok)).toEqual({ views: 250, likes: 20, comments: 4 });
     expect(await stats(ctx, "x", cfg, "t1", tok)).toBeNull();
   });
+  it("notices posts deleted on the platform", async () => {
+    const { ctx } = fake([
+      ["GET", "https://www.googleapis.com/youtube/v3/videos", { items: [] }],
+      ["GET", "https://graph.facebook.com/v23.0/123_4", { error: { message: "Object does not exist", code: 100, error_subcode: 33 } }, 400],
+      ["GET", "https://graph.facebook.com/v23.0/9_9", { error: { message: "Please reduce the amount of data", code: 1 } }, 500],
+      ["GET", "https://discord.test/hook/messages/m1", { message: "Unknown Message", code: 10008 }, 404],
+      ["GET", "https://discord.test/hook/messages/m2", { id: "m2" }],
+      ["GET", /app\.bsky\.feed\.getPosts/, { posts: [] }]
+    ]);
+    expect(await stats(ctx, "youtube", cfg, "vid", tok)).toBe("gone");
+    expect(await stats(ctx, "facebook", cfg, "123_4", tok)).toBe("gone");
+    expect(await stats(ctx, "bluesky", cfg, "at://did/app.bsky.feed.post/1", tok)).toBe("gone");
+    const hook = { access_token: "https://discord.test/hook" };
+    expect(await stats(ctx, "discord", cfg, "m1", hook)).toBe("gone");
+    expect(await stats(ctx, "discord", cfg, "m2", hook)).toBeNull();
+    // Any other trouble is not taken as deleted.
+    await expect(stats(ctx, "facebook", cfg, "9_9", tok)).rejects.toBeInstanceOf(PlatformError);
+  });
 });

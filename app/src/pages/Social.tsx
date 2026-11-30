@@ -4,7 +4,7 @@ import type { SaveRequest, SocialAccount, SocialPost, SocialStatus, SocialTarget
 import { redDeerInstant, redDeerToday } from "../lib/reminders";
 import {
   lengthFor, PLATFORM, PLATFORMS, problemsFor, statsLine, textFor, type MediaItem, type Platform, type PostDraft, type PostStatus,
-  type TiktokMode, type TiktokPrivacy, type YoutubePrivacy
+  type TiktokMode, type TiktokPrivacy, type YoutubeKind, type YoutubePrivacy
 } from "../lib/social";
 import { LOGO_PATH } from "../lib/socialLogos";
 import { Empty, Loading, Page, Pill, errorText, useAction, usePage, useStore, useToast } from "../ui";
@@ -40,13 +40,23 @@ export function Social() {
   const [busy, setBusy] = useState(false);
   const run = useAction();
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (quiet = false) => {
     try {
       const [a, p] = await Promise.all([store.social.accounts(), store.social.posts()]);
       setAccounts(a); setData(p);
-    } catch (e) { toast(errorText(e), true); setAccounts(null); setData({ posts: [], targets: [] }); }
+    } catch (e) {
+      if (quiet) return; // a missed background refresh keeps what's on screen
+      toast(errorText(e), true); setAccounts(null); setData({ posts: [], targets: [] });
+    }
   }, [store, toast]);
   useEffect(() => { void load(); store.social.status().then(setStatus, () => setStatus(null)); }, [load, store]);
+  // Keep the list current: posting, numbers and posts deleted on the platforms all change in the background.
+  useEffect(() => {
+    const tick = () => { if (document.visibilityState === "visible") void load(true); };
+    const id = window.setInterval(tick, 60_000);
+    document.addEventListener("visibilitychange", tick);
+    return () => { window.clearInterval(id); document.removeEventListener("visibilitychange", tick); };
+  }, [load]);
 
   // Coming back from a platform's sign-in page.
   useEffect(() => {
@@ -112,6 +122,7 @@ function Composer({ accounts, post, copy, onDone, onCancel, onConnect }: {
   const [link, setLink] = useState(post?.link_url ?? "");
   const [ytTitle, setYtTitle] = useState(post?.options?.youtube_title ?? "");
   const [ytPrivacy, setYtPrivacy] = useState<YoutubePrivacy>(post?.options?.youtube_privacy ?? "public");
+  const [ytKind, setYtKind] = useState<YoutubeKind>(post?.options?.youtube_kind ?? "video");
   const [ttPrivacy, setTtPrivacy] = useState<TiktokPrivacy>(post?.options?.tiktok_privacy ?? "PUBLIC_TO_EVERYONE");
   const [ttMode, setTtMode] = useState<TiktokMode>(post?.options?.tiktok_mode ?? "draft");
   const [picked, setPicked] = useState<string[]>([]);
@@ -131,7 +142,7 @@ function Composer({ accounts, post, copy, onDone, onCancel, onConnect }: {
     store.social.posts().then(d => setPicked(d.targets.filter(t => t.post_id === post.id && t.account_id).map(t => t.account_id!)), () => undefined);
   }, [post, store]);
 
-  const draft: PostDraft = { body, texts, media, link_url: link.trim() || null, options: { youtube_title: ytTitle.trim() || undefined, youtube_privacy: ytPrivacy, tiktok_privacy: ttPrivacy, tiktok_mode: ttMode } };
+  const draft: PostDraft = { body, texts, media, link_url: link.trim() || null, options: { youtube_title: ytTitle.trim() || undefined, youtube_privacy: ytPrivacy, youtube_kind: ytKind, tiktok_privacy: ttPrivacy, tiktok_mode: ttMode } };
   const chosen = accounts.filter(a => picked.includes(a.id));
   const platforms = [...new Set(chosen.map(a => a.platform))];
   const issues = platforms.map(p => [p, problemsFor(draft, p)] as const).filter(([, list]) => list.length);
@@ -148,7 +159,8 @@ function Composer({ accounts, post, copy, onDone, onCancel, onConnect }: {
       const key = `${Date.now()}-${f.name}`;
       setUploads(list => [...list, { key, name: f.name, done: 0 }]);
       try {
-        const m = await store.social.upload(f, done => setUploads(list => list.map(u => (u.key === key ? { ...u, done } : u))));
+        const shape = f.type.startsWith("video/") ? await videoShape(f) : {};
+        const m = { ...(await store.social.upload(f, done => setUploads(list => list.map(u => (u.key === key ? { ...u, done } : u))))), ...shape };
         setMedia(list => [...list, m]);
       }
       catch (e) { toast(`${f.name}: ${errorText(e)}`, true); }
@@ -238,6 +250,10 @@ function Composer({ accounts, post, copy, onDone, onCancel, onConnect }: {
 
         {platforms.includes("youtube") && (
           <div className="field-row">
+            <label className="field"><span>YouTube type</span>
+              <select value={ytKind} onChange={e => setYtKind(e.target.value as YoutubeKind)}>
+                <option value="video">Video</option><option value="short">Short (vertical, up to 3 min)</option>
+              </select></label>
             <label className="field"><span>YouTube title</span><input maxLength={100} value={ytTitle} onChange={e => setYtTitle(e.target.value)} placeholder={body.split("\n")[0].slice(0, 100) || "Title"} /></label>
             <label className="field"><span>YouTube visibility</span>
               <select value={ytPrivacy} onChange={e => setYtPrivacy(e.target.value as YoutubePrivacy)}>
@@ -374,8 +390,8 @@ function Queue({ data, edit, reload, onEdit }: { data: { posts: SocialPost[]; ta
                     {!tried && p.status !== "cancelled" && <button onClick={() => onEdit(p, false)}>Edit</button>}
                     <button className="ghost" onClick={() => onEdit(p, true)}>Copy to new post</button>
                     {p.status === "scheduled" && !tried && <button className="ghost" onClick={() => run(async () => { await store.social.cancel(p.id); reload(); }, "Cancelled. It won't go out.", "Cancelling…")}>Cancel</button>}
-                    {(!tried || p.status === "cancelled" || p.status === "failed") && (
-                      <button className="ghost danger-text" onClick={() => { if (confirm("Delete this post from the app? Anything already posted stays on the platforms.")) void run(async () => { await store.social.remove(p.id); reload(); }, "Deleted", "Deleting…"); }}>Delete</button>)}
+                    {p.status !== "publishing" && (
+                      <button className="ghost danger-text" onClick={() => { if (confirm(tried ? "Remove this post from the app's list? This doesn't delete it from the platforms; delete it there yourself if you haven't." : "Delete this post from the app?")) void run(async () => { await store.social.remove(p.id); reload(); }, "Deleted", "Deleting…"); }}>Delete</button>)}
                   </footer>)}
               </article>);
           })}
@@ -467,3 +483,17 @@ const blurb = (p: Platform) => ({
   bluesky: "Posts text, links and up to 4 photos. Works straight away: no developer app or approval needed.",
   discord: "Posts announcements to a channel in the club's Discord, with photos and videos. Works straight away."
 })[p];
+
+/** A video's size and length, read in the browser, so the Check panel can tell whether it can be a YouTube Short. */
+function videoShape(file: File): Promise<{ width?: number; height?: number; duration?: number }> {
+  return new Promise(resolve => {
+    const v = document.createElement("video");
+    const url = URL.createObjectURL(file);
+    const done = (out: { width?: number; height?: number; duration?: number }) => { URL.revokeObjectURL(url); resolve(out); };
+    v.preload = "metadata";
+    v.onloadedmetadata = () => done({ width: v.videoWidth || undefined, height: v.videoHeight || undefined, duration: Number.isFinite(v.duration) ? v.duration : undefined });
+    v.onerror = () => done({});
+    setTimeout(() => done({}), 8000);
+    v.src = url;
+  });
+}

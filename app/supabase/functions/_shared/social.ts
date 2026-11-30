@@ -27,7 +27,7 @@ export const PLATFORMS: PlatformInfo[] = [
   { id: "instagram", label: "Instagram", maxText: 2200, needs: "media", maxImages: 10, video: true, maxImageBytes: 8_000_000, connect: "oauth",
     approval: "Meta app review for instagram_business_content_publish. Until then only accounts added as testers in the Meta app can post." },
   { id: "youtube", label: "YouTube", maxText: 5000, needs: "video", maxImages: 0, video: true, maxImageBytes: null, connect: "oauth",
-    approval: "Google's YouTube API audit. Until it passes, every upload is locked to private, whatever you pick." },
+    approval: "" },
   { id: "tiktok", label: "TikTok", maxText: 2200, needs: "video", maxImages: 0, video: true, maxImageBytes: null, connect: "oauth",
     approval: "TikTok's app review and Content Posting API audit. Until then, send videos to TikTok drafts and post them from the phone." },
   { id: "x", label: "X (Twitter)", maxText: 280, needs: "none", maxImages: 4, video: false, maxImageBytes: 5_000_000, connect: "oauth",
@@ -43,12 +43,16 @@ export const isPlatform = (v: unknown): v is Platform => typeof v === "string" &
 export type MediaItem = {
   /** Public address (reavers-social-media bucket). The platforms fetch it from there. */
   url: string; path: string; kind: "image" | "video"; mime: string; size: number; name: string; alt?: string | null;
+  /** Read in the browser when a video is added: pixels and seconds. Older posts don't have them. */
+  width?: number; height?: number; duration?: number;
 };
 export type YoutubePrivacy = "public" | "unlisted" | "private";
 export type TiktokPrivacy = "PUBLIC_TO_EVERYONE" | "MUTUAL_FOLLOW_FRIENDS" | "FOLLOWER_OF_CREATOR" | "SELF_ONLY";
 /** post: TikTok publishes it (public only once TikTok's audit passes). draft: it lands in the account's TikTok inbox to finish and post from the phone. */
 export type TiktokMode = "post" | "draft";
-export type PostOptions = { youtube_title?: string; youtube_privacy?: YoutubePrivacy; tiktok_privacy?: TiktokPrivacy; tiktok_mode?: TiktokMode };
+/** video: a regular upload. short: a YouTube Short (vertical or square, 3 minutes at most; #Shorts is added to the title). */
+export type YoutubeKind = "video" | "short";
+export type PostOptions = { youtube_title?: string; youtube_privacy?: YoutubePrivacy; youtube_kind?: YoutubeKind; tiktok_privacy?: TiktokPrivacy; tiktok_mode?: TiktokMode };
 export type PostDraft = {
   body: string;
   /** Different wording for one platform (say a shorter one for X). Empty or missing uses body. */
@@ -86,7 +90,9 @@ export const lengthFor = (text: string, p: Platform) => (p === "x" ? xLength(tex
 /** YouTube needs a title: the one given, else the first line of the text, at most 100 characters. */
 export function youtubeTitle(post: PostDraft): string {
   const t = (post.options?.youtube_title || "").trim() || (post.texts?.youtube || post.body || "").trim().split("\n")[0] || "Red Deer Reavers";
-  return [...t.replace(/[<>]/g, "")].slice(0, 100).join("");
+  const clean = [...t.replace(/[<>]/g, "")];
+  if (post.options?.youtube_kind !== "short" || /#shorts\b/i.test(t)) return clean.slice(0, 100).join("");
+  return clean.slice(0, 100 - " #Shorts".length).join("").trimEnd() + " #Shorts";
 }
 
 /** What's wrong with this post for one platform, in words for the admin. Empty: it can go. */
@@ -112,6 +118,12 @@ export function problemsFor(post: PostDraft, p: Platform): string[] {
   }
   if (p === "instagram" && images.some(m => !/jpe?g$/i.test(m.mime))) out.push("Instagram takes JPEG photos only.");
   if (p === "tiktok" && videos.some(v => v.size > 64_000_000)) out.push("Videos for TikTok must be under 64 MB from here.");
+  if (p === "youtube" && post.options?.youtube_kind === "short") {
+    for (const v of videos) {
+      if (v.duration && v.duration > 180.5) out.push(`A Short can be 3 minutes at most; this video is ${Math.floor(v.duration / 60)}:${String(Math.round(v.duration % 60)).padStart(2, "0")}. Trim it or post it as a regular video.`);
+      if (v.width && v.height && v.width > v.height) out.push("A Short needs a vertical or square video; this one is wide. Post it as a regular video instead.");
+    }
+  }
   return out;
 }
 
