@@ -464,6 +464,8 @@ a.plate:active{transform:translateY(-1px);transition-duration:60ms}
 .fact:hover{border-color:var(--line-hi)}
 .fact b{color:var(--bone);font-family:var(--font-caps);letter-spacing:.06em}
 .fact .icon{color:var(--gilt)}
+.fact-note{max-width:62ch;margin:12px 0 0;color:var(--bone-dim);font-size:.95rem}
+.fact-note a{color:var(--gilt-hi)}
 
 /* ---------- mosaic gallery strip ---------- */
 .mosaic{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:150px;grid-auto-flow:dense;gap:8px}
