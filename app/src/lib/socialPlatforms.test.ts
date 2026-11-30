@@ -208,6 +208,21 @@ describe("posting", () => {
     expect(init.source_info).toEqual({ source: "FILE_UPLOAD", video_size: 4, chunk_size: 4, total_chunk_count: 1 });
     expect(calls[3].headers["content-range"]).toBe("bytes 0-3/4");
   });
+  it("TikTok: retries as Only me when an unaudited app is refused a public post", async () => {
+    const { ctx, calls } = fake([
+      ["POST", "https://open.tiktokapis.com/v2/post/publish/creator_info/query/", { data: { privacy_level_options: ["PUBLIC_TO_EVERYONE", "SELF_ONLY"], creator_username: "reavers" }, error: { code: "ok" } }],
+      ["GET", "https://store.test/v.mp4", "abcd"],
+      ["POST", "https://open.tiktokapis.com/v2/post/publish/video/init/", (c: Call) => JSON.parse(c.body).post_info.privacy_level === "SELF_ONLY"
+        ? { data: { publish_id: "pub1", upload_url: "https://up.tiktok.test/1" }, error: { code: "ok" } }
+        : new Response(JSON.stringify({ error: { code: "unaudited_client_can_only_post_to_private_accounts", message: "Please review our integration guidelines at https://developers.tiktok.com/doc/content-sharing-guidelines/" } }), { status: 403 })],
+      ["PUT", "https://up.tiktok.test/1", ""],
+      ["POST", "https://open.tiktokapis.com/v2/post/publish/status/fetch/", { data: { status: "PUBLISH_COMPLETE", publicaly_available_post_id: [777] }, error: { code: "ok" } }]
+    ]);
+    const r = await publish(ctx, "tiktok", cfg, post({ media: [video] }), { external_id: "open1", name: "R" }, tok);
+    expect(JSON.parse(calls[2].body).post_info.privacy_level).toBe("PUBLIC_TO_EVERYONE");
+    expect(JSON.parse(calls[3].body).post_info.privacy_level).toBe("SELF_ONLY");
+    expect(r.note).toMatch(/Only me/);
+  });
   it("TikTok: an error code in the body is an error", async () => {
     const { ctx } = fake([["POST", "https://open.tiktokapis.com/v2/post/publish/creator_info/query/", { error: { code: "access_token_invalid", message: "The access token is invalid" } }, 401]]);
     const e = await publish(ctx, "tiktok", cfg, post({ media: [video] }), { external_id: "o", name: "R" }, tok).catch(x => x);

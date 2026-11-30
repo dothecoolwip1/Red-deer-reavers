@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { SUPABASE_KEY, SUPABASE_URL } from "./config";
 import type { MediaItem, Platform, PostDraft, PostOptions, PostStats, PostStatus, TargetStatus } from "../lib/social";
 
 // The social media manager (Growth → Social media). Accounts, posts and where each post goes live in reavers_app_social_*
@@ -34,7 +35,8 @@ export interface SocialApi {
   /** Bluesky (handle + app password) or Discord (webhook address). Returns what was connected. */
   connectForm(platform: Platform, fields: Record<string, string>): Promise<string>;
   disconnect(id: string): Promise<void>;
-  upload(file: File): Promise<MediaItem>;
+  /** onProgress gets 0 to 1 as the file goes up. */
+  upload(file: File, onProgress?: (fraction: number) => void): Promise<MediaItem>;
   /** Saves the post and the accounts it goes to. Returns what happened, in words. */
   save(req: SaveRequest): Promise<string>;
   cancel(id: string): Promise<void>;
@@ -65,6 +67,29 @@ const ranSummary = (r: Record<string, unknown>) => {
 
 const scheduleFor = (when: SaveRequest["when"]) =>
   when === "draft" ? { status: "draft" as const, scheduled_at: null } : { status: "scheduled" as const, scheduled_at: (when === "now" ? new Date() : when).toISOString() };
+
+/** Storage upload over XMLHttpRequest, which (unlike fetch) reports how much has been sent. */
+function sendWithProgress(url: string, file: File, token: string, onProgress?: (fraction: number) => void) {
+  return new Promise<void>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", url);
+    xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    xhr.setRequestHeader("apikey", SUPABASE_KEY);
+    xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+    xhr.setRequestHeader("x-upsert", "false");
+    xhr.setRequestHeader("cache-control", "max-age=3600");
+    xhr.upload.onprogress = e => { if (e.lengthComputable) onProgress?.(e.loaded / e.total); };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) { onProgress?.(1); resolve(); return; }
+      let message = `Upload failed (${xhr.status}).`;
+      try { const b = JSON.parse(xhr.responseText); message = b.message || b.error || message; } catch { /* keep the status */ }
+      if (xhr.status === 413 && !/size/i.test(message)) message = "The file is bigger than the server allows.";
+      reject(new Error(message));
+    };
+    xhr.onerror = () => reject(new Error("The upload was cut off. Check the connection and try again."));
+    xhr.send(file);
+  });
+}
 
 export function liveSocial(sb: () => SupabaseClient, userId: () => string): SocialApi {
   return {
@@ -98,11 +123,11 @@ export function liveSocial(sb: () => SupabaseClient, userId: () => string): Soci
       const { error } = await sb().from("reavers_app_social_accounts").delete().eq("id", id);
       fail(error);
     },
-    async upload(file) {
+    async upload(file, onProgress) {
       const safe = file.name.replace(/[^\w.-]+/g, "-").slice(-80) || "file";
       const path = `${new Date().getFullYear()}/${userId()}/${Date.now()}-${safe}`;
-      const { error } = await sb().storage.from(SOCIAL_BUCKET).upload(path, file, { contentType: file.type });
-      fail(error);
+      const token = (await sb().auth.getSession()).data.session?.access_token || SUPABASE_KEY;
+      await sendWithProgress(`${SUPABASE_URL}/storage/v1/object/${SOCIAL_BUCKET}/${path.split("/").map(encodeURIComponent).join("/")}`, file, token, onProgress);
       return {
         url: sb().storage.from(SOCIAL_BUCKET).getPublicUrl(path).data.publicUrl, path,
         kind: file.type.startsWith("video/") ? "video" : "image", mime: file.type, size: file.size, name: file.name
@@ -222,7 +247,8 @@ export function demoSocial(): SocialApi {
       db.targets = db.targets.map(t => (t.account_id === id ? { ...t, account_id: null } : t));
       keep();
     },
-    async upload(file) {
+    async upload(file, onProgress) {
+      onProgress?.(1);
       // Sample mode keeps the file in this browser only.
       const url = await new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(file); });
       return { url: file.size < 2_000_000 ? url : SAMPLE_IMG, path: file.name, kind: file.type.startsWith("video/") ? "video" : "image", mime: file.type, size: file.size, name: file.name };

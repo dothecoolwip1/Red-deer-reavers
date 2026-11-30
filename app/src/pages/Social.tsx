@@ -119,7 +119,8 @@ function Composer({ accounts, post, copy, onDone, onCancel, onConnect }: {
   const startAt = post?.scheduled_at && !copy ? new Date(post.scheduled_at) : null;
   const [day, setDay] = useState(startAt ? startAt.toLocaleDateString("en-CA", { timeZone: "America/Edmonton" }) : addDays(redDeerToday(), 1));
   const [time, setTime] = useState(startAt ? startAt.toLocaleTimeString("en-GB", { timeZone: "America/Edmonton", hour: "2-digit", minute: "2-digit" }) : "10:00");
-  const [uploading, setUploading] = useState(0);
+  const [uploads, setUploads] = useState<{ key: string; name: string; done: number }[]>([]);
+  const uploading = uploads.length;
   const [saving, setSaving] = useState(false);
   const file = useRef<HTMLInputElement>(null);
 
@@ -143,10 +144,14 @@ function Composer({ accounts, post, copy, onDone, onCancel, onConnect }: {
     if (!files?.length) return;
     for (const f of Array.from(files)) {
       if (!/^(image\/(jpeg|png|webp|gif)|video\/(mp4|quicktime|webm))$/.test(f.type)) { toast(`${f.name}: use a JPEG, PNG, WebP or GIF photo, or an MP4 or MOV video.`, true); continue; }
-      setUploading(n => n + 1);
-      try { const m = await store.social.upload(f); setMedia(list => [...list, m]); }
+      const key = `${Date.now()}-${f.name}`;
+      setUploads(list => [...list, { key, name: f.name, done: 0 }]);
+      try {
+        const m = await store.social.upload(f, done => setUploads(list => list.map(u => (u.key === key ? { ...u, done } : u))));
+        setMedia(list => [...list, m]);
+      }
       catch (e) { toast(`${f.name}: ${errorText(e)}`, true); }
-      finally { setUploading(n => n - 1); }
+      finally { setUploads(list => list.filter(u => u.key !== key)); }
     }
     if (file.current) file.current.value = "";
   }
@@ -187,7 +192,11 @@ function Composer({ accounts, post, copy, onDone, onCancel, onConnect }: {
                 </li>))}
             </ul>)}
           <input ref={file} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm" multiple aria-label="Add photos or a video" onChange={e => void add(e.target.files)} />
-          {uploading > 0 && <small className="muted">Uploading {uploading}…</small>}
+          {uploads.map(u => (
+            <div key={u.key} className="upload-progress">
+              <small className="muted">Uploading {u.name} · {Math.round(u.done * 100)}%</small>
+              <progress max={1} value={u.done} aria-label={`Uploading ${u.name}`} />
+            </div>))}
         </div>
 
         <label className="field">
