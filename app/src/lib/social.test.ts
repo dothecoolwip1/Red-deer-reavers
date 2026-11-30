@@ -70,3 +70,19 @@ describe("Bluesky link facets", () => {
     expect(f[0].features[0].uri).toBe("https://reddeerreavers.com/events.html");
   });
 });
+
+describe("YouTube Shorts", () => {
+  const short = (o: Partial<PostDraft> = {}) => post({ options: { youtube_kind: "short" }, ...o });
+  it("adds #Shorts to the title once, within 100 characters", () => {
+    expect(youtubeTitle(short())).toBe("Practice Sunday at 5! #Shorts");
+    expect(youtubeTitle(short({ options: { youtube_kind: "short", youtube_title: "Clip #shorts" } }))).toBe("Clip #shorts");
+    expect([...youtubeTitle(short({ body: "x".repeat(120) }))].length).toBe(100);
+    expect(youtubeTitle(post())).toBe("Practice Sunday at 5!");
+  });
+  it("needs a vertical or square video of 3 minutes or less", () => {
+    expect(problemsFor(short({ media: [vid({ width: 1080, height: 1920, duration: 59 })] }), "youtube")).toEqual([]);
+    expect(problemsFor(short({ media: [vid({ width: 1920, height: 1080, duration: 30 })] }), "youtube")[0]).toMatch(/vertical or square/);
+    expect(problemsFor(short({ media: [vid({ width: 1080, height: 1920, duration: 200 })] }), "youtube")[0]).toMatch(/3 minutes at most; this video is 3:20/);
+    expect(problemsFor(post({ media: [vid({ width: 1920, height: 1080, duration: 600 })] }), "youtube")).toEqual([]);
+  });
+});

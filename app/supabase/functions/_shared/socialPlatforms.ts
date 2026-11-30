@@ -430,8 +430,8 @@ async function youtube(ctx: Ctx, post: PostDraft, t: Token): Promise<Published> 
   } as RequestInit);
   const kept = done.status?.privacyStatus;
   return {
-    external_id: done.id, url: `https://youtu.be/${done.id}`,
-    note: kept && kept !== privacy ? `YouTube set it to ${kept}. Uploads stay private until Google's API audit passes.` : null
+    external_id: done.id, url: post.options?.youtube_kind === "short" ? `https://youtube.com/shorts/${done.id}` : `https://youtu.be/${done.id}`,
+    note: kept && kept !== privacy ? `YouTube set it to ${kept}. Check the channel's upload defaults in YouTube Studio.` : post.options?.youtube_kind === "short" ? "Posted as a Short." : null
   };
 }
 

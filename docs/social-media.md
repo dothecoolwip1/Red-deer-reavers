@@ -17,7 +17,7 @@ signed-in person can read.
 | **Bluesky** | Text, links, up to 4 photos | As soon as the function is deployed | Nothing |
 | **Facebook Page** | Text, links, up to 10 photos, or a video | Once you make the Meta app (step 4a) | Probably nothing: people with a role on the Meta app can connect Pages they manage. Check the first post from a signed-out browser (below). |
 | **Instagram** | 1 photo, a carousel of up to 10, or a Reel | Once you make the Meta app (step 4b) | Same as Facebook: the club account is added as a tester on the app. |
-| **YouTube** | Videos | Once you make the Google project (step 4c) | Google's **YouTube API audit**. Until it passes, every upload is locked to **private**, whatever you pick. |
+| **YouTube** | Videos and Shorts | Once you make the Google project (step 4c) | Nothing since late 2026: Google told us public uploads no longer need the API audit (uploads cost 1 unit each, 100 a day). If uploads still come out private, check YouTube Studio → Settings → Upload defaults. |
 | **TikTok** | Videos up to 64 MB | Once TikTok approves the app (step 4d) | TikTok's **Direct Post audit**. Until it passes, posts are **Only me**. |
 | **X** | Text and up to 4 photos | Once you make the X app and buy credits (step 4e) | Nothing, but X charges for every post (below). |
 
@@ -155,12 +155,12 @@ function renews them on its own, so nobody has to sign in again as long as the s
    after 7 days and YouTube stops posting. Google shows an "unverified app" warning on the sign-in screen until it
    verifies the app; for the club's own use you can click through it (Advanced → Go to Reavers app).
 6. In the app: **Connect YouTube**, sign in, and pick the Reavers channel (or its brand account).
-7. **The audit.** Uploads from an unaudited project are locked to private. Apply with the YouTube API Services audit
-   form: https://support.google.com/youtube/contact/yt_api_form ("I'd like to request an API audit"). Until it
-   passes, you can still upload privately and then make the video public in YouTube Studio by hand.
+7. **No audit needed.** Google's YouTube API team said in Nov 2026 that public uploads no longer need the audit, and
+   our first public upload from the app stayed public. If one comes out private, check YouTube Studio → Settings →
+   Upload defaults, and "Locked as private" in Studio is a channel restriction you appeal there.
 
-Google limits each project to a daily quota (10,000 units by default); an upload uses a large share of it, so a handful
-of uploads a day is the practical limit. That's plenty for the club.
+Uploads come out of their own daily allowance (100 a day, 1 unit each), and the stats checks use a few units of the
+default 10,000. That's plenty for the club.
 
 ### 4d. TikTok
 
