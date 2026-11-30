@@ -36,7 +36,7 @@ export function Inquiries() {
                     <small className="muted">{dateLabel(i.created_at)}</small>
                   </header>
                   <p><b>{i.contact}</b><br /><span className="muted">{i.event_date ? longDate(i.event_date) : "Date not set"}{i.location && ` · ${i.location}`}{i.audience_size && ` · about ${i.audience_size} people`}</span></p>
-                  {i.details && <p>{i.details}</p>}
+                  {i.details && <p className="pre">{i.details}</p>}
                   <div className="inline-form">
                     <select aria-label={`Status of ${i.name}'s inquiry`} value={i.status || "new"} onChange={e => void act({ action: "community_inquiry_status", id: i.id, status: e.target.value }, "Inquiry updated")}>
                       {INQUIRY_STATUSES.map(s => <option key={s} value={s}>{titleCase(s)}</option>)}
