@@ -1,5 +1,5 @@
 // Shared page chrome for the Reavers site. `npm run pages` writes the root HTML files from scripts/pages/*.page.mjs.
-export const V = "36";
+export const V = "37";
 
 /** BuhurtOS is served from GitHub Pages. (buhurtos.ca is NOT a working address.) */
 export const BOS_SITE = "https://buhurt-os.app";
@@ -8,7 +8,8 @@ export const SOCIAL = {
   facebook: "https://www.facebook.com/share/1aCmkpRwdY/",
   discord: "https://discord.gg/qzcBpnj8z4",
   instagram: "https://www.instagram.com/reddeerreavers",
-  tiktok: "https://www.tiktok.com/@red.deer.reavers"
+  tiktok: "https://www.tiktok.com/@red.deer.reavers",
+  youtube: "https://www.youtube.com/@RedDeerReavers"
 };
 
 /**
@@ -18,12 +19,13 @@ export const SOCIAL = {
  */
 export const DONATE_URL = "https://square.link/u/XXDDkFCX";
 
-/** Facebook, Discord, Instagram and TikTok as icon links, for footers and contact areas. */
+/** Facebook, Discord, Instagram, TikTok and YouTube as icon links, for footers and contact areas. */
 export const socialLinks = (cls = "social-links") => `<ul class="${cls}" aria-label="Red Deer Reavers on social media">
   <li><a href="${SOCIAL.facebook}" target="_blank" rel="noopener">${icon("facebook")}<span>Facebook</span></a></li>
   <li><a href="${SOCIAL.discord}" target="_blank" rel="noopener">${icon("discord")}<span>Discord</span></a></li>
   <li><a href="${SOCIAL.instagram}" target="_blank" rel="noopener">${icon("instagram")}<span>Instagram</span></a></li>
   <li><a href="${SOCIAL.tiktok}" target="_blank" rel="noopener">${icon("tiktok")}<span>TikTok</span></a></li>
+  <li><a href="${SOCIAL.youtube}" target="_blank" rel="noopener">${icon("youtube")}<span>YouTube</span></a></li>
 </ul>`;
 
 export const icon = (id, cls = "icon") => `<svg class="${cls}" aria-hidden="true"><use href="assets/icons.svg?v=${V}#${id}"></use></svg>`;
@@ -208,12 +210,13 @@ export const footer = () => `
           <a href="${SOCIAL.discord}" target="_blank" rel="noopener">${icon("discord")}Discord</a>
           <a href="${SOCIAL.instagram}" target="_blank" rel="noopener">${icon("instagram")}Instagram</a>
           <a href="${SOCIAL.tiktok}" target="_blank" rel="noopener">${icon("tiktok")}TikTok</a>
+          <a href="${SOCIAL.youtube}" target="_blank" rel="noopener">${icon("youtube")}YouTube</a>
           <a href="mailto:info@reddeerreavers.com">${icon("quill")}Email</a>
         </div>
       </div>
     </div>
     <div class="footer-base">
-      <span>© <span data-year>2026</span> Red Deer Reavers Guild</span> <a href="privacy.html">Privacy</a> <a href="terms.html">Terms</a>
+      <span>© <span data-year>2026</span> Red Deer Reavers Guild · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></span>
       <span class="powered">Fighter records kept on <a href="${BOS_SITE}/" target="_blank" rel="noopener">BuhurtOS</a></span>
     </div>
   </div>

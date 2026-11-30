@@ -858,6 +858,7 @@ add-to-calendar-button{--btn-background:var(--iron-700);--btn-text:var(--bone);-
 .channel-card.fb .channel-icon{background:linear-gradient(180deg,#3b82f6,#1d4ed8)}
 .channel-card.tt .channel-icon{background:linear-gradient(135deg,#25f4ee 0%,#111 40%,#111 60%,#fe2c55 100%)}
 .channel-card.dc .channel-icon{background:linear-gradient(180deg,#7b86ff,#5865f2)}
+.channel-card.yt .channel-icon{background:linear-gradient(180deg,#ff3b3b,#c4000a)}
 .channel-card.bos .channel-icon{background:linear-gradient(90deg,var(--royal) 0 50%,var(--ember-lo) 50% 100%)}
 .channel-card.mail .channel-icon{background:linear-gradient(180deg,var(--gilt-hi),var(--gilt-lo));color:var(--iron-950)}
 .channel-card.ig .label{color:#fa7e1e}
