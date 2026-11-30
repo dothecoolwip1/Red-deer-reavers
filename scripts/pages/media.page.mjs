@@ -2,9 +2,10 @@ import { head, header, footer, dock, scripts, photo, icon, V, SOCIAL } from "./p
 
 export const file = "media.html";
 export default () => `${head({
-  title: "Media | Red Deer Reavers",
+  title: "Medieval Combat Photos | Red Deer Reavers",
   description: "Photos from Red Deer Reavers training, demos, armour days and armoured combat tournaments.",
   page: "media",
+  path: "/media",
   ogImage: 21,
   extra: `\n  <link rel="stylesheet" href="vendor/photoswipe/photoswipe.css?v=${V}">`
 })}${header("media", { cta: ["social.html", "Follow"] })}

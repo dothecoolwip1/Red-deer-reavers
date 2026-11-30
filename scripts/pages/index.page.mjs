@@ -1,10 +1,12 @@
-import { head, header, footer, dock, scripts, marquee, photo, heroPicture, icon } from "./partials.mjs";
+import { orgJsonLd, head, header, footer, dock, scripts, marquee, photo, heroPicture, icon } from "./partials.mjs";
 
 export const file = "index.html";
 export default () => `${head({
-  title: "Red Deer Reavers | Central Alberta Buhurt",
-  description: "Red Deer Reavers: full-contact armoured combat (buhurt) in Central Alberta. Meet the fighters, see training times and events, and join a practice. No armour or experience needed.",
+  title: "Red Deer Reavers | Armoured Combat Club in Red Deer, AB",
+  description: "Red Deer Reavers: full-contact armoured combat (buhurt) in Red Deer and Central Alberta. Medieval combat as a modern sport. No armour or experience needed.",
   page: "home",
+  path: "/",
+  jsonLd: orgJsonLd(),
   ogImage: 14
 })}${header("home")}
 <main id="content">

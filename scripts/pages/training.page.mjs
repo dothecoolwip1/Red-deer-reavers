@@ -2,9 +2,10 @@ import { head, header, footer, dock, scripts, photo, icon } from "./partials.mjs
 
 export const file = "training.html";
 export default () => `${head({
-  title: "Training | Red Deer Reavers",
-  description: "Start buhurt training with the Red Deer Reavers in Central Alberta. Practices Wednesday and Sunday at Springbrook Archery Centre. No armour or combat experience required.",
+  title: "Armoured Combat Training in Red Deer | Red Deer Reavers",
+  description: "Armoured combat training near Red Deer, Alberta. Practices Wednesday and Sunday at Springbrook Archery Centre. No armour or combat experience needed.",
   page: "training",
+  path: "/training",
   ogImage: 16
 })}${header("training", { cta: ["#start", "Start"] })}
 <main id="content">

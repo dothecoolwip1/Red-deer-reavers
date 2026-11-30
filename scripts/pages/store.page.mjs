@@ -7,6 +7,7 @@ export default () => `${head({
   title: "Merch store | Red Deer Reavers",
   description: "Red Deer Reavers stickers and fighter trading cards. Pay online with card, Apple Pay or Google Pay through Square and pick up at a practice or event.",
   page: "store",
+  path: "/store",
   ogImage: 7,
   extra: `\n  <link rel="stylesheet" href="assets/store.css?v=${V}">`
 })}${header("store")}

@@ -244,6 +244,32 @@
 
   await signupsLoaded;
 
+  // Upcoming events as schema.org Event data, so Google can show them in event search results.
+  function addEventJsonLd(events) {
+    const today = new Date().toISOString().slice(0, 10);
+    const when = (date, time) => time ? `${date}T${time}` : date;
+    const items = events.filter(e => e.rawDate && e.title && e.location && (e.rawEndDate || e.rawDate) >= today).map(e => ({
+      "@type": "Event",
+      name: e.title,
+      startDate: when(e.rawDate, e.rawStartTime),
+      ...(e.rawEndDate || e.rawEndTime ? { endDate: when(e.rawEndDate || e.rawDate, e.rawEndTime) } : {}),
+      eventStatus: "https://schema.org/EventScheduled",
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      location: { "@type": "Place", name: e.location, address: e.location },
+      ...(e.details ? { description: e.details } : {}),
+      image: ["https://reddeerreavers.com/assets/generated/og/image-22.jpg"],
+      url: "https://reddeerreavers.com/events",
+      organizer: { "@type": "SportsOrganization", name: "Red Deer Reavers", url: "https://reddeerreavers.com/" }
+    }));
+    document.querySelectorAll("script[data-event-jsonld]").forEach(el => el.remove());
+    if (!items.length) return;
+    const tag = document.createElement("script");
+    tag.type = "application/ld+json";
+    tag.dataset.eventJsonld = "";
+    tag.textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": items }).replace(/</g, "\\u003c");
+    document.head.appendChild(tag);
+  }
+
   function eventTeaser(event) {
     if (!event) return `<div class="hub-empty"><strong>No public event confirmed</strong><small>The next tournament or demo appears here once it is locked in.</small></div>`;
     const signup = signupsByEvent.get(String(event.id || ""));
@@ -289,6 +315,7 @@
       </article>`;
     }).join("") : `<div class="plate empty"><strong>No dates posted yet</strong><p>Confirmed tournaments, demos and team events appear here as soon as the team adds them.</p></div>`;
     reveal(eventList);
+    addEventJsonLd(events);
   }
 
   // ---------- past events (from BuhurtOS), newest first ----------

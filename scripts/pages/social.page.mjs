@@ -5,6 +5,7 @@ export default () => `${head({
   title: "Social | Red Deer Reavers",
   description: "Every Red Deer Reavers channel in one place: Instagram, Facebook, fighter records on BuhurtOS and email, with the latest photos from our posts.",
   page: "social",
+  path: "/social",
   ogImage: 19
 })}${header("social", { cta: [SOCIAL.instagram, "Follow"] })}
 <main id="content">

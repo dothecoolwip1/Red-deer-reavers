@@ -2,9 +2,10 @@ import { head, header, footer, dock, scripts, photo, icon, BOS_SITE } from "./pa
 
 export const file = "team.html";
 export default () => `${head({
-  title: "Team | Red Deer Reavers",
+  title: "Meet the Fighters | Red Deer Reavers Buhurt Team",
   description: "Meet the Red Deer Reavers: fighter profiles and records live from BuhurtOS, plus the crew and leadership behind the team. Add your own fighter profile in minutes.",
   page: "team",
+  path: "/team",
   ogImage: 13
 })}${header("team")}
 <main id="content">
