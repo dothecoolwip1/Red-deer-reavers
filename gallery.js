@@ -27,10 +27,10 @@ if (grid) {
       sizes: [360, 720, 1200].map(w => img.sizes?.[w]).filter(Boolean),
       eager: false
     }))).slice(0, 48);
-    const fromCurated = curated.map(item => ({
+    const fromCurated = curated.map((item, position) => ({
       alt: item.alt,
       sizes: [360, 720, 1200, 1600].map(w => item.derivatives?.[String(w)] || item.derivatives?.[w]).filter(Boolean),
-      eager: item.index <= 2
+      eager: position < 2
     }));
 
     grid.innerHTML = [...fromSocial, ...fromCurated].map((item, i) => {

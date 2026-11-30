@@ -6,11 +6,11 @@ export default () => `${head({
   description: "Every Red Deer Reavers channel in one place: Instagram, Facebook, fighter records on BuhurtOS and email, with the latest photos from our posts.",
   page: "social",
   path: "/social",
-  ogImage: 19
+  ogImage: 30
 })}${header("social", { cta: [SOCIAL.instagram, "Follow"] })}
 <main id="content">
   <section class="page-hero">
-    <div class="hero-media" aria-hidden="true">${photo(19, "", { eager: true, pos: "40% 35%" })}</div>
+    <div class="hero-media" aria-hidden="true">${photo(30, "", { eager: true, pos: "50% 30%" })}</div>
     <div class="shell hero-content">
       <p class="eyebrow">Every channel, one place</p>
       <h1>Social</h1>
@@ -100,7 +100,7 @@ export default () => `${head({
   </section>
 
   <section class="call" aria-labelledby="call-title">
-    <div class="call-media" aria-hidden="true">${photo(10, "", { sizes: "100vw" })}</div>
+    <div class="call-media" aria-hidden="true">${photo(22, "", { sizes: "100vw" })}</div>
     <div class="shell">
       <p class="eyebrow">See it in person</p>
       <h2 id="call-title">Come to a practice</h2>

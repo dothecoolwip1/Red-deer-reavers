@@ -15,12 +15,12 @@ export default () => `${head({
   description: "Sponsor the Red Deer Reavers, Central Alberta's armoured combat team. Gold, Silver, Bronze and in-kind sponsorships, and the local businesses who back us.",
   page: "sponsors",
   path: "/sponsors",
-  ogImage: 14,
+  ogImage: 26,
   extra: `\n  <link rel="stylesheet" href="sponsors.css?v=${V}">`
 })}${header("sponsors", { cta: ["#become", "Sponsor us"] })}
 <main id="content">
   <section class="page-hero">
-    <div class="hero-media" aria-hidden="true">${photo(14, "", { eager: true, pos: "50% 30%" })}</div>
+    <div class="hero-media" aria-hidden="true">${photo(26, "", { eager: true, pos: "60% 80%" })}</div>
     <div class="shell hero-content">
       <p class="eyebrow">Sponsors &amp; partners</p>
       <h1>Sponsor the Reavers</h1>

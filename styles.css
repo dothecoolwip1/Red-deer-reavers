@@ -982,3 +982,4 @@ a.post-card:hover .post-media img,a.strip-card:hover .post-media img{transform:s
 @media (max-width:1279px){
   .nav-wide{display:none!important}
 }
+.photo-credit{margin:1rem 0 0;font-size:.9rem;color:var(--bone-dim)}

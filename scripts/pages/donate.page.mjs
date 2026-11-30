@@ -12,12 +12,12 @@ export default () => {
     description: "Support the Red Deer Reavers, Central Alberta's armoured combat club. Donate any amount online through Square to pay for loaner armour, training space and tournament travel.",
     page: "donate",
     path: "/donate",
-    ogImage: 14,
+    ogImage: 31,
     extra: `\n  <link rel="stylesheet" href="assets/store.css?v=${V}">`
   })}${header("donate")}
 <main id="content">
   <section class="page-hero">
-    <div class="hero-media" aria-hidden="true">${photo(14, "", { eager: true, pos: "50% 30%" })}</div>
+    <div class="hero-media" aria-hidden="true">${photo(31, "", { eager: true, pos: "55% 40%" })}</div>
     <div class="shell hero-content">
       <p class="eyebrow">Support the company</p>
       <h1>Support the Red Deer Reavers</h1>

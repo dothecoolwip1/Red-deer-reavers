@@ -145,7 +145,7 @@
     return "#";
   };
   const safeImg = value => (/^(https:\/\/|assets\/)/i.test(String(value || "").trim()) ? String(value).trim() : "");
-  const icon = id => `<svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=33#${id}"></use></svg>`;
+  const icon = id => `<svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=34#${id}"></use></svg>`;
   const initialsOf = name => String(name || "R").split(/\s+/).filter(Boolean).map(part => part[0]).join("").slice(0, 2).toUpperCase();
   const norm = value => String(value || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
   const reveal = root => window.REAVERS_REVEAL && window.REAVERS_REVEAL(root);
@@ -574,7 +574,7 @@
   const stripEl = document.querySelector("[data-social-strip]");
   if (!feedEl && !stripEl) return;
   const escapeHtml = value => String(value ?? "").replace(/[&<>'"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
-  const icon = id => `<svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=33#${id}"></use></svg>`;
+  const icon = id => `<svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=34#${id}"></use></svg>`;
   const LABEL = { instagram: "Instagram", facebook: "Facebook" };
   const safeLink = url => (/^https:\/\/(www\.|m\.)?(instagram\.com|facebook\.com|fb\.watch)\//i.test(String(url || "")) ? String(url) : "");
   const safeSrc = src => (/^assets\/social\/[\w.-]+\.webp$/.test(String(src || "")) ? src : "");

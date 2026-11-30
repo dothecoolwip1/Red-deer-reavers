@@ -3,7 +3,7 @@
   if (!root) return;
   const BOS = window.BUHURTOS;
   const escapeHtml = value => String(value ?? "").replace(/[&<>'"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
-  const icon = id => `<svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=33#${id}"></use></svg>`;
+  const icon = id => `<svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=34#${id}"></use></svg>`;
   const initialsOf = name => String(name || "R").split(/\s+/).filter(Boolean).map(part => part[0]).join("").slice(0, 2).toUpperCase();
   const ordinal = n => { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
   const longDate = raw => {

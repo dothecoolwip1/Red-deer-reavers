@@ -37,6 +37,10 @@ const galleryFiles = (await fs.readdir(galleryDir))
 
 const widths = [360, 720, 1200, 1600];
 const manifest = [];
+// Alt text, photo credit and display order for each gallery photo (assets/gallery/photos.json).
+const photoInfo = JSON.parse(await fs.readFile(path.join(galleryDir, "photos.json"), "utf8")).photos;
+const infoFor = number => photoInfo.find(photo => photo.n === number);
+const orderOf = number => { const i = photoInfo.findIndex(photo => photo.n === number); return i === -1 ? Infinity : i; };
 
 for (const filename of galleryFiles) {
   const number = Number(filename.match(/\d+/)?.[0]);
@@ -70,7 +74,8 @@ for (const filename of galleryFiles) {
 
   manifest.push({
     index: number,
-    alt: `Red Deer Reavers photo ${number}`,
+    alt: infoFor(number)?.alt || `Red Deer Reavers photo ${number}`,
+    ...(infoFor(number)?.credit ? { credit: infoFor(number).credit } : {}),
     original: `assets/gallery/${filename}`,
     width: metadata.width,
     height: metadata.height,
@@ -78,6 +83,7 @@ for (const filename of galleryFiles) {
   });
 }
 
+manifest.sort((a, b) => orderOf(a.index) - orderOf(b.index) || a.index - b.index);
 await fs.writeFile(
   path.join(generatedGallery, "manifest.json"),
   JSON.stringify(manifest, null, 2)
