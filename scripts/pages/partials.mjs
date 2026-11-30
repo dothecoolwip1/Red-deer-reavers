@@ -1,5 +1,5 @@
 // Shared page chrome for the Reavers site. `npm run pages` writes the root HTML files from scripts/pages/*.page.mjs.
-export const V = "30";
+export const V = "31";
 
 /** BuhurtOS is served from GitHub Pages. (buhurtos.ca is NOT a working address.) */
 export const BOS_SITE = "https://buhurt-os.app";
@@ -72,8 +72,18 @@ const NAV = [
   ["events", "events.html", "Events"],
   ["community", "community.html", "Community"],
   ["media", "media.html", "Media", "nav-wide"],
-  ["social", "social.html", "Social"],
+  ["social", "social.html", "Social", "nav-mid"],
   ["store", "store.html", "Store"],
+  ["members", "members.html", "Members", "nav-mid"]
+];
+
+/** Every public page, for the menu button (phones, tablets and small laptops, where the bar has no room for them all). */
+const MENU = [
+  ["home", "index.html", "Home"],
+  ...NAV.filter(([key]) => key !== "members"),
+  ["sponsors", "sponsors.html", "Sponsors"],
+  ["donate", "donate.html", "Donate"],
+  ["about", "about.html", "About the guild"],
   ["members", "members.html", "Members"]
 ];
 
@@ -88,8 +98,14 @@ export const header = (active, { solid = false, cta = ["training.html#start", "J
     <div class="header-actions">
       <a class="btn btn-royal btn-sm header-donate" href="donate.html"${active === "donate" ? ` aria-current="page"` : ""}>${icon("heart")}<span>Donate</span></a>
       <a class="btn btn-ember btn-sm header-cta" href="${cta[0]}">${cta[1]}</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle><span class="menu-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr-only">Menu</span></button>
     </div>
   </div>
+  <nav class="menu-sheet" id="site-menu" aria-label="All pages" hidden data-menu>
+    <div class="shell">
+      <ul>${MENU.map(([key, href, label]) => `<li><a href="${href}"${key === active ? ` aria-current="page"` : ""}>${label}</a></li>`).join("")}</ul>
+    </div>
+  </nav>
 </header>
 `;
 
@@ -130,6 +146,7 @@ export const footer = () => `
           <a href="training.html">Training</a>
           <a href="training.html#start">Join a practice</a>
           <a href="members.html">Members area</a>
+          <a href="about.html">About the guild</a>
         </div>
         <div>
           <h2 class="footer-h">The Field</h2>

@@ -14,7 +14,7 @@ export default () => `${head({
     <div class="shell hero-content">
       <p class="eyebrow">From the rail</p>
       <h1>Media</h1>
-      <p class="lede">Real Reavers, real practices, real armour. The newest photos arrive straight from our Instagram and Facebook. Tap any photo to open the gallery.</p>
+      <p class="lede">Photos from practices, demos and tournaments. Tap any photo to see it full size.</p>
     </div>
   </section>
 

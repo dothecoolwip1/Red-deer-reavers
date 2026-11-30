@@ -12,7 +12,7 @@ export default () => `${head({
     <div class="hero-media" aria-hidden="true">${photo(18, "", { eager: true, pos: "50% 35%" })}</div>
     <div class="shell hero-content">
       <p class="eyebrow">Reavers in the community</p>
-      <h1>Bring the Steel</h1>
+      <h1>Book the Reavers</h1>
       <p class="lede">Schools, homeschool groups, festivals, markets, birthdays, community organizations and event hosts can bring the Reavers beyond the training hall.</p>
       <div class="btn-row" style="margin-top:22px">
         <a class="btn btn-ember" href="#book">${icon("horn")} Start an inquiry</a>
@@ -25,7 +25,7 @@ export default () => `${head({
     <div class="shell">
       <div class="section-head split">
         <div><p class="eyebrow">What we can do</p><h2 id="options-title">More than a fight in armour</h2></div>
-        <p class="lede">Armoured combat gets attention, and a good Reavers appearance gives people context too: demonstrations, equipment, sport education, questions, photos and audience interaction, shaped to fit your group and space.</p>
+        <p class="lede">A Reavers visit is more than a fight in armour: demonstrations, equipment, sport education, questions, photos and audience interaction, shaped to fit your group and space.</p>
       </div>
       <div class="option-grid">
         <article class="plate option featured rivets" data-reveal><span class="numeral">I</span><div><p class="label">Live demonstration</p><h3>Armoured combat</h3><p>Controlled live combat with an explanation of the rules, equipment, safety, tactics and what the audience is watching.</p></div></article>
@@ -40,7 +40,7 @@ export default () => `${head({
     <div class="shell">
       <div class="section-head center">
         <p class="eyebrow">Good fit for</p>
-        <h2 id="fit-title">Community looks different everywhere</h2>
+        <h2 id="fit-title">Who we visit</h2>
         <p class="lede">You do not need to know exactly what to ask for. Tell us what you are planning and who will be there, and we will work out the right format with you.</p>
       </div>
       <div class="fit-grid">
@@ -117,7 +117,7 @@ export default () => `${head({
         <label>Tell us about it<textarea name="details" rows="5" maxlength="3000" placeholder="What is the event, who is attending, what would you like people to experience, and anything else we should know?"></textarea></label>
         <label class="website-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
         <button class="btn btn-ember btn-block" type="submit">Send inquiry</button>
-        <p class="form-status" data-community-form-status aria-live="polite">Your inquiry goes directly to the Reavers team admin.</p>
+        <p class="form-status" data-community-form-status aria-live="polite">Your message goes straight to the club organizers.</p>
       </form>
     </div>
   </section>

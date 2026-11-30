@@ -19,7 +19,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="vendor/fonts/grenze-gotisch-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/cinzel-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=30">
+  <link rel="stylesheet" href="styles.css?v=31">
 </head>
 <body data-page="team">
 <a class="skip-link" href="#content">Skip to content</a>
@@ -30,12 +30,18 @@
       <img src="assets/crest-96.webp" alt="" width="52" height="52">
       <span class="brand-word"><strong>Reavers</strong><small>Red Deer · Alberta</small></span>
     </a>
-    <nav class="main-nav" aria-label="Primary"><a href="team.html" aria-current="page">Team</a><a href="training.html">Training</a><a href="events.html">Events</a><a href="community.html">Community</a><a href="media.html" class="nav-wide">Media</a><a href="social.html">Social</a><a href="store.html">Store</a><a href="members.html">Members</a></nav>
+    <nav class="main-nav" aria-label="Primary"><a href="team.html" aria-current="page">Team</a><a href="training.html">Training</a><a href="events.html">Events</a><a href="community.html">Community</a><a href="media.html" class="nav-wide">Media</a><a href="social.html" class="nav-mid">Social</a><a href="store.html">Store</a><a href="members.html" class="nav-mid">Members</a></nav>
     <div class="header-actions">
       <a class="btn btn-royal btn-sm header-donate" href="donate.html"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#heart"></use></svg><span>Donate</span></a>
       <a class="btn btn-ember btn-sm header-cta" href="training.html#start">Join</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle><span class="menu-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr-only">Menu</span></button>
     </div>
   </div>
+  <nav class="menu-sheet" id="site-menu" aria-label="All pages" hidden data-menu>
+    <div class="shell">
+      <ul><li><a href="index.html">Home</a></li><li><a href="team.html" aria-current="page">Team</a></li><li><a href="training.html">Training</a></li><li><a href="events.html">Events</a></li><li><a href="community.html">Community</a></li><li><a href="media.html">Media</a></li><li><a href="social.html">Social</a></li><li><a href="store.html">Store</a></li><li><a href="sponsors.html">Sponsors</a></li><li><a href="donate.html">Donate</a></li><li><a href="about.html">About the guild</a></li><li><a href="members.html">Members</a></li></ul>
+    </div>
+  </nav>
 </header>
 
 <main id="content">
@@ -56,7 +62,7 @@
     <div class="shell">
       <div class="section-head center">
         <p class="eyebrow">Company record</p>
-        <h2 id="record-title">Honours of the Reavers</h2>
+        <h2 id="record-title">Team record</h2>
       </div>
       <div data-team-record>
         <div class="record-grid"><div class="plate skeleton" style="height:96px"></div><div class="plate skeleton" style="height:96px"></div><div class="plate skeleton" style="height:96px"></div><div class="plate skeleton" style="height:96px"></div></div>
@@ -67,7 +73,7 @@
   <section class="section" id="fighters" aria-labelledby="fighters-title">
     <div class="shell">
       <div class="section-head split">
-        <div><p class="eyebrow">The fighters</p><h2 id="fighters-title">Sworn to the banner</h2></div>
+        <div><p class="eyebrow">The fighters</p><h2 id="fighters-title">Meet the fighters</h2></div>
         <p class="lede">Profiles come straight from BuhurtOS, the permanent record for buhurt fighters. Tap a fighter for their disciplines, record and tournament history.</p>
       </div>
       <div class="fighter-grid" data-fighter-grid></div>
@@ -84,7 +90,7 @@
       <div class="steps">
         <article class="step" data-reveal><span class="step-num">I</span><div><h3>Sign in to BuhurtOS</h3><p>Use Google or your email. It takes a minute and it is free.</p></div></article>
         <article class="step" data-reveal data-delay="1"><span class="step-num">II</span><div><h3>Ask to join the Reavers</h3><p>Pick the Red Deer Reavers. The captain gets a notice and approves you.</p></div></article>
-        <article class="step" data-reveal data-delay="2"><span class="step-num">III</span><div><h3>Forge your profile</h3><p>Add a photo, your disciplines, a short bio and your socials. Results fill in as you compete.</p></div></article>
+        <article class="step" data-reveal data-delay="2"><span class="step-num">III</span><div><h3>Fill in your profile</h3><p>Add a photo, your disciplines, a short bio and your socials. Results fill in as you compete.</p></div></article>
       </div>
       <div class="btn-row" style="justify-content:center;margin-top:34px">
         <a class="btn btn-ember" data-bos-link="join" href="https://buhurt-os.app/team-manager?join=red-deer-reavers" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#quill"></use></svg> Create my profile <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"></use></svg></a>
@@ -167,6 +173,7 @@
           <a href="training.html">Training</a>
           <a href="training.html#start">Join a practice</a>
           <a href="members.html">Members area</a>
+          <a href="about.html">About the guild</a>
         </div>
         <div>
           <h2 class="footer-h">The Field</h2>
@@ -203,9 +210,9 @@
   <a href="community.html"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#horn"></use></svg><span>Book</span></a>
 </nav>
 
-<script src="team-data.js?v=30"></script>
-<script src="buhurtos.js?v=30"></script>
-<script src="site-content.js?v=30"></script>
-<script src="app.js?v=30" defer></script>
+<script src="team-data.js?v=31"></script>
+<script src="buhurtos.js?v=31"></script>
+<script src="site-content.js?v=31"></script>
+<script src="app.js?v=31" defer></script>
 </body>
 </html>
