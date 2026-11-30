@@ -34,10 +34,11 @@ export default () => `${head({
     <div class="shell">
       <p class="eyebrow">Follow the team</p>
       <h2 id="call-title">See more as it happens</h2>
-      <p class="lede">Instagram and Facebook get the quickest practice, event and tournament updates.</p>
+      <p class="lede">Instagram, Facebook and TikTok get the quickest practice, event and tournament updates.</p>
       <div class="btn-row">
         <a class="btn btn-ember" href="${SOCIAL.instagram}" target="_blank" rel="noopener">${icon("instagram")} Instagram</a>
         <a class="btn btn-royal" href="${SOCIAL.facebook}" target="_blank" rel="noopener">${icon("facebook")} Facebook</a>
+        <a class="btn" href="${SOCIAL.tiktok}" target="_blank" rel="noopener">${icon("tiktok")} TikTok</a>
       </div>
     </div>
   </section>

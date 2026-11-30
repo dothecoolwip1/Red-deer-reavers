@@ -145,7 +145,7 @@
     return "#";
   };
   const safeImg = value => (/^(https:\/\/|assets\/)/i.test(String(value || "").trim()) ? String(value).trim() : "");
-  const icon = id => `<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#${id}"></use></svg>`;
+  const icon = id => `<svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=32#${id}"></use></svg>`;
   const initialsOf = name => String(name || "R").split(/\s+/).filter(Boolean).map(part => part[0]).join("").slice(0, 2).toUpperCase();
   const norm = value => String(value || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
   const reveal = root => window.REAVERS_REVEAL && window.REAVERS_REVEAL(root);
@@ -360,7 +360,7 @@
     };
     const renderPast = () => {
       if (bosFailed) pastEl.innerHTML = `<div class="plate empty"><strong>Past events out of reach</strong><p>The event history could not be loaded from BuhurtOS just now. It will be back on the next visit.</p></div>`;
-      else if (!bosPast.length) pastEl.innerHTML = `<div class="plate empty"><strong>No past events yet</strong><p>Finished events show here, newest first.</p></div>`;
+      else if (!bosPast.length) pastEl.innerHTML = `<div class="plate empty"><strong>No past events yet</strong><p>Events the Reavers host or enter show here once they finish, newest first.</p></div>`;
       else pastEl.innerHTML = bosPast.slice(0, limit).map(pastCard).join("");
       if (moreRow) moreRow.hidden = bosPast.length <= limit;
       if (count) count.textContent = bosPast.length ? `${Math.min(limit, bosPast.length)} of ${bosPast.length} shown` : "";
@@ -565,7 +565,7 @@
   const stripEl = document.querySelector("[data-social-strip]");
   if (!feedEl && !stripEl) return;
   const escapeHtml = value => String(value ?? "").replace(/[&<>'"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
-  const icon = id => `<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#${id}"></use></svg>`;
+  const icon = id => `<svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=32#${id}"></use></svg>`;
   const LABEL = { instagram: "Instagram", facebook: "Facebook" };
   const safeLink = url => (/^https:\/\/(www\.|m\.)?(instagram\.com|facebook\.com|fb\.watch)\//i.test(String(url || "")) ? String(url) : "");
   const safeSrc = src => (/^assets\/social\/[\w.-]+\.webp$/.test(String(src || "")) ? src : "");

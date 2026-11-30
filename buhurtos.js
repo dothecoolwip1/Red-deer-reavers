@@ -175,9 +175,9 @@
   }
 
   /**
-   * Every published event on BuhurtOS, past and future, each flagged `past`. Upcoming ones come soonest first and
-   * past ones newest first. Events the Reavers host or entered carry `reavers: "hosting" | "entered"`.
-   * Fictional/test events are left out. Each one links to its BuhurtOS page for details, registration and results.
+   * The Reavers' own events on BuhurtOS, past and future, each flagged `past`: only events the Reavers host or have
+   * entered (`reavers: "hosting" | "entered"`), not every event on BuhurtOS. Upcoming ones come soonest first and
+   * past ones newest first. Fictional/test events are left out. If the team can't be found, none are shown. Each one links to its BuhurtOS page for details, registration and results.
    */
   async function allEvents() {
     const t = await team();
@@ -209,7 +209,7 @@
     const rows = [...upcoming, ...past].filter(ev => ev && ev.status === "published");
     // Fails closed: if test events cannot be identified, none are shown.
     const synthetic = await syntheticIds("event", rows.map(ev => ev.id));
-    return rows.filter(ev => !synthetic.has(ev.id)).map(toItem);
+    return rows.filter(ev => !synthetic.has(ev.id)).map(toItem).filter(ev => ev.reavers);
   }
 
   /** One fighter's public profile, career numbers and placings. Null when the id is unknown. */

@@ -38,8 +38,9 @@ export default () => `${head({
           <span class="fact">${icon("coin")}<b data-practice-fee>$10</b> venue fee</span>
           <span class="fact">${icon("helm")}<b>18+</b> fighter program</span>
           <span class="fact">${icon("shield")}<b>Loaner gear</b> is limited</span>
-          <span class="fact">${icon("scroll")}<b>HACSA $100</b> once committed</span>
+          <span class="fact">${icon("scroll")}<b>$100</b> HACSA membership once you commit</span>
         </div>
+        <p class="fact-note">HACSA, the Heavy Armoured Combat Sports Association, is the Alberta league the Reavers compete in. It runs the tournaments and sets the rules, following the international buhurt federations. Try a few practices first. Once you decide to fight, you join HACSA for $100, which lets you enter its tournaments. <a href="https://www.hacsacanada.com/" target="_blank" rel="noopener">About HACSA</a></p>
         <div class="btn-row">
           <a class="btn btn-ember" href="#start">${icon("swords")} Try a practice</a>
           <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Springbrook+Archery+Centre+Alberta" target="_blank" rel="noopener">${icon("pin")} Directions</a>
