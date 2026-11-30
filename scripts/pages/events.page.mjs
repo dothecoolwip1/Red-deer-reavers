@@ -24,7 +24,7 @@ export default () => `${head({
         <span class="label">${icon("banner")} Up next</span>
         <h2 id="next-title" class="sr-only">Next event</h2>
         <div data-upcoming-event><div class="hub-empty"><strong>Checking the calendar…</strong></div></div>
-        <p class="muted" style="margin:0">Confirmed dates only. When a public Reavers date is locked in, it belongs here.</p>
+        <p class="muted" style="margin:0">We only list dates once they are confirmed.</p>
         <div class="btn-row">
           <a class="btn btn-ember" href="${SOCIAL.facebook}" target="_blank" rel="noopener">${icon("facebook")} Facebook</a>
           <a class="btn" href="${SOCIAL.instagram}" target="_blank" rel="noopener">${icon("instagram")} Instagram</a>
@@ -37,7 +37,7 @@ export default () => `${head({
     <div class="shell">
       <div class="section-head split">
         <div><p class="eyebrow">The calendar</p><h2 id="calendar-title">Upcoming schedule</h2></div>
-        <p class="lede">Tournaments, demos, meetings and special team dates, including every upcoming event on BuhurtOS. Tap a date to add it to your own calendar.</p>
+        <p class="lede">Tournaments, demos, meetings and special team dates. Tap a date to add it to your calendar.</p>
       </div>
       <div class="event-list" data-event-list></div>
     </div>
@@ -47,7 +47,7 @@ export default () => `${head({
     <div class="shell">
       <div class="section-head split">
         <div><p class="eyebrow">The archive</p><h2 id="past-title">Past events</h2></div>
-        <p class="lede">Every event recorded on BuhurtOS, newest first, kept permanently. Tap one for its results and details.</p>
+        <p class="lede">Newest first. Tap one for its results and details on BuhurtOS.</p>
       </div>
       <p class="muted" data-past-count aria-live="polite" style="margin:-14px 0 16px"></p>
       <div class="event-list" data-past-events><div class="plate skeleton skeleton-card" aria-hidden="true"></div></div>
@@ -60,7 +60,7 @@ export default () => `${head({
       <div class="section-head center">
         <p class="eyebrow">Results</p>
         <h2 id="results-title">The tournament record</h2>
-        <p class="lede">Placings from every tournament run on BuhurtOS, recorded permanently. Test events are never counted.</p>
+        <p class="lede">Reavers placings from tournaments recorded on BuhurtOS.</p>
       </div>
       <div class="plate" style="margin-bottom:16px" data-reveal>
         <span class="label">${icon("medal")} Latest result</span>

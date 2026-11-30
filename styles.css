@@ -881,3 +881,62 @@ a.post-card:hover .post-media img,a.strip-card:hover .post-media img{transform:s
 .event-past{color:var(--bone);text-decoration:none;transition:transform .25s var(--ease),border-color .25s}
 .event-past:hover{color:var(--bone);transform:translateY(-3px);border-color:rgba(214,168,76,.5)}
 .event-past .seal{filter:grayscale(.55) brightness(.85)}
+
+/* ---------- header fit + menu button ---------- */
+/* The crest and the buttons never shrink. Links that don't fit at a width move into the menu button instead of
+   sliding under the crest or the Donate button. */
+.brand,.header-actions{flex-shrink:0}
+.main-nav{min-width:0;overflow:hidden}
+.header-actions .btn{white-space:nowrap}
+.brand-word small{white-space:nowrap}
+.menu-toggle{display:inline-grid;place-items:center;width:42px;height:40px;padding:0;border:1px solid rgba(214,168,76,.35);border-radius:2px;background:rgba(20,16,23,.7);color:var(--bone);cursor:pointer}
+.menu-toggle:hover{border-color:var(--gilt)}
+.menu-bars{display:grid;gap:4px;width:18px}
+.menu-bars i{display:block;height:2px;background:currentColor;transition:transform var(--dur-2) var(--ease),opacity var(--dur-1) var(--ease)}
+.menu-toggle[aria-expanded="true"] .menu-bars i:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.menu-toggle[aria-expanded="true"] .menu-bars i:nth-child(2){opacity:0}
+.menu-toggle[aria-expanded="true"] .menu-bars i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.menu-sheet{position:absolute;left:0;right:0;top:100%;max-height:calc(100dvh - var(--header-h) - var(--dock-h));overflow-y:auto;background:rgba(12,9,14,.97);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(214,168,76,.28);box-shadow:0 24px 40px -20px rgba(0,0,0,.9)}
+.menu-sheet[hidden]{display:none}
+.menu-sheet ul{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:0;padding:10px 0 16px;list-style:none}
+.menu-sheet a{display:flex;align-items:center;min-height:48px;border-bottom:1px solid rgba(214,168,76,.12);color:var(--bone-dim);text-decoration:none;font-family:var(--font-caps);font-size:.78rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.menu-sheet a:hover{color:var(--bone)}
+.menu-sheet a[aria-current="page"]{color:var(--gilt-hi)}
+.site-header.menu-open{background:rgba(12,9,14,.97);border-bottom-color:rgba(214,168,76,.18)}
+@media (max-width:519px){
+  .brand-word small{display:none}
+  .brand-word strong{font-size:1.35rem}
+  .brand{gap:6px}
+  .header-actions{gap:5px}
+  .header-actions .btn-sm{padding-inline:.8em;letter-spacing:.1em}
+}
+@media (max-width:379px){
+  .brand-word{display:none}
+}
+@media (min-width:760px){
+  .menu-sheet{max-height:calc(100dvh - var(--header-h))}
+  .menu-sheet ul{grid-template-columns:repeat(4,1fr)}
+}
+@media (min-width:1280px){
+  .menu-toggle,.menu-sheet{display:none!important}
+}
+/* Tablets: Social and Members move into the menu; on small tablets the crest stands alone and Donate is an icon. */
+@media (min-width:760px) and (max-width:1279px){
+  .nav-mid{display:none}
+}
+@media (min-width:760px) and (max-width:1023px){
+  .brand-word{display:none}
+  .header-donate{padding-inline:.85em}
+  .header-donate span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+}
+@media (min-width:1024px){
+  .main-nav a{padding:10px 8px;letter-spacing:.12em}
+  .main-nav a::after{left:8px;right:8px}
+}
+@media (min-width:1024px) and (max-width:1439px){
+  .brand-word small{display:none}
+}
+/* Media joins the bar from 1280px; below that it's in the menu. */
+@media (max-width:1279px){
+  .nav-wide{display:none!important}
+}

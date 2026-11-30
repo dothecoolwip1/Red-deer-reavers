@@ -68,7 +68,9 @@
     ? `${CONFIG.url}/storage/v1/object/public/avatars/${String(path).split("/").map(encodeURIComponent).join("/")}`
     : "";
   const categoryName = code => CATEGORY_NAMES[code] || String(code || "").replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
-  const place = (city, region) => [city, region].filter(Boolean).join(", ");
+  // Some profiles type their town in capitals ("RED DEER"); show it the way the rest are written.
+  const titleCase = text => (/^[^a-z]{4,}$/.test(text) && /[A-Z]/.test(text) ? text.toLowerCase().replace(/(^|[\s-])\p{L}/gu, m => m.toUpperCase()) : text);
+  const place = (city, region) => [titleCase(String(city || "").trim()), region].filter(Boolean).join(", ");
 
   async function syntheticIds(type, ids) {
     if (!ids.length) return new Set();
