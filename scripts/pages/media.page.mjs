@@ -40,6 +40,7 @@ export default () => `${head({
         <a class="btn btn-ember" href="${SOCIAL.instagram}" target="_blank" rel="noopener">${icon("instagram")} Instagram</a>
         <a class="btn btn-royal" href="${SOCIAL.facebook}" target="_blank" rel="noopener">${icon("facebook")} Facebook</a>
         <a class="btn" href="${SOCIAL.tiktok}" target="_blank" rel="noopener">${icon("tiktok")} TikTok</a>
+        <a class="btn" href="${SOCIAL.youtube}" target="_blank" rel="noopener">${icon("youtube")} YouTube</a>
       </div>
     </div>
   </section>

@@ -20,19 +20,45 @@ export const usePage = (page: PageId): Level => useStore().session.pages[page] ?
 type Toast = { id: number; text: string; bad?: boolean };
 const ToastContext = createContext<(text: string, bad?: boolean) => void>(() => undefined);
 export const useToast = () => useContext(ToastContext);
+
+/** Shows a "working" window over the page while fn runs, so a slow action obviously did something. */
+type Working = <T>(label: string, fn: () => Promise<T>) => Promise<T>;
+const WorkingContext = createContext<Working>(fn => fn as never);
+export const useWorking = () => useContext(WorkingContext);
+// Quick actions finish before the window would show, so they don't flash it.
+const WORKING_DELAY_MS = 250;
+
 export function ToastHost({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const [jobs, setJobs] = useState<{ id: number; label: string }[]>([]);
   const push = useCallback((text: string, bad = false) => {
     const t = { id: Date.now() + Math.random(), text, bad };
     setToasts(list => [...list, t]);
     setTimeout(() => setToasts(list => list.filter(x => x.id !== t.id)), bad ? 6000 : 2800);
   }, []);
+  const working = useCallback(async <T,>(label: string, fn: () => Promise<T>): Promise<T> => {
+    const id = Date.now() + Math.random();
+    const timer = setTimeout(() => setJobs(list => [...list, { id, label }]), WORKING_DELAY_MS);
+    try { return await fn(); }
+    finally { clearTimeout(timer); setJobs(list => list.filter(j => j.id !== id)); }
+  }, []) as Working;
+  const job = jobs[jobs.length - 1];
   return (
     <ToastContext.Provider value={push}>
-      {children}
-      <div className="toasts" role="status" aria-live="polite">
-        {toasts.map(t => <div key={t.id} className={t.bad ? "toast bad" : "toast"}>{t.text}</div>)}
-      </div>
+      <WorkingContext.Provider value={working}>
+        {children}
+        {job && (
+          <div className="working-backdrop">
+            <div className="working" role="alertdialog" aria-modal="true" aria-busy="true" aria-labelledby="working-label">
+              <span className="spinner" aria-hidden="true" />
+              <p id="working-label">{job.label}</p>
+              <small className="muted">Keep this page open. Videos can take a minute.</small>
+            </div>
+          </div>)}
+        <div className="toasts" role="status" aria-live="polite">
+          {toasts.map(t => <div key={t.id} className={t.bad ? "toast bad" : "toast"}>{t.text}</div>)}
+        </div>
+      </WorkingContext.Provider>
     </ToastContext.Provider>
   );
 }
@@ -51,12 +77,13 @@ export function useTable<T extends TableName>(table: T) {
 
 export const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-/** Runs an action, toasts the result, and reports failures without throwing. */
+/** Runs an action behind the working window (if it's slow), toasts the result, and reports failures without throwing. */
 export function useAction() {
   const toast = useToast();
-  return useCallback(async (fn: () => Promise<unknown>, done?: string) => {
-    try { await fn(); if (done) toast(done); return true; } catch (e) { toast(errorText(e), true); return false; }
-  }, [toast]);
+  const working = useWorking();
+  return useCallback(async (fn: () => Promise<unknown>, done?: string, label = "Working…") => {
+    try { await working(label, fn); if (done) toast(done); return true; } catch (e) { toast(errorText(e), true); return false; }
+  }, [toast, working]);
 }
 
 // ------------------------------------------------------------------ small pieces

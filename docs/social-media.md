@@ -165,7 +165,8 @@ of uploads a day is the practical limit. That's plenty for the club.
 ### 4d. TikTok
 
 1. https://developers.tiktok.com → sign in → **Manage apps → Connect an app**. Fill in the app details, icon, privacy
-   policy and terms URLs, and the website `https://reddeerreavers.com`.
+   policy URL `https://reddeerreavers.com/privacy.html`, terms URL `https://reddeerreavers.com/terms.html`, platform
+   **Web**, and the website `https://reddeerreavers.com`.
 2. **Add products**: **Login Kit** and **Content Posting API**. Turn on **Direct Post** under Content Posting API.
    Scopes: `user.info.basic` and `video.publish`.
 3. **Login Kit → Redirect URI**: add the redirect address.

@@ -440,14 +440,23 @@ async function tiktok(ctx: Ctx, post: PostDraft, a: AccountRef, t: Token): Promi
     ctx, "TikTok", `${TIKTOK}/post/publish/creator_info/query/`, jsonPost({}, t.access_token));
   const options = info.data?.privacy_level_options || ["SELF_ONLY"];
   const want: TiktokPrivacy = post.options?.tiktok_privacy || "PUBLIC_TO_EVERYONE";
-  const privacy = options.includes(want) ? want : options.includes("SELF_ONLY") ? "SELF_ONLY" : options[0];
+  let privacy = options.includes(want) ? want : options.includes("SELF_ONLY") ? "SELF_ONLY" : options[0];
   const file = await bytes(ctx, video.url);
   const size = file.byteLength;
-  const init = await call<{ data: { publish_id: string; upload_url: string } }>(ctx, "TikTok", `${TIKTOK}/post/publish/video/init/`, jsonPost({
-    post_info: { title: textFor(post, "tiktok").slice(0, 2200), privacy_level: privacy, disable_duet: false, disable_comment: false, disable_stitch: false },
+  const start = (level: string) => call<{ data: { publish_id: string; upload_url: string } }>(ctx, "TikTok", `${TIKTOK}/post/publish/video/init/`, jsonPost({
+    post_info: { title: textFor(post, "tiktok").slice(0, 2200), privacy_level: level, disable_duet: false, disable_comment: false, disable_stitch: false },
     // One piece: TikTok takes a whole file in one go up to 64 MB.
     source_info: { source: "FILE_UPLOAD", video_size: size, chunk_size: size, total_chunk_count: 1 }
   }, t.access_token));
+  let init: Awaited<ReturnType<typeof start>>;
+  try { init = await start(privacy); }
+  catch (e) {
+    // Before TikTok's audit, creator_info still offers Public, but an unaudited app may only post as Only me
+    // (unaudited_client_can_only_post_to_private_accounts, "Please review our integration guidelines").
+    if (privacy === "SELF_ONLY" || !(e instanceof PlatformError) || !/unaudited|private|guideline/i.test(e.message)) throw e;
+    privacy = "SELF_ONLY";
+    init = await start(privacy);
+  }
   const put = await ctx.fetch(init.data.upload_url, {
     method: "PUT", headers: { "Content-Type": video.mime, "Content-Length": String(size), "Content-Range": `bytes 0-${size - 1}/${size}` }, body: file
   });

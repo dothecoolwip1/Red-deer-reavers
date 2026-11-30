@@ -50,6 +50,13 @@ export default () => `${head({
           <p>Short fight clips and highlights from practice and tournaments.</p>
           <span class="text-link">Follow ${icon("external")}</span>
         </a>
+        <a class="plate channel-card yt rivets" href="${SOCIAL.youtube}" target="_blank" rel="noopener" data-reveal data-delay="2">
+          <span class="channel-icon">${icon("youtube")}</span>
+          <span class="label">YouTube</span>
+          <strong>@RedDeerReavers</strong>
+          <p>Full fight footage from tournaments and practice.</p>
+          <span class="text-link">Subscribe ${icon("external")}</span>
+        </a>
         <a class="plate channel-card bos" href="${BOS_SITE}/teams/red-deer-reavers" target="_blank" rel="noopener" data-reveal data-delay="2">
           <span class="channel-icon">${icon("shield")}</span>
           <span class="label">BuhurtOS</span>

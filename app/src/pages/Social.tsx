@@ -65,7 +65,7 @@ export function Social() {
   return (
     <Page title="Social media"
       intro="Write a post once and send it to the club's Facebook Page, Instagram, YouTube, TikTok, X, Bluesky and Discord, now or at a time you pick. Each account shows its own result, the live link, and likes and views once they come in."
-      actions={edit && accounts && <button disabled={busy} onClick={async () => { setBusy(true); await run(async () => toast(await store.social.runNow())); setBusy(false); void load(); }}>{busy ? "Posting…" : "Post what's due now"}</button>}>
+      actions={edit && accounts && <button disabled={busy} onClick={async () => { setBusy(true); await run(async () => toast(await store.social.runNow()), undefined, "Posting everything that's due…"); setBusy(false); void load(); }}>{busy ? "Posting…" : "Post what's due now"}</button>}>
       {accounts === undefined ? <Loading /> : (
         <>
           {accounts === null && <p className="banner">The database update for social media isn't applied yet (<code>20261124000000_reavers_app_social.sql</code>), so nothing can be saved or posted. Setup: <code>docs/social-media.md</code>.</p>}
@@ -119,7 +119,8 @@ function Composer({ accounts, post, copy, onDone, onCancel, onConnect }: {
   const startAt = post?.scheduled_at && !copy ? new Date(post.scheduled_at) : null;
   const [day, setDay] = useState(startAt ? startAt.toLocaleDateString("en-CA", { timeZone: "America/Edmonton" }) : addDays(redDeerToday(), 1));
   const [time, setTime] = useState(startAt ? startAt.toLocaleTimeString("en-GB", { timeZone: "America/Edmonton", hour: "2-digit", minute: "2-digit" }) : "10:00");
-  const [uploading, setUploading] = useState(0);
+  const [uploads, setUploads] = useState<{ key: string; name: string; done: number }[]>([]);
+  const uploading = uploads.length;
   const [saving, setSaving] = useState(false);
   const file = useRef<HTMLInputElement>(null);
 
@@ -143,10 +144,14 @@ function Composer({ accounts, post, copy, onDone, onCancel, onConnect }: {
     if (!files?.length) return;
     for (const f of Array.from(files)) {
       if (!/^(image\/(jpeg|png|webp|gif)|video\/(mp4|quicktime|webm))$/.test(f.type)) { toast(`${f.name}: use a JPEG, PNG, WebP or GIF photo, or an MP4 or MOV video.`, true); continue; }
-      setUploading(n => n + 1);
-      try { const m = await store.social.upload(f); setMedia(list => [...list, m]); }
+      const key = `${Date.now()}-${f.name}`;
+      setUploads(list => [...list, { key, name: f.name, done: 0 }]);
+      try {
+        const m = await store.social.upload(f, done => setUploads(list => list.map(u => (u.key === key ? { ...u, done } : u))));
+        setMedia(list => [...list, m]);
+      }
       catch (e) { toast(`${f.name}: ${errorText(e)}`, true); }
-      finally { setUploading(n => n - 1); }
+      finally { setUploads(list => list.filter(u => u.key !== key)); }
     }
     if (file.current) file.current.value = "";
   }
@@ -154,7 +159,8 @@ function Composer({ accounts, post, copy, onDone, onCancel, onConnect }: {
   async function save() {
     setSaving(true);
     const req: SaveRequest = { id: post && !copy ? post.id : undefined, draft, accountIds: picked, when: mode === "draft" ? "draft" : mode === "now" ? "now" : at!, byName: store.session.name };
-    const ok = await run(async () => toast(await store.social.save(req)));
+    const ok = await run(async () => toast(await store.social.save(req)), undefined,
+      mode === "draft" ? "Saving the draft…" : mode === "later" ? "Scheduling the post…" : `Posting to ${chosen.length} account${chosen.length === 1 ? "" : "s"}…`);
     setSaving(false);
     if (ok) onDone();
   }
@@ -187,7 +193,11 @@ function Composer({ accounts, post, copy, onDone, onCancel, onConnect }: {
                 </li>))}
             </ul>)}
           <input ref={file} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm" multiple aria-label="Add photos or a video" onChange={e => void add(e.target.files)} />
-          {uploading > 0 && <small className="muted">Uploading {uploading}…</small>}
+          {uploads.map(u => (
+            <div key={u.key} className="upload-progress">
+              <small className="muted">Uploading {u.name} · {Math.round(u.done * 100)}%</small>
+              <progress max={1} value={u.done} aria-label={`Uploading ${u.name}`} />
+            </div>))}
         </div>
 
         <label className="field">
@@ -344,7 +354,7 @@ function Queue({ data, edit, reload, onEdit }: { data: { posts: SocialPost[]; ta
                         <span className="target-name">{t.account_name}{!t.account_id && <small className="muted"> (disconnected)</small>}</span>
                         <TargetState t={t} />
                         {t.url && t.url !== "#" && <a className="target-act" href={t.url} target="_blank" rel="noreferrer">View</a>}
-                        {edit && t.status === "failed" && t.account_id && <button className="ghost target-act" onClick={() => run(async () => { toast(await store.social.retry(t.id)); reload(); })}>Try again</button>}
+                        {edit && t.status === "failed" && t.account_id && <button className="ghost target-act" onClick={() => run(async () => { toast(await store.social.retry(t.id)); reload(); }, undefined, `Trying ${PLATFORMS.find(x => x.id === t.platform)?.label || "it"} again…`)}>Try again</button>}
                         {(t.error || t.note || t.stats) && <small className={t.status === "failed" ? "target-more error" : "target-more muted"}>{t.status === "failed" ? t.error : [t.note, statsLine(t.stats)].filter(Boolean).join(" · ")}</small>}
                       </li>))}
                   </ul>)}
@@ -352,9 +362,9 @@ function Queue({ data, edit, reload, onEdit }: { data: { posts: SocialPost[]; ta
                   <footer className="actions">
                     {!tried && p.status !== "cancelled" && <button onClick={() => onEdit(p, false)}>Edit</button>}
                     <button className="ghost" onClick={() => onEdit(p, true)}>Copy to new post</button>
-                    {p.status === "scheduled" && !tried && <button className="ghost" onClick={() => run(async () => { await store.social.cancel(p.id); reload(); }, "Cancelled. It won't go out.")}>Cancel</button>}
+                    {p.status === "scheduled" && !tried && <button className="ghost" onClick={() => run(async () => { await store.social.cancel(p.id); reload(); }, "Cancelled. It won't go out.", "Cancelling…")}>Cancel</button>}
                     {(!tried || p.status === "cancelled" || p.status === "failed") && (
-                      <button className="ghost danger-text" onClick={() => { if (confirm("Delete this post from the app? Anything already posted stays on the platforms.")) void run(async () => { await store.social.remove(p.id); reload(); }, "Deleted"); }}>Delete</button>)}
+                      <button className="ghost danger-text" onClick={() => { if (confirm("Delete this post from the app? Anything already posted stays on the platforms.")) void run(async () => { await store.social.remove(p.id); reload(); }, "Deleted", "Deleting…"); }}>Delete</button>)}
                   </footer>)}
               </article>);
           })}
@@ -410,7 +420,7 @@ function Accounts({ accounts, status, edit, reload }: { accounts: SocialAccount[
                     ? <small className="block error">Needs connecting again{a.last_error ? `: ${a.last_error}` : ""}</small>
                     : <small className="muted block">Connected {shortDate(a.connected_at)}{a.token_expires_at && Date.parse(a.token_expires_at) - Date.now() < 30 * 86400e3 ? ` · connect again before ${shortDate(a.token_expires_at)}` : ""}</small>}
                 </div>
-                {edit && <button className="ghost" onClick={() => { if (confirm(`Disconnect ${a.name}? Scheduled posts to it won't go out.`)) void run(async () => { await store.social.disconnect(a.id); reload(); }, "Disconnected"); }}>Disconnect</button>}
+                {edit && <button className="ghost" onClick={() => { if (confirm(`Disconnect ${a.name}? Scheduled posts to it won't go out.`)) void run(async () => { await store.social.disconnect(a.id); reload(); }, "Disconnected", `Disconnecting ${a.name}…`); }}>Disconnect</button>}
               </div>))}
             <p className="muted small">{blurb(info.id)}</p>
             {info.approval && <p className="small approval">{info.approval}</p>}
@@ -420,7 +430,7 @@ function Accounts({ accounts, status, edit, reload }: { accounts: SocialAccount[
                 {busy === info.id ? "Opening…" : mine.length ? (info.id === "facebook" ? "Connect another Page" : "Connect another") : `Connect ${info.label}`}
               </button>)}
             {form === info.id && (
-              <form className="form connect-form" onSubmit={e => { e.preventDefault(); void run(async () => { toast(await store.social.connectForm(info.id, fields)); setForm(null); reload(); }); }}>
+              <form className="form connect-form" onSubmit={e => { e.preventDefault(); void run(async () => { toast(await store.social.connectForm(info.id, fields)); setForm(null); reload(); }, undefined, `Connecting ${info.label}…`); }}>
                 {info.id === "bluesky" ? (
                   <>
                     <label><span>Handle</span><input required autoComplete="off" value={fields.handle || ""} onChange={e => setFields({ ...fields, handle: e.target.value })} placeholder="reddeerreavers.bsky.social" /></label>
