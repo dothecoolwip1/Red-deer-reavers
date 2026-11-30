@@ -101,10 +101,6 @@
     {
       "source": "/members",
       "destination": "/members.html"
-    },
-    {
-      "source": "/agm",
-      "destination": "/agm.html"
     }
   ]
 }
