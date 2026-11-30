@@ -1,13 +1,28 @@
 // Shared page chrome for the Reavers site. `npm run pages` writes the root HTML files from scripts/pages/*.page.mjs.
-export const V = "29";
+export const V = "30";
 
 /** BuhurtOS is served from GitHub Pages. (buhurtos.ca is NOT a working address.) */
 export const BOS_SITE = "https://buhurt-os.app";
 
 export const SOCIAL = {
-  instagram: "https://www.instagram.com/red_deer_reavers/",
-  facebook: "https://www.facebook.com/share/1BZE4wGtyz/"
+  facebook: "https://www.facebook.com/share/1aCmkpRwdY/",
+  discord: "https://discord.gg/qzcBpnj8z4",
+  instagram: "https://www.instagram.com/reddeerreavers"
 };
+
+/**
+ * The club's Square donation link (Square Dashboard → Payment links → Donation, so donors pick the amount).
+ * If it is ever emptied, donate.html asks people to email instead. Square payments on it land in the app's
+ * Square sales as "Donation" (the link's name, "Support the Red Deer Reavers", is matched in _shared/square.ts).
+ */
+export const DONATE_URL = "https://square.link/u/XXDDkFCX";
+
+/** Facebook, Discord and Instagram as icon links, for footers and contact areas. */
+export const socialLinks = (cls = "social-links") => `<ul class="${cls}" aria-label="Red Deer Reavers on social media">
+  <li><a href="${SOCIAL.facebook}" target="_blank" rel="noopener">${icon("facebook")}<span>Facebook</span></a></li>
+  <li><a href="${SOCIAL.discord}" target="_blank" rel="noopener">${icon("discord")}<span>Discord</span></a></li>
+  <li><a href="${SOCIAL.instagram}" target="_blank" rel="noopener">${icon("instagram")}<span>Instagram</span></a></li>
+</ul>`;
 
 export const icon = (id, cls = "icon") => `<svg class="${cls}" aria-hidden="true"><use href="assets/icons.svg#${id}"></use></svg>`;
 
@@ -70,7 +85,10 @@ export const header = (active, { solid = false, cta = ["training.html#start", "J
       <span class="brand-word"><strong>Reavers</strong><small>Red Deer · Alberta</small></span>
     </a>
     <nav class="main-nav" aria-label="Primary">${NAV.map(([key, href, label, cls]) => `<a href="${href}"${cls ? ` class="${cls}"` : ""}${key === active ? ` aria-current="page"` : ""}>${label}</a>`).join("")}</nav>
-    <a class="btn btn-ember btn-sm header-cta" href="${cta[0]}">${cta[1]}</a>
+    <div class="header-actions">
+      <a class="btn btn-royal btn-sm header-donate" href="donate.html"${active === "donate" ? ` aria-current="page"` : ""}>${icon("heart")}<span>Donate</span></a>
+      <a class="btn btn-ember btn-sm header-cta" href="${cta[0]}">${cta[1]}</a>
+    </div>
   </div>
 </header>
 `;
@@ -102,6 +120,7 @@ export const footer = () => `
           <div><strong>Red Deer Reavers</strong><span>Central Alberta Buhurt</span></div>
         </div>
         <p class="footer-motto">Train together · Fight together</p>
+        <a class="btn btn-ember btn-sm footer-donate" href="${DONATE_URL || "donate.html"}"${DONATE_URL ? ` target="_blank" rel="noopener"` : ""}>${icon("heart")} Donate now</a>
       </div>
       <div class="footer-cols">
         <div>
@@ -120,12 +139,14 @@ export const footer = () => `
           <a href="sponsors.html">Sponsors</a>
           <a href="media.html">Media</a>
           <a href="store.html">Merch store</a>
+          <a href="donate.html">Donate</a>
         </div>
         <div>
           <h2 class="footer-h">Follow</h2>
           <a href="social.html">${icon("horn")}All our channels</a>
-          <a href="${SOCIAL.instagram}" target="_blank" rel="noopener">${icon("instagram")}Instagram</a>
           <a href="${SOCIAL.facebook}" target="_blank" rel="noopener">${icon("facebook")}Facebook</a>
+          <a href="${SOCIAL.discord}" target="_blank" rel="noopener">${icon("discord")}Discord</a>
+          <a href="${SOCIAL.instagram}" target="_blank" rel="noopener">${icon("instagram")}Instagram</a>
           <a href="mailto:info@reddeerreavers.com">${icon("quill")}Email</a>
         </div>
       </div>

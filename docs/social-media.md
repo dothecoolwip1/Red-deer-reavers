@@ -132,9 +132,9 @@ professional account → Creator or Business). The photo sync already needs this
    different from the Meta app's.
 3. **Set up Instagram business login → Business login settings**: add the same redirect address under **OAuth redirect
    URIs** and save.
-4. **App roles → Roles → Instagram Testers → Add**: `red_deer_reavers`. Accept it in Instagram (Settings → Website
+4. **App roles → Roles → Instagram Testers → Add**: `reddeerreavers`. Accept it in Instagram (Settings → Website
    permissions → Apps and websites → Tester invites).
-5. In the app: **Connect Instagram** and sign in as @red_deer_reavers.
+5. In the app: **Connect Instagram** and sign in as @reddeerreavers.
 6. Public posting by accounts that aren't testers needs App Review for `instagram_business_content_publish`. For the
    club's own account, the tester role is enough.
 

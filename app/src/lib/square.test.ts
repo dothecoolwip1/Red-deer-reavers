@@ -13,6 +13,8 @@ describe("kindOf", () => {
     expect(kindOf("Fighter trading cards (pack)")).toBe("trading_card");
     expect(kindOf("November dues")).toBe("dues");
     expect(kindOf("Custom amount")).toBe("other");
+    expect(kindOf("Support the Red Deer Reavers")).toBe("donation");
+    expect(kindOf("Club donation")).toBe("donation");
   });
 });
 

@@ -15,7 +15,7 @@ shown as plain text, and video posts appear as their cover image linking to the 
 
 ## What you need
 
-- The Instagram account **@red_deer_reavers** switched to a **professional account** (Business or Creator, free:
+- The Instagram account **@reddeerreavers** switched to a **professional account** (Business or Creator, free:
   Instagram app → Settings → Account type and tools). Meta no longer offers API access to personal accounts.
 - The Reavers **Facebook Page** and admin access to it.
 - A free **Meta developer account** (developers.facebook.com) to create an app. It can stay in development mode because it
@@ -30,7 +30,7 @@ shown as plain text, and video posts appear as their cover image linking to the 
 ## 2. Instagram token
 
 1. In the app: Instagram → API setup with Instagram login → **Generate access tokens**.
-2. Add @red_deer_reavers as an Instagram tester if asked, accept the invite in the Instagram app, then generate a token with
+2. Add @reddeerreavers as an Instagram tester if asked, accept the invite in the Instagram app, then generate a token with
    the `instagram_business_basic` permission.
 3. Copy the token. It is a long-lived token (about 60 days). The sync refreshes it on every run, so it keeps working as
    long as the Action runs at least once every 60 days.

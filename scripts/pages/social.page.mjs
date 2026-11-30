@@ -24,7 +24,7 @@ export default () => `${head({
         <a class="plate channel-card ig rivets" href="${SOCIAL.instagram}" target="_blank" rel="noopener" data-reveal>
           <span class="channel-icon">${icon("instagram")}</span>
           <span class="label">Instagram</span>
-          <strong>@red_deer_reavers</strong>
+          <strong>@reddeerreavers</strong>
           <p>Fight photos, practice clips and tournament-day stories.</p>
           <span class="text-link">Follow ${icon("external")}</span>
         </a>
@@ -34,6 +34,13 @@ export default () => `${head({
           <strong>Red Deer Reavers</strong>
           <p>Event announcements, photo albums and community news.</p>
           <span class="text-link">Follow ${icon("external")}</span>
+        </a>
+        <a class="plate channel-card dc rivets" href="${SOCIAL.discord}" target="_blank" rel="noopener" data-reveal data-delay="2">
+          <span class="channel-icon">${icon("discord")}</span>
+          <span class="label">Discord</span>
+          <strong>Reavers server</strong>
+          <p>Chat with the crew, ask about practice and find rides to events.</p>
+          <span class="text-link">Join the server ${icon("external")}</span>
         </a>
         <a class="plate channel-card bos" href="${BOS_SITE}/teams/red-deer-reavers" target="_blank" rel="noopener" data-reveal data-delay="2">
           <span class="channel-icon">${icon("shield")}</span>
@@ -74,10 +81,10 @@ export default () => `${head({
       <div data-reveal>
         <p class="eyebrow">Caught us on camera?</p>
         <h2 id="tag-title">Tag the Reavers</h2>
-        <p class="illuminated">Took photos at a tournament, demo or market? Tag @red_deer_reavers on Instagram or the Red Deer Reavers page on Facebook. When we share it, it can end up right here on the site.</p>
+        <p class="illuminated">Took photos at a tournament, demo or market? Tag @reddeerreavers on Instagram or the Red Deer Reavers page on Facebook. When we share it, it can end up right here on the site.</p>
       </div>
       <div class="pillars">
-        <article class="pillar" data-reveal data-delay="1"><span class="sigil">${icon("instagram")}</span><div><h3>Instagram</h3><p>Tag @red_deer_reavers in your post or story.</p></div></article>
+        <article class="pillar" data-reveal data-delay="1"><span class="sigil">${icon("instagram")}</span><div><h3>Instagram</h3><p>Tag @reddeerreavers in your post or story.</p></div></article>
         <article class="pillar" data-reveal data-delay="2"><span class="sigil">${icon("facebook")}</span><div><h3>Facebook</h3><p>Tag the Red Deer Reavers page or post in the comments of our event.</p></div></article>
         <article class="pillar" data-reveal data-delay="3"><span class="sigil">${icon("frame")}</span><div><h3>The gallery</h3><p>Synced photos also join the <a href="media.html">Media gallery</a>.</p></div></article>
       </div>
