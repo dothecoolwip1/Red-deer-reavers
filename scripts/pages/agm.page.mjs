@@ -5,7 +5,6 @@ export default () => `${head({
   title: "AGM 2026 | Red Deer Reavers",
   description: "Red Deer Reavers 2026 Annual General Meeting: details, what an AGM is, and a form to submit questions, concerns and agenda topics.",
   page: "agm",
-  path: "/agm",
   ogImage: 14,
   extra: `\n  <link rel="stylesheet" href="assets/members.css?v=26">`
 })}${header("members", { solid: true, cta: ["members.html", "RSVP"] })}
