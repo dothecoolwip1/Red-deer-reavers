@@ -143,7 +143,7 @@ export function authorizeUrl(p: Platform, c: Config, state: string, challenge?: 
       });
     case "tiktok":
       return "https://www.tiktok.com/v2/auth/authorize/?" + qs({
-        client_key: c.tiktokClientKey, redirect_uri, state, response_type: "code", scope: "user.info.basic,video.publish"
+        client_key: c.tiktokClientKey, redirect_uri, state, response_type: "code", scope: "user.info.basic,video.publish,video.upload"
       });
     case "x":
       return "https://x.com/i/oauth2/authorize?" + qs({
@@ -436,6 +436,7 @@ async function youtube(ctx: Ctx, post: PostDraft, t: Token): Promise<Published> 
 async function tiktok(ctx: Ctx, post: PostDraft, a: AccountRef, t: Token): Promise<Published> {
   const video = post.media.find(m => m.kind === "video");
   if (!video) throw new PlatformError("TikTok needs a video.", false, false);
+  if (post.options?.tiktok_mode === "draft") return tiktokDraft(ctx, video, t);
   const info = await call<{ data: { privacy_level_options?: string[]; creator_username?: string; max_video_post_duration_sec?: number } }>(
     ctx, "TikTok", `${TIKTOK}/post/publish/creator_info/query/`, jsonPost({}, t.access_token));
   const options = info.data?.privacy_level_options || ["SELF_ONLY"];
@@ -478,6 +479,29 @@ async function tiktok(ctx: Ctx, post: PostDraft, a: AccountRef, t: Token): Promi
   }
   // Still processing after two minutes: it's on its way, TikTok finishes on its own.
   return { external_id: init.data.publish_id, url: username ? `https://www.tiktok.com/@${username}` : null, note: "TikTok was still processing it." };
+}
+
+/** Sends the video to the account's TikTok inbox (video.upload). Works before TikTok's audit, on a public account too;
+ * someone finishes it in the TikTok app: caption, visibility, Post. TikTok doesn't take a caption this way. */
+async function tiktokDraft(ctx: Ctx, video: PostDraft["media"][number], t: Token): Promise<Published> {
+  const file = await bytes(ctx, video.url);
+  const size = file.byteLength;
+  const init = await call<{ data: { publish_id: string; upload_url: string } }>(ctx, "TikTok", `${TIKTOK}/post/publish/inbox/video/init/`, jsonPost({
+    source_info: { source: "FILE_UPLOAD", video_size: size, chunk_size: size, total_chunk_count: 1 }
+  }, t.access_token));
+  const put = await ctx.fetch(init.data.upload_url, {
+    method: "PUT", headers: { "Content-Type": video.mime, "Content-Length": String(size), "Content-Range": `bytes 0-${size - 1}/${size}` }, body: file
+  });
+  if (!put.ok) throw new PlatformError(`TikTok didn't take the video (${put.status})`);
+  const note = "Sent to the club's TikTok drafts. Open TikTok on the phone (inbox notification), paste the caption and post it.";
+  for (let i = 0; i < 24; i++) {
+    const s = await call<{ data: { status: string; fail_reason?: string } }>(
+      ctx, "TikTok", `${TIKTOK}/post/publish/status/fetch/`, jsonPost({ publish_id: init.data.publish_id }, t.access_token));
+    if (s.data.status === "FAILED") throw new PlatformError(`TikTok: ${s.data.fail_reason || "the upload failed"}`, false, false);
+    if (s.data.status === "SEND_TO_USER_INBOX" || s.data.status === "PUBLISH_COMPLETE") return { external_id: init.data.publish_id, url: null, note };
+    await ctx.wait(5000);
+  }
+  return { external_id: init.data.publish_id, url: null, note: `${note} TikTok was still processing it.` };
 }
 
 async function xPost(ctx: Ctx, post: PostDraft, a: AccountRef, t: Token): Promise<Published> {

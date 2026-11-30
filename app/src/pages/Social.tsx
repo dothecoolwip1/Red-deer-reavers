@@ -4,7 +4,7 @@ import type { SaveRequest, SocialAccount, SocialPost, SocialStatus, SocialTarget
 import { redDeerInstant, redDeerToday } from "../lib/reminders";
 import {
   lengthFor, PLATFORM, PLATFORMS, problemsFor, statsLine, textFor, type MediaItem, type Platform, type PostDraft, type PostStatus,
-  type TiktokPrivacy, type YoutubePrivacy
+  type TiktokMode, type TiktokPrivacy, type YoutubePrivacy
 } from "../lib/social";
 import { LOGO_PATH } from "../lib/socialLogos";
 import { Empty, Loading, Page, Pill, errorText, useAction, usePage, useStore, useToast } from "../ui";
@@ -113,6 +113,7 @@ function Composer({ accounts, post, copy, onDone, onCancel, onConnect }: {
   const [ytTitle, setYtTitle] = useState(post?.options?.youtube_title ?? "");
   const [ytPrivacy, setYtPrivacy] = useState<YoutubePrivacy>(post?.options?.youtube_privacy ?? "public");
   const [ttPrivacy, setTtPrivacy] = useState<TiktokPrivacy>(post?.options?.tiktok_privacy ?? "PUBLIC_TO_EVERYONE");
+  const [ttMode, setTtMode] = useState<TiktokMode>(post?.options?.tiktok_mode ?? "draft");
   const [picked, setPicked] = useState<string[]>([]);
   const [own, setOwn] = useState<Platform | null>(null);
   const [mode, setMode] = useState<When>(post?.status === "draft" && !copy ? "draft" : post?.scheduled_at && !copy ? "later" : "now");
@@ -130,7 +131,7 @@ function Composer({ accounts, post, copy, onDone, onCancel, onConnect }: {
     store.social.posts().then(d => setPicked(d.targets.filter(t => t.post_id === post.id && t.account_id).map(t => t.account_id!)), () => undefined);
   }, [post, store]);
 
-  const draft: PostDraft = { body, texts, media, link_url: link.trim() || null, options: { youtube_title: ytTitle.trim() || undefined, youtube_privacy: ytPrivacy, tiktok_privacy: ttPrivacy } };
+  const draft: PostDraft = { body, texts, media, link_url: link.trim() || null, options: { youtube_title: ytTitle.trim() || undefined, youtube_privacy: ytPrivacy, tiktok_privacy: ttPrivacy, tiktok_mode: ttMode } };
   const chosen = accounts.filter(a => picked.includes(a.id));
   const platforms = [...new Set(chosen.map(a => a.platform))];
   const issues = platforms.map(p => [p, problemsFor(draft, p)] as const).filter(([, list]) => list.length);
@@ -244,13 +245,23 @@ function Composer({ accounts, post, copy, onDone, onCancel, onConnect }: {
               </select></label>
           </div>)}
         {platforms.includes("tiktok") && (
-          <label className="field"><span>TikTok visibility</span>
-            <select value={ttPrivacy} onChange={e => setTtPrivacy(e.target.value as TiktokPrivacy)}>
-              <option value="PUBLIC_TO_EVERYONE">Everyone</option><option value="FOLLOWER_OF_CREATOR">Followers</option>
-              <option value="MUTUAL_FOLLOW_FRIENDS">Friends</option><option value="SELF_ONLY">Only me</option>
-            </select>
-            <small className="muted">Until TikTok's audit passes, TikTok only allows Only me, and the post goes out that way.</small>
-          </label>)}
+          <div className="field-row">
+            <label className="field"><span>How it goes to TikTok</span>
+              <select value={ttMode} onChange={e => setTtMode(e.target.value as TiktokMode)}>
+                <option value="draft">Send to TikTok drafts, finish on the phone</option>
+                <option value="post">Post it from here</option>
+              </select>
+              <small className="muted">{ttMode === "draft"
+                ? "The video lands in the club's TikTok inbox. Open TikTok, add the caption, pick who sees it and post. Works on the public account now."
+                : "Until TikTok approves the app, TikTok only accepts this on a private account, as Only me."}</small>
+            </label>
+            {ttMode === "post" && (
+              <label className="field"><span>TikTok visibility</span>
+                <select value={ttPrivacy} onChange={e => setTtPrivacy(e.target.value as TiktokPrivacy)}>
+                  <option value="PUBLIC_TO_EVERYONE">Everyone</option><option value="FOLLOWER_OF_CREATOR">Followers</option>
+                  <option value="MUTUAL_FOLLOW_FRIENDS">Friends</option><option value="SELF_ONLY">Only me</option>
+                </select></label>)}
+          </div>)}
 
         <div className="field">
           <span>When</span>
