@@ -83,7 +83,7 @@ export default () => `${head({
   </section>
 
   <section class="call" id="start" style="text-align:left" aria-labelledby="start-title">
-    <div class="call-media" aria-hidden="true">${photo(6, "", { sizes: "100vw" })}</div>
+    <div class="call-media" aria-hidden="true">${photo(23, "", { sizes: "100vw" })}</div>
     <div class="shell book-grid">
       <div>
         <p class="eyebrow">Start here</p>

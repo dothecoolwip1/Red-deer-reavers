@@ -107,7 +107,7 @@ export default () => `${head({
   </section>
 
   <section class="call" aria-labelledby="call-title">
-    <div class="call-media" aria-hidden="true">${photo(18, "", { sizes: "100vw" })}</div>
+    <div class="call-media" aria-hidden="true">${photo(29, "", { sizes: "100vw" })}</div>
     <div class="shell">
       <p class="eyebrow">Want on the roster?</p>
       <h2 id="call-title">Start at practice</h2>

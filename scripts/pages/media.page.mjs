@@ -6,12 +6,12 @@ export default () => `${head({
   description: "Photos from Red Deer Reavers training, demos, armour days and armoured combat tournaments.",
   page: "media",
   path: "/media",
-  ogImage: 21,
+  ogImage: 33,
   extra: `\n  <link rel="stylesheet" href="vendor/photoswipe/photoswipe.css?v=${V}">`
 })}${header("media", { cta: ["social.html", "Follow"] })}
 <main id="content">
   <section class="page-hero">
-    <div class="hero-media" aria-hidden="true">${photo(21, "", { eager: true, pos: "55% 30%" })}</div>
+    <div class="hero-media" aria-hidden="true">${photo(33, "", { eager: true, pos: "50% 30%" })}</div>
     <div class="shell hero-content">
       <p class="eyebrow">From the rail</p>
       <h1>Media</h1>
@@ -26,6 +26,7 @@ export default () => `${head({
         <p class="lede">Training, armour days, demos, and the moments around the fighting. <a href="social.html">See all our channels</a>.</p>
       </div>
       <div class="gallery-page" data-gallery-grid></div>
+      <p class="photo-credit">Tournament photos marked with the ShutterRush Photography watermark are by ShutterRush Photography.</p>
     </div>
   </section>
 

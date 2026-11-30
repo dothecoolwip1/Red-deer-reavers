@@ -57,7 +57,7 @@ export default () => `${head({
 
   <section class="section-tight" aria-label="Reavers at community events">
     <div class="shell photo-band">
-      <figure data-reveal>${photo(7, "Red Deer Reavers team in armour", { sizes: "(max-width: 759px) 66vw, 800px" })}</figure>
+      <figure data-reveal>${photo(28, "Fighters cooling off at the rail between bouts, one holding a fan up to a teammate's visor", { sizes: "(max-width: 759px) 66vw, 800px" })}</figure>
       <figure data-reveal data-delay="1">${photo(4, "A Reaver talking with the crowd at the rail", { sizes: "(max-width: 759px) 33vw, 400px" })}</figure>
       <figure data-reveal data-delay="2">${photo(3, "Fighters in the list at an outdoor event", { sizes: "(max-width: 759px) 33vw, 400px" })}</figure>
     </div>
@@ -79,7 +79,7 @@ export default () => `${head({
   </section>
 
   <section class="call" id="book" style="text-align:left" aria-labelledby="book-title">
-    <div class="call-media" aria-hidden="true">${photo(10, "", { sizes: "100vw" })}</div>
+    <div class="call-media" aria-hidden="true">${photo(25, "", { sizes: "100vw" })}</div>
     <div class="shell book-grid">
       <div>
         <p class="eyebrow">Book · Partner · Ask</p>

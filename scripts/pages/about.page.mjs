@@ -6,11 +6,11 @@ export default () => `${head({
   description: "The Red Deer Reavers Guild: a registered nonprofit for historical armoured combat in Central Alberta. Our roadmap, membership, volunteering and sponsorship.",
   page: "about",
   path: "/about",
-  ogImage: 14
+  ogImage: 34
 })}${header("about", { cta: ["members.html", "Members"] })}
 <main id="content">
   <section class="page-hero">
-    <div class="hero-media" aria-hidden="true">${photo(14, "", { eager: true, pos: "50% 30%" })}</div>
+    <div class="hero-media" aria-hidden="true">${photo(34, "", { eager: true, pos: "55% 30%" })}</div>
     <div class="shell hero-content">
       <p class="eyebrow">Red Deer Reavers Guild</p>
       <h1>The Guild</h1>

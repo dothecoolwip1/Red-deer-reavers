@@ -6,12 +6,12 @@ export default () => `${head({
   description: "Red Deer Reavers tournaments, demonstrations, public appearances and results. Add events to your calendar and follow the team's tournament record from BuhurtOS.",
   page: "events",
   path: "/events",
-  ogImage: 22,
+  ogImage: 27,
   extra: `\n  <script src="vendor/add-to-calendar-button/dist/atcb.min.js" defer></script>`
 })}${header("events", { cta: ["community.html#book", "Book us"] })}
 <main id="content">
   <section class="page-hero">
-    <div class="hero-media" aria-hidden="true">${photo(22, "", { eager: true, pos: "60% 45%" })}</div>
+    <div class="hero-media" aria-hidden="true">${photo(27, "", { eager: true, pos: "55% 35%" })}</div>
     <div class="shell hero-content">
       <p class="eyebrow">Where the team shows up</p>
       <h1>Events</h1>
@@ -73,7 +73,7 @@ export default () => `${head({
   </section>
 
   <section class="call" aria-labelledby="call-title">
-    <div class="call-media" aria-hidden="true">${photo(4, "", { sizes: "100vw" })}</div>
+    <div class="call-media" aria-hidden="true">${photo(21, "", { sizes: "100vw" })}</div>
     <div class="shell">
       <p class="eyebrow">Looking to book the team?</p>
       <h2 id="call-title">Bring the Reavers</h2>

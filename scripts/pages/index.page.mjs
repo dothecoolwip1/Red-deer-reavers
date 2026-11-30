@@ -145,10 +145,10 @@ export default () => `${head({
         <a class="text-link head-link" href="media.html">Open the gallery ${icon("arrow")}</a>
       </div>
       <div class="mosaic">
-        <a class="tall" href="media.html" data-reveal>${photo(21, "Reavers fighter in a great helm at the list", { sizes: "(max-width: 759px) 50vw, 33vw", pos: "55% 30%" })}</a>
+        <a class="tall" href="media.html" data-reveal>${photo(35, "A fighter in full harness walking across the list with a sabre in hand", { sizes: "(max-width: 759px) 50vw, 33vw", pos: "50% 45%" })}</a>
         <a href="media.html" data-reveal data-delay="1">${photo(8, "Two fighters in steel helms locked together", { sizes: "(max-width: 759px) 50vw, 17vw" })}</a>
-        <a href="media.html" data-reveal data-delay="2">${photo(6, "Close up of a perforated steel helm", { sizes: "(max-width: 759px) 50vw, 17vw" })}</a>
-        <a class="wide" href="media.html" data-reveal data-delay="1">${photo(22, "Armoured fighters clashing in the list", { sizes: "(max-width: 759px) 100vw, 33vw" })}</a>
+        <a href="media.html" data-reveal data-delay="2">${photo(32, "The back of a fighter's steel helmet decorated with a black velvet bow", { sizes: "(max-width: 759px) 50vw, 17vw" })}</a>
+        <a class="wide" href="media.html" data-reveal data-delay="1">${photo(24, "Two armoured fighters grappling on the floor of the list", { sizes: "(max-width: 759px) 100vw, 33vw" })}</a>
         <a href="media.html" data-reveal data-delay="2">${photo(13, "Fighters with polearms waiting at the rail", { sizes: "(max-width: 759px) 50vw, 17vw" })}</a>
         <a href="media.html" data-reveal data-delay="3">${photo(19, "A Reaver between fights", { sizes: "(max-width: 759px) 50vw, 17vw" })}</a>
       </div>
@@ -176,7 +176,7 @@ export default () => `${head({
   </section>
 
   <section class="call" aria-labelledby="call-title">
-    <div class="call-media" aria-hidden="true">${photo(7, "", { sizes: "100vw" })}</div>
+    <div class="call-media" aria-hidden="true">${photo(1, "", { sizes: "100vw" })}</div>
     <div class="shell">
       <p class="eyebrow">Schools · Festivals · Markets · Birthdays</p>
       <h2 id="call-title">Book an armoured<br>combat demo</h2>
