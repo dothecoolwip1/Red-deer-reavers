@@ -1,18 +1,18 @@
 // Square logic shared by the reavers-square-* functions and the app (and tested from app/src/lib/square.test.ts).
 // No Deno- or Node-only APIs here: Web Crypto and plain data only.
 
-export const KINDS = ["tournament", "visitor", "sticker", "trading_card", "dues", "other"] as const;
+export const KINDS = ["tournament", "visitor", "sticker", "trading_card", "dues", "donation", "other"] as const;
 export type Kind = (typeof KINDS)[number];
 export type PaymentKind = Kind | "mixed";
 
 export const KIND_LABEL: Record<PaymentKind, string> = {
   tournament: "Tournament registration", visitor: "Event visitor fee", sticker: "Stickers", trading_card: "Trading cards",
-  dues: "Monthly dues", other: "Other", mixed: "Several things"
+  dues: "Monthly dues", donation: "Donation", other: "Other", mixed: "Several things"
 };
 
 /** The ledger category each kind is booked under (from the app's category list). */
 export const LEDGER_CATEGORY: Record<Kind, string> = {
-  tournament: "Event entry", visitor: "Admissions", sticker: "Merch", trading_card: "Merch", dues: "Dues", other: "Other"
+  tournament: "Event entry", visitor: "Admissions", sticker: "Merch", trading_card: "Merch", dues: "Dues", donation: "Donations", other: "Other"
 };
 
 export const isKind = (v: unknown): v is Kind => typeof v === "string" && (KINDS as readonly string[]).includes(v);
@@ -28,6 +28,7 @@ export function kindOf(name: string, metadataKind?: unknown, known: { title: str
   const n = norm(name || "");
   const hit = known.find(k => norm(k.title) === n);
   if (hit && isKind(hit.kind)) return hit.kind;
+  if (/donat|support the (red deer )?reavers/.test(n)) return "donation";
   if (/\bdues\b|\bmembership\b|\bmonthly\b/.test(n)) return "dues";
   if (/tournament|registration|\bregister\b|fighter entry/.test(n)) return "tournament";
   if (/visitor|spectator|admission|\bgate\b|\bdoor\b|\bentry\b|ticket/.test(n)) return "visitor";

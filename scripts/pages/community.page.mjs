@@ -1,4 +1,4 @@
-import { head, header, footer, dock, scripts, photo, icon } from "./partials.mjs";
+import { head, header, footer, dock, scripts, photo, icon, socialLinks } from "./partials.mjs";
 
 export const file = "community.html";
 export default () => `${head({
@@ -85,6 +85,8 @@ export default () => `${head({
         <h2 id="book-title">Tell us what you are thinking</h2>
         <p class="lede" style="margin:0 0 18px">You do not need a finished plan. Send the basics and the Reavers will work out whether we are a fit.</p>
         <div class="chip-row"><span class="chip">Central Alberta</span><span class="chip">Schools &amp; groups</span><span class="chip">Public events</span><span class="chip">Partnerships</span></div>
+        <p class="book-reach">Or reach us at <a href="mailto:info@reddeerreavers.com">info@reddeerreavers.com</a>, or message us on:</p>
+        ${socialLinks()}
       </div>
       <form class="plate form" data-community-form>
         <div class="form-row">

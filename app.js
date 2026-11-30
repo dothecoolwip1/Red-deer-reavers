@@ -570,7 +570,7 @@
       const list = posts.filter(p => source === "all" || p.source === source);
       feedEl.innerHTML = list.length
         ? list.slice(0, limit).map((p, i) => postCard(p, i, false)).join("")
-        : `<div class="plate empty"><strong>${posts.length ? `Nothing from ${escapeHtml(LABEL[source] || "there")} yet` : "Fresh posts are on the way"}</strong><p>The newest photos from our Instagram and Facebook appear here automatically. Until then, follow along on <a href="https://www.instagram.com/red_deer_reavers/" target="_blank" rel="noopener">Instagram</a> and <a href="https://www.facebook.com/share/1BZE4wGtyz/" target="_blank" rel="noopener">Facebook</a>.</p></div>`;
+        : `<div class="plate empty"><strong>${posts.length ? `Nothing from ${escapeHtml(LABEL[source] || "there")} yet` : "Fresh posts are on the way"}</strong><p>The newest photos from our Instagram and Facebook appear here automatically. Until then, follow along on <a href="https://www.instagram.com/reddeerreavers" target="_blank" rel="noopener">Instagram</a> and <a href="https://www.facebook.com/share/1aCmkpRwdY/" target="_blank" rel="noopener">Facebook</a>.</p></div>`;
       if (moreRow) moreRow.hidden = list.length <= limit;
       reveal(feedEl);
     };

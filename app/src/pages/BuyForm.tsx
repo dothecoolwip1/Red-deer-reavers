@@ -34,7 +34,7 @@ export function BuyCards({ items, who, returnUrl, checkout, note }: {
 }
 
 const KIND_KICKER: Record<SquareItem["kind"], string> = {
-  tournament: "Tournament", visitor: "Events", sticker: "Merch", trading_card: "Merch", dues: "Members", other: "Club"
+  tournament: "Tournament", visitor: "Events", sticker: "Merch", trading_card: "Merch", dues: "Members", donation: "Support", other: "Club"
 };
 
 function BuyForm({ item, who, returnUrl, checkout, note, onCancel }: {
