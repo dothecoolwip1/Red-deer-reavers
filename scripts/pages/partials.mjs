@@ -19,6 +19,10 @@ export const SOCIAL = {
  */
 export const DONATE_URL = "https://square.link/u/XXDDkFCX";
 
+/** The club's Google Business Profile: the "write a review" link (Business Profile → Ask for reviews) and the Maps listing. */
+export const GOOGLE_REVIEW_URL = "https://g.page/r/CbVOAl2KaukfEAI/review";
+export const GOOGLE_MAPS_URL = "https://maps.app.goo.gl/g31hqwDFERxU2pDt7";
+
 /** Facebook, Discord, Instagram, TikTok and YouTube as icon links, for footers and contact areas. */
 export const socialLinks = (cls = "social-links") => `<ul class="${cls}" aria-label="Red Deer Reavers on social media">
   <li><a href="${SOCIAL.facebook}" target="_blank" rel="noopener">${icon("facebook")}<span>Facebook</span></a></li>
@@ -67,7 +71,7 @@ export const orgJsonLd = () => JSON.stringify({
       areaServed: [{ "@type": "City", name: "Red Deer" }, { "@type": "AdministrativeArea", name: "Central Alberta" }],
       address: { "@type": "PostalAddress", addressLocality: "Red Deer", addressRegion: "AB", addressCountry: "CA" },
       location: { "@type": "Place", name: "Tuff Steam & Vac", address: { "@type": "PostalAddress", addressLocality: "Red Deer", addressRegion: "AB", addressCountry: "CA" } },
-      sameAs: Object.values(SOCIAL)
+      sameAs: [...Object.values(SOCIAL), GOOGLE_MAPS_URL]
     },
     { "@type": "WebSite", "@id": `${SITE}/#website`, url: `${SITE}/`, name: "Red Deer Reavers", inLanguage: "en-CA", publisher: { "@id": `${SITE}/#club` } }
   ]
@@ -212,6 +216,7 @@ export const footer = () => `
           <a href="${SOCIAL.tiktok}" target="_blank" rel="noopener">${icon("tiktok")}TikTok</a>
           <a href="${SOCIAL.youtube}" target="_blank" rel="noopener">${icon("youtube")}YouTube</a>
           <a href="mailto:info@reddeerreavers.com">${icon("quill")}Email</a>
+          <a href="${GOOGLE_REVIEW_URL}" target="_blank" rel="noopener">${icon("medal")}Review us on Google</a>
         </div>
       </div>
     </div>
