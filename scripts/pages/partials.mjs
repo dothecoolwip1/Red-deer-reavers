@@ -1,11 +1,11 @@
 // Shared page chrome for the Reavers site. `npm run pages` writes the root HTML files from scripts/pages/*.page.mjs.
-export const V = "37";
+export const V = "38";
 
 /** BuhurtOS is served from GitHub Pages. (buhurtos.ca is NOT a working address.) */
 export const BOS_SITE = "https://buhurt-os.app";
 
 export const SOCIAL = {
-  facebook: "https://www.facebook.com/share/1aCmkpRwdY/",
+  facebook: "https://www.facebook.com/profile.php?id=61596791313165",
   discord: "https://discord.gg/qzcBpnj8z4",
   instagram: "https://www.instagram.com/reddeerreavers",
   tiktok: "https://www.tiktok.com/@red.deer.reavers",
