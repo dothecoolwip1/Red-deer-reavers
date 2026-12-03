@@ -26,7 +26,7 @@ const version = (process.env.META_GRAPH_VERSION || "").trim().replace(/^\/|\/$/g
 const v = version ? `${version}/` : "";
 const ACCOUNTS = {
   instagram: { label: "Instagram", handle: "@reddeerreavers", url: "https://www.instagram.com/reddeerreavers" },
-  facebook: { label: "Facebook", handle: "Red Deer Reavers", url: "https://www.facebook.com/share/1aCmkpRwdY/" }
+  facebook: { label: "Facebook", handle: "Red Deer Reavers", url: "https://www.facebook.com/profile.php?id=61596791313165" }
 };
 
 const log = message => console.log(message);

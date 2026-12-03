@@ -1,4 +1,4 @@
-import { head, header, footer, dock, scripts, photo, icon, SOCIAL, BOS_SITE } from "./partials.mjs";
+import { GOOGLE_REVIEW_URL, head, header, footer, dock, scripts, photo, icon, SOCIAL, BOS_SITE } from "./partials.mjs";
 
 export const file = "social.html";
 export default () => `${head({
@@ -63,6 +63,13 @@ export default () => `${head({
           <strong>Fighter records</strong>
           <p>Our fighters, results and tournament history.</p>
           <span class="text-link">View the team ${icon("external")}</span>
+        </a>
+        <a class="plate channel-card review" href="${GOOGLE_REVIEW_URL}" target="_blank" rel="noopener" data-reveal data-delay="3">
+          <span class="channel-icon">${icon("medal")}</span>
+          <span class="label">Google</span>
+          <strong>Leave us a review</strong>
+          <p>Trained with us, booked a demo or watched us fight? A few words on Google help new fighters find the club.</p>
+          <span class="text-link">Write a review ${icon("external")}</span>
         </a>
         <a class="plate channel-card mail" href="mailto:info@reddeerreavers.com" data-reveal data-delay="3">
           <span class="channel-icon">${icon("quill")}</span>
