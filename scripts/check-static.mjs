@@ -26,7 +26,8 @@ for (const file of htmlFiles) {
     if (/^(?:https?:|mailto:|tel:|data:)/i.test(ref)) continue;
     const clean = decodeURIComponent(ref);
     const target = clean === "/" || clean === "./" ? path.join(out, "index.html") : path.join(out, clean);
-    try { await fs.access(target); }
+    // Pages serves "/team" from team.html, so a clean address counts when its .html file exists.
+    try { await fs.access(target).catch(() => fs.access(target + ".html")); }
     catch {
       failures++;
       console.error(`${file}: missing local reference ${ref}`);

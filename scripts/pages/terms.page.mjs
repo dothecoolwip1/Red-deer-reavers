@@ -10,7 +10,7 @@ export default () => `${head({
   title: "Terms of use | Red Deer Reavers",
   description: "The terms for using reddeerreavers.com, the members area and the Reavers app.",
   page: "terms",
-  path: "/privacy",
+  path: "/terms",
   extra: `
   <style>
     .legal{padding:calc(var(--header-h) + 48px) 0 64px}
