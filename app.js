@@ -386,7 +386,7 @@
   // ---------- roster: BuhurtOS fighters + the team's own crew list ----------
   const siteRoster = (TEAM.roster || []).filter(m => m && m.name);
   const fighterTargets = document.querySelectorAll("[data-fighter-grid],[data-fighter-rail]");
-  const needsFighters = fighterTargets.length || document.querySelector("[data-crew-grid],[data-roster-count],[data-fighter-count],[data-team-record],[data-results-list],[data-latest-result]");
+  const needsFighters = fighterTargets.length || document.querySelector("[data-leader],[data-crew-grid],[data-roster-count],[data-fighter-count],[data-team-record],[data-results-list],[data-latest-result]");
 
   function shieldHtml(name, photo, size = "") {
     const src = safeImg(photo);
@@ -452,6 +452,18 @@
     el.innerHTML = fighters.length ? fighters.slice(0, limit).map(fighterCard).join("") : rosterFallback;
     el.removeAttribute("aria-busy");
     reveal(el);
+  });
+
+  // Leadership page: link a leader's card to their fighter profile when their first name matches exactly one
+  // (visible) fighter on the BuhurtOS roster. "Carm" also matches "Carmalee", so the match is on the start of the name.
+  document.querySelectorAll("[data-leader]").forEach(card => {
+    const first = norm(card.dataset.leader);
+    if (!first) return;
+    const hits = fighters.filter(f => norm(String(f.name).trim().split(/\s+/)[0]).startsWith(first));
+    const slot = card.querySelector("[data-leader-link]");
+    if (hits.length !== 1 || !slot) return;
+    slot.innerHTML = `<a class="text-link" href="${escapeHtml(hits[0].profileUrl)}">Fighter profile ${icon("arrow")}</a>`;
+    slot.hidden = false;
   });
 
   const crewGrid = document.querySelector("[data-crew-grid]");

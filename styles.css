@@ -984,3 +984,12 @@ a.post-card:hover .post-media img,a.strip-card:hover .post-media img{transform:s
   .nav-wide{display:none!important}
 }
 .photo-credit{margin:1rem 0 0;font-size:.9rem;color:var(--bone-dim)}
+/* Money matters notice (Sponsors, Donate, Book, Leadership) and its one-line footer version. */
+.money-notice{border-left:3px solid var(--ember);max-width:78ch}
+.money-notice .label{margin:0 0 8px;font-family:var(--font-caps);font-size:.7rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--ember-hi)}
+.money-notice p{margin:0 0 8px;color:var(--bone-dim);line-height:1.55}
+.money-notice p:last-child{margin-bottom:0}
+.money-notice strong{color:var(--bone)}
+.footer-money{margin:28px 0 0;color:var(--bone-mute);font-size:.9rem;line-height:1.5;max-width:90ch}
+.footer-money a{color:var(--bone-dim)}
+.leader-card .leader-link{margin-top:10px}

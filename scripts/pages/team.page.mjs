@@ -18,6 +18,7 @@ export default () => `${head({
       <div class="btn-row" style="margin-top:22px">
         <a class="btn btn-ember" href="#fighters">${icon("shield")} The fighters</a>
         <a class="btn" href="#add-profile">${icon("quill")} Add your profile</a>
+        <a class="btn" href="leadership.html">${icon("scroll")} Executive &amp; captains</a>
       </div>
     </div>
   </section>
