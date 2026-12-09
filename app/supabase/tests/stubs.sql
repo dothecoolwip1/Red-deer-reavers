@@ -36,3 +36,16 @@ alter table public.club_memberships add column team_id uuid, add column membersh
 alter table auth.users add column email text;
 create table private.reavers_practices(id uuid primary key default gen_random_uuid(), weekday smallint, label text, start_time time, end_time time, venue text, fee text, active boolean default true, sort_order int default 0);
 create table private.reavers_events(id uuid primary key default gen_random_uuid(), title text, event_type text, event_date date, start_time time, end_time time, location text, details text, href text, is_public boolean default true);
+-- BuhurtOS team roles (20261221000400_team_roles_custom.sql), simplified: President/Secretary/Treasurer manage, custom roles add up.
+create table public.team_custom_roles(id uuid primary key default gen_random_uuid(), team_id uuid, name text, is_executive boolean default false);
+create table public.team_custom_role_permissions(role_id uuid, team_id uuid, page text, level text);
+create table public.team_custom_role_members(role_id uuid, team_id uuid, user_id uuid);
+create function private.is_super_admin_account(u uuid) returns boolean language sql stable security definer as $$ select false $$;
+create function private.can_manage_team_roles(p uuid) returns boolean language sql stable security definer as $$
+  select exists(select 1 from public.team_officers where team_id=p and user_id=auth.uid() and office in ('president','secretary','treasurer') and ended_on is null) $$;
+create function private.team_custom_page_level(p uuid, u uuid, pg text) returns int language sql stable security definer as $$
+  select max(case x.level when 'edit' then 2 when 'view' then 1 else 0 end) from public.team_custom_role_members m
+  join public.team_custom_role_permissions x on x.role_id=m.role_id and x.page=pg where m.team_id=p and m.user_id=u $$;
+create function private.team_custom_is_executive(p uuid, u uuid) returns boolean language sql stable security definer as $$
+  select exists(select 1 from public.team_custom_role_members m join public.team_custom_roles r on r.id=m.role_id where m.team_id=p and m.user_id=u and r.is_executive) $$;
+grant execute on function private.can_manage_team_roles(uuid), private.team_custom_page_level(uuid,uuid,text), private.team_custom_is_executive(uuid,uuid) to authenticated;

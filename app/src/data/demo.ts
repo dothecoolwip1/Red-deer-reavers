@@ -246,7 +246,7 @@ function load(): Db {
 export function demoStore(role: Role = "finance"): Store {
   const db = load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* ignore */ } };
-  const session: Session = { mode: "demo", userId: ME, name: "Demo Treasurer", email: "demo@reddeerreavers.com", role, pages: levelsFor(role) };
+  const session: Session = { mode: "demo", userId: ME, name: "Demo Treasurer", email: "demo@reddeerreavers.com", role, pages: levelsFor(role), manageRoles: role === "finance" };
   const rows = <T extends TableName>(t: T) => db[t] as Tables[T][];
   const logSite = (row: Tables["site_content"], previous: string | null) => {
     db.site_content_history.unshift({ id: id(), page: row.page, key: row.key, kind: row.kind, value: row.value ?? null, previous, original: row.original, changed_at: new Date().toISOString() });

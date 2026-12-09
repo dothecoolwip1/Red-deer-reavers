@@ -96,13 +96,17 @@ export async function liveSession(): Promise<Session | null> {
   // Before the page access migration is applied the function doesn't exist: every page then follows the role, as before.
   const pages = await supabase().rpc("reavers_app_my_pages");
   if (pages.error && !isMissingSetup(pages.error)) fail(pages.error);
+  // Before the team roles migration is applied, treasury manages access, as before.
+  const manage = await supabase().rpc("reavers_app_can_manage_access");
+  if (manage.error && !isMissingSetup(manage.error)) fail(manage.error);
   return {
     mode: "live",
     userId: user.id,
     email: user.email || "",
     name: meta.full_name || meta.name || meta.user_name || user.email || "Member",
     role: r,
-    pages: parseLevels(r, pages.error ? null : pages.data)
+    pages: parseLevels(r, pages.error ? null : pages.data),
+    manageRoles: manage.error ? r === "finance" : manage.data === true
   };
 }
 

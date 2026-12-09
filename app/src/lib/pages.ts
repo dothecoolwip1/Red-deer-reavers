@@ -55,12 +55,18 @@ export function defaultLevel(role: Role, page: PageId): Level {
   return 0;
 }
 
-/** The same rule as private.reavers_app_page_level: treasury can't be overridden (so admins can't lock themselves out). */
-export function levelFor(role: Role, page: PageId, override?: Access | null): Level {
+/** The same rule as private.reavers_app_page_level: treasury can't be overridden (so admins can't lock themselves out); a
+ * per-person override wins; otherwise the best of the role's default and the person's custom team roles. */
+export function levelFor(role: Role, page: PageId, override?: Access | null, custom?: Level | null): Level {
   if (role === "finance") return 2;
   if (role === "none") return 0;
-  return override ? toLevel(override) : defaultLevel(role, page);
+  return override ? toLevel(override) : (Math.max(defaultLevel(role, page), custom ?? 0) as Level);
 }
+
+export const isMoney = (page: PageId) => MONEY.includes(page);
+/** The choices for a custom team role: like an admin's, except money pages stop at View (editing money stays with the
+ * President and Treasurer; the database refuses it too). */
+export const roleChoicesFor = (page: PageInfo): Access[] => (isMoney(page.id) ? ["none", "view"] : choicesFor(page));
 
 export function levelsFor(role: Role, overrides: Partial<Record<PageId, Access>> = {}): PageLevels {
   return Object.fromEntries(PAGE_IDS.map(p => [p, levelFor(role, p, overrides[p])])) as PageLevels;

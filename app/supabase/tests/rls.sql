@@ -175,8 +175,9 @@ insert into public.profiles values (:'u4', 'Mem Ber'), (:'u3', 'Sec Retary');
 set role authenticated;
 select set_config('test.uid', :'u3', false);
 select 'exec default pages', reavers_app_my_pages()->>'ledger', reavers_app_my_pages()->>'sponsors', reavers_app_my_pages()->>'attendance';
+-- Since 20261210000000 the secretary manages page access too, but can't hand out money editing (not even to themselves).
+select 'secretary people', name, role from reavers_app_access_people() order by name;
 \set ON_ERROR_STOP 0
-select reavers_app_access_people();
 insert into reavers_app_page_access(user_id, page, access) values (:'u3', 'ledger', 'edit');
 \set ON_ERROR_STOP 1
 select set_config('test.uid', :'u4', false);
@@ -525,3 +526,27 @@ select 'after probation role', reavers_app_my_role();
 insert into reavers_app_reimbursements(submitter_name,description,amount_cents) values ('New','Tape',500);
 select set_config('test.uid', :'u1', false);
 select 'tiers in page access', name, role from reavers_app_access_people() order by role, name;
+-- team roles (20261210000000): the secretary sets page access; custom roles add up; an extra executive role is executive
+select set_config('test.uid', :'u3', false);
+insert into reavers_app_page_access(user_id, page, access) values (:'u4', 'grants', 'edit');
+select 'secretary gave grants', count(*) from reavers_app_page_access where user_id = :'u4' and page = 'grants';
+\set ON_ERROR_STOP 0
+insert into reavers_app_page_access(user_id, page, access) values (:'u4', 'budget', 'edit');
+\set ON_ERROR_STOP 1
+select set_config('test.uid', :'u4', false);
+select 'member manages access', reavers_app_can_manage_access();
+reset role;
+insert into public.team_custom_roles(id, team_id, name, is_executive) values
+  ('00000000-0000-0000-0000-0000000000c1', 'a87fcf7c-c3a3-4fb6-b373-9c0b61676d68', 'Armory Crew', false),
+  ('00000000-0000-0000-0000-0000000000c2', 'a87fcf7c-c3a3-4fb6-b373-9c0b61676d68', 'Media Manager', true);
+insert into public.team_custom_role_permissions values ('00000000-0000-0000-0000-0000000000c1', 'a87fcf7c-c3a3-4fb6-b373-9c0b61676d68', 'compliance', 'edit');
+insert into public.team_custom_role_members values
+  ('00000000-0000-0000-0000-0000000000c1', 'a87fcf7c-c3a3-4fb6-b373-9c0b61676d68', '00000000-0000-0000-0000-000000000004'),
+  ('00000000-0000-0000-0000-0000000000c2', 'a87fcf7c-c3a3-4fb6-b373-9c0b61676d68', '00000000-0000-0000-0000-000000000008');
+set role authenticated;
+select set_config('test.uid', :'u4', false);
+select 'custom role adds a page', reavers_app_my_pages()->>'compliance', reavers_app_my_pages()->>'grants';
+select set_config('test.uid', :'u8', false);
+select 'extra executive role', reavers_app_my_role(), reavers_app_my_pages()->>'ledger', reavers_app_my_pages()->>'sponsors';
+select set_config('test.uid', :'u1', false);
+select 'extra executive in page access', role from reavers_app_access_people() where user_id = :'u8';
