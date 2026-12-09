@@ -5,7 +5,7 @@
  */
 export type Role = "finance" | "exec" | "officer" | "member" | "probation" | "none";
 export type Action =
-  | "money.view" | "money.edit" | "money.approve" | "records.view" | "records.edit" | "self.basic" | "self.use" | "access.manage";
+  | "money.view" | "money.edit" | "money.approve" | "records.view" | "records.edit" | "self.basic" | "self.use" | "access.manage" | "club";
 
 export const ROLES: Role[] = ["finance", "exec", "officer", "member", "probation", "none"];
 export const isRole = (v: unknown): v is Role => typeof v === "string" && (ROLES as string[]).includes(v);
@@ -20,6 +20,8 @@ export function roleFrom(flags: { finance: boolean; exec: boolean; officer?: boo
 
 const RANK: Record<Role, number> = { none: 0, probation: 1, member: 2, officer: 3, exec: 4, finance: 5 };
 const NEEDS: Record<Action, Role> = {
+  // Club meetings, joining and notices: anyone signed in (the database decides what each person sees and does there).
+  club: "none",
   "self.basic": "probation",
   "self.use": "member",
   "records.view": "exec",

@@ -37,7 +37,7 @@ export function Dues() {
   const reloadAll = async () => { await Promise.all([dues.reload(), payments.reload(), exemptions.reload()]); };
 
   return (
-    <Page title="Dues" intro="Monthly dues for everyone on the club roster. Paid through Square, they tick themselves off; cash, e-Transfer and waived months are marked here by treasury. The yearly membership (applications and AGM voting) stays in the members area.">
+    <Page title="Dues" intro="Monthly dues for everyone on the club roster. Paid through Square, they tick themselves off; cash, e-Transfer and waived months are marked here by treasury. The yearly membership (applications, the yearly fee and AGM voting) is under Club admin › Membership.">
       {!dues.rows || members === undefined ? <Loading /> : (
         <>
           <div className="stats">

@@ -5,7 +5,7 @@ self.addEventListener('push', function (event) {
   var options = {
     body: data.body || '',
     tag: data.tag || 'red-deer-reavers',
-    data: { url: data.route || new URL('members.html', self.registration.scope).href }
+    data: { url: data.route || 'https://app.reddeerreavers.com/' }
   };
   event.waitUntil(self.registration.showNotification(title, options));
 });
@@ -14,7 +14,7 @@ self.addEventListener('notificationclick', function (event) {
   event.notification.close();
   var url = event.notification.data && event.notification.data.url
     ? event.notification.data.url
-    : new URL('members.html', self.registration.scope).href;
+    : 'https://app.reddeerreavers.com/';
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (wins) {
       for (var i = 0; i < wins.length; i++) {

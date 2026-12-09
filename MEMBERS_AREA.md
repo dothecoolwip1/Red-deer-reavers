@@ -1,70 +1,46 @@
-# Members area (members.html)
+# Members area (in the Reavers app)
 
-One account for the Red Deer Reavers and BuhurtOS. People create it here, without visiting BuhurtOS, and use it for every club meeting and vote.
+Since December 2026 the members area is part of the Reavers app at **app.reddeerreavers.com** (`app/`). Members sign in once and find
+everything in one place: meetings and votes, their membership, notices, practice, fighter profiles and, for the executive, the club's tools.
+The old page `members.html` only forwards: `members.html?view=…&meeting=…` opens the matching app page (`oldLinkTarget` in
+`app/src/data/club.ts`), so links already shared keep working.
 
-## What a member sees
+## One account
 
-- **Sign in:** Google first, then email and password. Email-code sign-in, password recovery and account creation are secondary links on the
-  same card. A first-time profile step (BuhurtOS's own `complete_my_profile`) runs once, so BuhurtOS never asks again.
-- **Home:** anything that needs you first (a nomination to answer, a vote waiting for your ballot), then the next meetings, a compact
-  membership summary (status, fee, voting) and the latest notices.
-- **Meetings:** upcoming and past meetings. Each meeting has its own link (`members.html?view=meeting&meeting=<id>`) and its own page:
-  open votes at the top, then how you take part (In Person, Video Call, Voting by Proxy, Not Attending; change or cancel a proxy), proxies
-  you hold, who is invited (invite-only meetings), the agenda, "Something you want discussed?", Executive Nominations (AGM only), help, and
-  results of closed questions at the bottom. A **vote-now bar** follows you on every screen while a ballot is waiting.
-- **Account** (person icon, top right): membership record and voting eligibility, approval alerts while pending, the BuhurtOS fighter
-  profile (create or claim), install on the home screen, help, sign out.
-- **Join:** the application for people with an account but no membership.
-- A small **Site** link returns to the public website; the public bottom dock is not shown in the members area.
+The app signs in to the same Supabase Auth project as BuhurtOS, so creating an account in the app creates the BuhurtOS account itself and an
+existing BuhurtOS account signs in unchanged. Sign-in: Google, Discord, email and password, or an emailed code; create account; forgot password.
+A first-time profile step (BuhurtOS's own `complete_my_profile`) runs once.
 
-Meeting kinds: **AGM** (one per year), **General meeting**, **Leadership meeting** (usually invited members only) and **Vote** (a voting
-session with no gathering). RSVP, topics and nominations show only where they apply. Personal and proxy ballots stay separate; a ballot is
-confirmed only after the database acknowledges it. Ballots are secret: nobody can read how anyone voted.
+Everyone signed in gets the **Club** pages, even before they're on the team roster: that is how new people join. The rest of the app follows
+the access tiers (`app/src/lib/roles.ts`, migration `20261209000000_reavers_app_club_tiers.sql`).
 
-## What the executive sees (current President, Secretary, Treasurer, Vice President, Director; the database checks it)
+## What's where
 
-The **Exec** button in the top bar opens one sheet:
-
-- **Meetings:** every meeting including invite-only ones; **+ New** schedules an AGM, a general meeting, a leadership meeting or a vote
-  (title, Red Deer start and optional end time, place, details, invited-only). Opening a meeting groups its tools in sections:
-  People and check-in (RSVP counts, filters, check-in, video or notes link), Topics (grouped: On the agenda in order, Waiting for a
-  decision, Addressed, Withdrawn; one-tap next step per topic; search once there are more than five), Nominations
-  (AGM), Voting (write, open and close questions; a question closes on its own 24 hours after it opens, "Close and count now" ends it earlier; turnout only, never a choice), Records (printable voting list, CSV, the saved official
-  record, proxies) and Details (change, invite list, cancel or restore).
-- **Deadlines** (every current executive): the meeting card at the top of the executive's meeting page, on every section, shows
-  "New nominations close …" (AGM) and "Topic submissions close …" with a **Close … now** button (`set_club_meeting_deadlines`). An
-  executive looking at the member page of the meeting sees the same lines there. Nominations can also have an opening moment
-  ("New nominations open" under Details, `set_club_nominations_open`); until then the line reads "New nominations open … and close …"
-  with **Open nominations now**, and they close 24 hours after opening unless a close time is set. Under Details, "New nominations close" (AGM) and "Topic submissions close" (Red Deer time, both
-  optional) sit in the meeting form for the President, Secretary or Treasurer and in a small "When submissions close" form for every other
-  executive. Empty means they close when the meeting starts. After the nominations deadline nobody can nominate, but a nominee can still accept, decline or withdraw
-  until the meeting starts; after the topics deadline nobody can submit or edit a topic, but a member can still withdraw their own until
-  the meeting starts. Members see the real time ("New nominations close Sunday, October 18 at 5:30 PM") on the meeting page and in the help.
-- **Members and dues**, **Notices** (members see them on Home, pinned first) and **Dues history**.
-
-Older links keep working: `?view=agm` opens the current AGM, `?view=leadership` the leadership meeting, `?view=agm-admin` the AGM's
-executive tools; `members-t.html` forwards here.
-
-## Files
-
-| File | What it is |
+| App page | What it is |
 | --- | --- |
-| `members.html` | The page (the only members page; `members-t.html` only forwards to it) |
-| `assets/js/member-portal.js` | The page logic |
-| `assets/members-app.css` | The one members stylesheet, built on the site tokens in `styles.css` |
-| `assets/js/buhurtos-config.js` | Project URL and publishable key (public by design), team slug, bylaws link, Discord invite |
-| `assets/js/vendor/supabase-js-2.117.2.umd.js` | Pinned copy of supabase-js (MIT) |
-| `members.webmanifest` | Installable members app (start on `members.html`) |
-| `assets/members.css` | Styles of the public `agm.html` page only |
+| Home | Anything that needs you (a vote waiting for your ballot, a nomination), your membership at a glance, the next meetings, notices |
+| Club › Meetings and votes | Upcoming and past meetings. Each meeting (`#/meetings/<id>`): open votes first, RSVP and proxy, who is invited, agenda, topics, nominations (AGM), help, results |
+| Club › Notices | Everything the executive has posted, pinned first |
+| Club › My membership | Membership record and voting status, the application to join, fighter profile, notifications, installing the app, help |
+| Club admin › Run meetings | Schedule meetings and votes; per meeting: people and check-in, topics, nominations, voting, records (printable list, CSV, official record, proxies), details |
+| Club admin › Membership | Approve applications, the yearly fee, who can vote, CSV |
+| Club admin › Post notices | Write, pin, archive notices |
+| Club admin › Fee history | Every change to a yearly fee |
+
+A **Vote now** bar follows the member on every page while a ballot of theirs is waiting.
+
+**Club admin** shows for whoever the database says is a current office holder (`club_membership_overview.can_view_roster`): the President,
+Vice President, Secretary, Treasurer and Directors. Inside, only the President, Secretary or Treasurer change the meeting itself, check people in,
+run votes and change fees; the database enforces that.
 
 ## Database
 
 Everything is decided by the BuhurtOS database (`club_*` and `club_meeting_*` functions; design and setup in the BuhurtOS repository,
-`docs/runbooks/CLUB_MEMBERSHIP.md`). The page reads `club_meetings_list` and `club_meeting_view` (BuhurtOS migration
-`20261018040000_club_meetings_reusable.sql`); until that migration is applied it falls back to the AGM-only reads
-(`club_meeting_member_view`, `club_leadership_meeting`) and the executive cannot schedule new meetings from the page.
+`docs/runbooks/CLUB_MEMBERSHIP.md`). Ballots are secret: nobody can read how anyone voted. The app needs `club_meetings_list` and
+`club_meeting_view` (BuhurtOS migration `20261018040000_club_meetings_reusable.sql`).
 
-**Officer names.** Every place that shows an office holder goes through one display function, `officerName()` in
-`assets/js/member-portal.js`: the database's "(no currently active account)" label is shown as "(account not currently linked)", and an
-office with no name at all shows the display-only name in `OFFICER_NO_ACCOUNT` followed by that suffix, otherwise "not assigned". It grants
-nothing and is ignored as soon as the office has a real holder. Delete the `OFFICER_NO_ACCOUNT` entry once that person's account is assigned.
+## Notifications and installing
+
+`app/public/sw.js` shows phone notifications (BuhurtOS web push: `push_public_key`, `register_push_device`); it caches nothing.
+`app/public/manifest.webmanifest` lets phones install the app. Phones that turned on notifications in the old members area keep getting them;
+tapping one opens the app.

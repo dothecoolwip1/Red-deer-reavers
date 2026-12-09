@@ -239,3 +239,11 @@ here; it comes from Team Admin and BuhurtOS. If a developer later rewrites a sen
 applying and the new wording shows. Only the executive can publish; anyone can read what was published.
 
 Click-to-edit needs this update deployed to reddeerreavers.com, because the editor talks to the script on the page.
+
+## Club: meetings, votes and memberships
+
+The members area lives here (it used to be `members.html` on the site). Every signed-in person, even before they're on the team roster, gets
+**Club**: Meetings and votes, Notices and My membership (joining, voting status, fighter profile, notifications, installing the app). Current
+office holders also get **Club admin**: Run meetings, Membership (approvals and the yearly fee), Post notices and Fee history. It all reads and
+writes the BuhurtOS `club_*` functions (`src/data/club.ts`, pages in `src/pages/club/`); the database decides who can do what. See
+`MEMBERS_AREA.md` at the repository root.

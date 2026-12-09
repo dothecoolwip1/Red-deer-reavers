@@ -7,7 +7,7 @@ export default () => `${head({
   page: "about",
   path: "/about",
   ogImage: 34
-})}${header("about", { cta: ["members.html", "Members"] })}
+})}${header("about", { cta: ["https://app.reddeerreavers.com/", "Members"] })}
 <main id="content">
   <section class="page-hero">
     <div class="hero-media" aria-hidden="true">${photo(34, "", { eager: true, pos: "55% 30%" })}</div>
@@ -17,7 +17,7 @@ export default () => `${head({
       <p class="lede">A registered nonprofit society bringing historical armoured combat to Central Alberta: training fighters, running events and building the sport.</p>
       <div class="btn-row" style="margin-top:22px">
         <a class="btn btn-ember" href="training.html#start">${icon("swords")} Join a practice</a>
-        <a class="btn" href="members.html">Members area</a>
+        <a class="btn" href="https://app.reddeerreavers.com/">Members app</a>
       </div>
     </div>
   </section>
@@ -39,7 +39,7 @@ export default () => `${head({
     <div class="shell">
       <div class="section-head"><p class="eyebrow">Be part of it</p><h2 id="join-title">Membership, volunteering, sponsorship</h2></div>
       <div class="cards-3">
-        <div class="sheet-plate"><h3>Members</h3><p>Members get discounted gear and training, early access to events and tournaments, a vote on club decisions, and a say in where buhurt in Alberta goes next.</p><a class="btn btn-royal btn-sm" href="members.html">Create an account</a></div>
+        <div class="sheet-plate"><h3>Members</h3><p>Members get discounted gear and training, early access to events and tournaments, a vote on club decisions, and a say in where buhurt in Alberta goes next.</p><a class="btn btn-royal btn-sm" href="https://app.reddeerreavers.com/">Create an account</a></div>
         <div class="sheet-plate"><h3>Volunteers</h3><p>Help run events and tournaments, or mentor young fighters in the youth program. No armour required.</p><a class="btn btn-ink btn-sm" href="community.html#book">Get in touch</a></div>
         <div class="sheet-plate"><h3>Sponsors</h3><p><strong>Gold $1,000+</strong>: logo on all event materials, the website and social media. <strong>Silver $500+</strong>: website and social media. <strong>Bronze $250+</strong>: recognition on social media.</p><a class="btn btn-gilt btn-sm" href="sponsors.html">Sponsor the Reavers</a></div>
       </div>
