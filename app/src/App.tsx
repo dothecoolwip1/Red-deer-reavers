@@ -4,7 +4,7 @@ import { demoStore } from "./data/demo";
 import { SITE_URL } from "./data/config";
 import { isMissingSetup, liveSession, liveStore, supabase } from "./data/supabase";
 import type { Session, Store } from "./data/types";
-import { can, type Action } from "./lib/roles";
+import { ROLE_LABEL, can, type Action } from "./lib/roles";
 import { StoreProvider, ToastHost, errorText } from "./ui";
 import { Dashboard } from "./pages/Dashboard";
 import { Ledger } from "./pages/Ledger";
@@ -41,23 +41,23 @@ import type { PageId } from "./lib/pages";
 /** need: a role action, or a staff page whose access an admin can change per person (see lib/pages.ts). */
 type Nav = { path: string; label: string; need: Action | { page: PageId }; element: JSX.Element; group: string };
 const NAV: Nav[] = [
-  { path: "/", label: "Home", need: "self.use", element: <Dashboard />, group: "" },
+  { path: "/", label: "Home", need: "self.basic", element: <Dashboard />, group: "" },
   { path: "/attendance", label: "Attendance", need: { page: "attendance" }, element: <Attendance />, group: "Team" },
-  { path: "/fighters", label: "Fighter profiles", need: "self.use", element: <FighterProfiles />, group: "Team" },
+  { path: "/fighters", label: "Fighter profiles", need: "self.basic", element: <FighterProfiles />, group: "Team" },
   { path: "/reminders", label: "Reminders", need: "records.view", element: <Reminders />, group: "Team" },
   { path: "/access", label: "Page access", need: "access.manage", element: <PageAccess />, group: "Team" },
   { path: "/ledger", label: "Ledger", need: { page: "ledger" }, element: <Ledger />, group: "Money" },
   { path: "/claims", label: "Reimbursements", need: "self.use", element: <Claims />, group: "Money" },
   { path: "/budget", label: "Budget", need: { page: "budget" }, element: <Budgets />, group: "Money" },
-  { path: "/pay", label: "Pay the club", need: "self.use", element: <Pay />, group: "Money" },
+  { path: "/pay", label: "Pay the club", need: "self.basic", element: <Pay />, group: "Money" },
   { path: "/sales", label: "Square sales", need: { page: "sales" }, element: <Sales />, group: "Money" },
   { path: "/dues", label: "Dues", need: { page: "dues" }, element: <Dues />, group: "Money" },
   { path: "/tournaments", label: "Tournaments", need: { page: "tournaments" }, element: <Tournaments />, group: "Money" },
   { path: "/sponsors", label: "Sponsors", need: { page: "sponsors" }, element: <Sponsors />, group: "Growth" },
   { path: "/grants", label: "Grants", need: { page: "grants" }, element: <Grants />, group: "Growth" },
   { path: "/social", label: "Social media", need: { page: "social" }, element: <Social />, group: "Growth" },
-  { path: "/waivers", label: "Waiver", need: "self.use", element: <Waivers />, group: "Safety" },
-  { path: "/incidents", label: "Incidents", need: "self.use", element: <Incidents />, group: "Safety" },
+  { path: "/waivers", label: "Waiver", need: "self.basic", element: <Waivers />, group: "Safety" },
+  { path: "/incidents", label: "Incidents", need: "self.basic", element: <Incidents />, group: "Safety" },
   { path: "/gear", label: "Armory", need: { page: "gear" }, element: <Gear />, group: "Safety" },
   { path: "/compliance", label: "Deadlines", need: { page: "compliance" }, element: <Compliance />, group: "Society" },
   { path: "/calendar", label: "Calendar", need: { page: "calendar" }, element: <Calendar />, group: "Website" },
@@ -134,7 +134,7 @@ function Shell({ store, note, onExit }: { store: Store; note?: string; onExit: (
           <header className="top">
             <button className="ghost menu-button" onClick={() => setMenu(m => !m)} aria-expanded={menu} aria-controls="nav">☰</button>
             <a className="brand" href={SITE_URL}><img src={`${import.meta.env.BASE_URL}crest.png`} alt="" width="28" height="28" /> Reavers</a>
-            <span className="who">{store.session.name} · {store.session.role === "finance" ? "Treasury" : store.session.role === "exec" ? "Executive" : "Member"}{store.session.mode === "demo" && " · demo"}</span>
+            <span className="who">{store.session.name} · {store.session.role === "finance" ? "Treasury" : ROLE_LABEL[store.session.role]}{store.session.mode === "demo" && " · demo"}</span>
             <button className="ghost" onClick={onExit}>{store.session.mode === "demo" ? "Leave demo" : "Sign out"}</button>
           </header>
           <SideNav nav={nav} groups={groups} open={menu} onPick={() => setMenu(false)} />

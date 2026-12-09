@@ -37,12 +37,12 @@ export function liveAccess(sb: () => SupabaseClient): AccessApi {
 const DEMO_KEY = "reavers-app-access-demo-v1";
 const DEMO_PEOPLE: AccessPerson[] = [
   { user_id: "demo-user", name: "Demo Treasurer", role: "finance" },
-  { user_id: "demo-captain", name: "Bjorn Halvorsen", role: "finance" },
+  { user_id: "demo-captain", name: "Bjorn Halvorsen", role: "officer" },
   { user_id: "demo-secretary", name: "Astrid Lindqvist", role: "exec" },
   { user_id: "demo-quartermaster", name: "Erik Thorsen", role: "exec" },
   { user_id: "demo-member-1", name: "Freya Nilsen", role: "member" },
   { user_id: "demo-member-2", name: "Leif Magnusson", role: "member" },
-  { user_id: "demo-member-3", name: "Sigrid Olsen", role: "member" }
+  { user_id: "demo-member-3", name: "Sigrid Olsen", role: "probation" }
 ];
 
 export function demoAccess(): AccessApi {
