@@ -6,11 +6,16 @@ grants, waivers, incidents, the armory, a deadlines calendar and a click-to-edit
 People sign in with their BuhurtOS account (Google, Discord or email), the same one as the members area. What they can do
 comes from BuhurtOS, so there is nothing new to assign:
 
-| Role | Who | Can |
+| Tier | Who | Can |
 | --- | --- | --- |
-| Treasury | BuhurtOS owner, a Reavers captain, the current president or treasurer | Everything, including the ledger and approving claims |
-| Executive | Any other current Reavers officer | Read the money; run sponsors, grants, gear, waivers, incidents, deadlines |
+| Admin (treasury) | The current President or Treasurer (and the BuhurtOS owner) | Everything, including editing money, approving claims and Page access |
+| Executive | The Secretary | View the money; use every other staff page |
+| Officer | Any other BuhurtOS office, or a Reavers captain on BuhurtOS (Secretary Assistant, Men's/Women's Team Captain) | Attendance, Armory, Social media, Calendar, Practices, Site editor. No money pages |
 | Member | Anyone on the Reavers team | Sign their waiver, file claims, report incidents, see payment options and their own loans |
+| Probation | A member whose "Started with the club" date (Attendance) is under 3 months ago | Same as a member, except expense claims open after the 3 months |
+
+Tiers follow the bylaws (`supabase/migrations/20261209000000_reavers_app_club_tiers.sql`). BuhurtOS offices can only be
+president, vice president, secretary, treasurer or director, so the non-executive roles are BuhurtOS captain roles with a title.
 
 The database enforces all of this with row-level security; the screens only hide what someone can't use.
 

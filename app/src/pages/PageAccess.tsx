@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { AccessPerson, PageAccessRow } from "../data/access";
 import { PAGES, accessLabel, choicesFor, defaultLevel, levelFor, toAccess, type Access, type PageId, type PageInfo } from "../lib/pages";
+import { ROLE_LABEL } from "../lib/roles";
 import { Empty, Loading, Page, Pill, errorText, useAction, useStore } from "../ui";
 
-const ROLE_LABEL = { finance: "Admin", exec: "Executive", member: "Member", none: "Not on the team" } as const;
 const GROUPS = [...new Set(PAGES.map(p => p.group))];
+const STARTS_FROM = { finance: "an admin", exec: "the executive", officer: "an officer", member: "a member", probation: "a member on probation", none: "someone off the team" } as const;
 type Overrides = Map<string, Access>;
 const key = (user: string, page: PageId) => `${user}|${page}`;
 
@@ -45,7 +46,7 @@ export function PageAccess() {
   const person = people?.find(p => p.user_id === picked);
 
   return (
-    <Page title="Page access" intro="Choose who can see and use each page of the app. Admins (the treasurer, president, captains and the BuhurtOS owner) always have every page. Everyone keeps Home, Reimbursements, Pay the club, Waiver and Incidents.">
+    <Page title="Page access" intro="Choose who can see and use each page of the app. Admins (the president, the treasurer and the BuhurtOS owner) always have every page. The secretary views the money pages; officers (team captains, secretary assistant) get Attendance, Armory, Social media, Calendar, Practices and the Site editor, but no money. Everyone keeps Home, Pay the club, Waiver and Incidents; Reimbursements opens after a new member's first 3 months.">
       <div className="toolbar access-bar">
         <div className="segmented" role="tablist" aria-label="Arrange by">
           <button role="tab" aria-selected={view === "person"} onClick={() => setView("person")}>By person</button>
@@ -67,7 +68,7 @@ export function PageAccess() {
                   <span>{p.name}</span>
                   <span className="access-tags">
                     {changes(p.user_id) > 0 && <Pill tone="soon">{changes(p.user_id)} changed</Pill>}
-                    <Pill tone={p.role === "finance" ? "done" : p.role === "exec" ? "later" : ""}>{ROLE_LABEL[p.role]}</Pill>
+                    <Pill tone={p.role === "finance" ? "done" : p.role === "exec" || p.role === "officer" ? "later" : ""}>{ROLE_LABEL[p.role]}</Pill>
                   </span>
                 </button>
               </li>))}
@@ -78,7 +79,7 @@ export function PageAccess() {
               <h2>{person.name}</h2>
               {person.role === "finance" ? <p className="muted">{person.name} is an admin and always has every page.</p> : (
                 <>
-                  <p className="muted small">Starts from what a{person.role === "exec" ? "n executive" : " member"} gets. Changes save straight away.</p>
+                  <p className="muted small">Starts from what {STARTS_FROM[person.role]} gets. Changes save straight away.</p>
                   {GROUPS.map(g => (
                     <div key={g} className="access-group">
                       <h3>{g}</h3>

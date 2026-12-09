@@ -40,14 +40,18 @@ export const PAGES: PageInfo[] = [
 ];
 export const PAGE_IDS = PAGES.map(p => p.id);
 const MONEY: PageId[] = ["ledger", "budget", "sales", "dues", "tournaments"];
+/** What an officer (Secretary Assistant, team captains) gets with no override. No money pages. */
+export const OFFICER_PAGES: PageId[] = ["attendance", "gear", "social", "calendar", "practices", "site"];
 
 export const toLevel = (a: Access): Level => (a === "edit" ? 2 : a === "view" ? 1 : 0);
 export const toAccess = (l: Level): Access => (l === 2 ? "edit" : l === 1 ? "view" : "none");
 
-/** What a role gets with no override: treasury everything, the executive views money and uses the rest, members none. */
+/** What a role gets with no override: treasury everything, the executive views money and uses the rest, officers their
+ * pages and no money, members none. */
 export function defaultLevel(role: Role, page: PageId): Level {
   if (role === "finance") return 2;
   if (role === "exec") return MONEY.includes(page) ? 1 : 2;
+  if (role === "officer") return OFFICER_PAGES.includes(page) ? 2 : 0;
   return 0;
 }
 

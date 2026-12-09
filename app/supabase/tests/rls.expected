@@ -176,3 +176,19 @@ post after publishing|published|t
 ERROR:  This post has already gone out to some accounts, so it can't be changed. Copy it into a new post instead.
 targets kept|1
 after disconnect|0|1
+officer role|officer
+officer pages|2|2|0|0|0
+officer sees ledger rows|0
+captain role|officer
+ERROR:  Only treasury can manage page access
+secretary role|exec|1
+probation role|probation
+ERROR:  new row violates row-level security policy for table "reavers_app_reimbursements"
+ERROR:  new row violates row-level security policy for table "objects"
+probation waivers|1
+after probation role|member
+tiers in page access|Sec Retary|exec
+tiers in page access|Member 00000000|finance
+tiers in page access|Member 00000000|finance
+tiers in page access|Mem Ber|member
+tiers in page access|Member 00000000|officer

@@ -11,6 +11,15 @@ describe("page access", () => {
     expect(levelFor("member", "tournaments")).toBe(0);
     expect(levelFor("finance", "tournaments")).toBe(2);
   });
+  it("gives officers their pages and no money", () => {
+    expect(levelFor("officer", "attendance")).toBe(2);
+    expect(levelFor("officer", "site")).toBe(2);
+    expect(levelFor("officer", "ledger")).toBe(0);
+    expect(levelFor("officer", "dues")).toBe(0);
+    expect(levelFor("officer", "sponsors")).toBe(0);
+    expect(levelFor("officer", "ledger", "view")).toBe(1);
+    expect(levelFor("probation", "attendance")).toBe(0);
+  });
   it("lets an admin give or take a page", () => {
     expect(levelFor("member", "sponsors", "edit")).toBe(2);
     expect(levelFor("member", "ledger", "view")).toBe(1);
