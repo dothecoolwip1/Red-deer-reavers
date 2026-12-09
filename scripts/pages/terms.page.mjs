@@ -8,7 +8,7 @@ const EMAIL = "info@reddeerreavers.com";
 export const file = "terms.html";
 export default () => `${head({
   title: "Terms of use | Red Deer Reavers",
-  description: "The terms for using reddeerreavers.com, the members area and the Reavers app.",
+  description: "The terms for using reddeerreavers.com and the Reavers app (the members area).",
   page: "terms",
   path: "/privacy",
   extra: `
@@ -31,14 +31,14 @@ export default () => `${head({
     <p class="eyebrow">Red Deer Reavers Guild</p>
     <h1>Terms of use</h1>
     <p class="updated">Last updated ${UPDATED}</p>
-    <p>These terms cover <strong>reddeerreavers.com</strong>, the <strong>members area</strong>, the <strong>Reavers app</strong> (app.reddeerreavers.com) and our event and payment pages, run by the Red Deer Reavers Guild ("the Reavers", "we"), a nonprofit society in Red Deer, Alberta. By using them you agree to these terms. How we handle personal information is in our <a href="privacy.html">privacy policy</a>.</p>
+    <p>These terms cover <strong>reddeerreavers.com</strong>, the <strong>Reavers app</strong> (app.reddeerreavers.com, which is also the members area) and our event and payment pages, run by the Red Deer Reavers Guild ("the Reavers", "we"), a nonprofit society in Red Deer, Alberta. By using them you agree to these terms. How we handle personal information is in our <a href="privacy.html">privacy policy</a>.</p>
     <p>Questions: <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
 
     <h2>Using the website</h2>
     <p>You're welcome to read, share and link to the website. Please don't try to break it, get into parts you haven't been given access to, scrape it in bulk, or use the forms to send spam.</p>
 
     <h2>Accounts</h2>
-    <p>Members and the executive sign in to the members area and the Reavers app. Keep your sign-in to yourself and tell us if you think someone else has used it. Access to club records is given by the executive and can be changed or removed, for example when someone leaves the club or the executive.</p>
+    <p>Members and the executive sign in to the Reavers app. Keep your sign-in to yourself and tell us if you think someone else has used it. Access to club records is given by the executive and can be changed or removed, for example when someone leaves the club or the executive.</p>
 
     <h2>What you add</h2>
     <p>You're responsible for what you put on your fighter profile or upload to the club's pages (names, photos, receipts, notes). Only add what you have the right to share. You keep ownership of it and give the club permission to show it on the website and the club's channels while it's up. We may remove anything that's unlawful, hurtful or off topic.</p>
@@ -57,7 +57,7 @@ export default () => `${head({
     <p>We run the website and the app as volunteers and do our best to keep them working and accurate, but they're provided as they are, without any guarantee. To the extent the law allows, the club isn't liable for losses from using them or from them being unavailable.</p>
 
     <h2>Changes</h2>
-    <p>We may update these terms. The date at the top shows the latest version. If a change matters to members, we'll tell them by email or in the members area.</p>
+    <p>We may update these terms. The date at the top shows the latest version. If a change matters to members, we'll tell them by email or in the Reavers app.</p>
 
     <h2>Law</h2>
     <p>These terms are governed by the laws of Alberta and Canada.</p>

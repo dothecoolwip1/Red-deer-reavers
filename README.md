@@ -1,6 +1,6 @@
 # Red Deer Reavers website
 
-This repository is the one Reavers website, served at https://reddeerreavers.com/ (Cloudflare Pages, built from `main`; moving off Vercel, see [docs/MOVE_TO_CLOUDFLARE.md](docs/MOVE_TO_CLOUDFLARE.md)). Old copies (GitHub Pages, `red-deer-reavers.vercel.app`, `www.`) forward to the same page there. It combines the public "Forged" site (formerly the separate `Reavers-Site` repository) with the members area and AGM tools (`members.html`, `agm.html`, see `MEMBERS_AREA.md`). The two frontend-only prototypes in `operations-prototype/` and `reavers-os-concept/` are concept work, not part of the site build.
+This repository is the one Reavers website, served at https://reddeerreavers.com/ (Cloudflare Pages, built from `main`; moving off Vercel, see [docs/MOVE_TO_CLOUDFLARE.md](docs/MOVE_TO_CLOUDFLARE.md)). Old copies (GitHub Pages, `red-deer-reavers.vercel.app`, `www.`) forward to the same page there. It combines the public "Forged" site (formerly the separate `Reavers-Site` repository) with the Reavers app (`app/`, served at app.reddeerreavers.com), which is also the members area: meetings, votes and memberships (see `MEMBERS_AREA.md`). The two frontend-only prototypes in `operations-prototype/` and `reavers-os-concept/` are concept work, not part of the site build.
 
 Public team website and lightweight team administration for the Red Deer Reavers in Central Alberta.
 
@@ -39,9 +39,12 @@ Posting the other way, from the club to its accounts, is the Reavers app's Growt
 
 The "Forged" theme lives in `styles.css`: dark iron, gilt corner guards, parchment sections, heraldic shield avatars, and the crest's purple and ember. Fonts (Grenze Gotisch, Cinzel, Alegreya Sans, all OFL) are self-hosted from `vendor/fonts`. Moving decoration (forge embers, the discipline banner) respects reduced-motion settings and has a pause button.
 
-## Members area and AGM
+## Members area
 
-`members.html` and `agm.html` are generated like every other page (`scripts/pages/members.page.mjs`, `agm.page.mjs`) so they share the header, footer and dock. Their logic is `assets/js/member-portal.js` (unchanged) with its own stylesheet `assets/members.css`; its config global is `window.REAVERS_MEMBERS` (the public site uses `window.BUHURTOS`). The push-notification handlers live in `sw.js`; `reavers-sw.js` only forwards to it for browsers that still have the old worker registered. Old addresses (`programs`, `involved`, `steps`, `contact`, `resources`) redirect to their replacements.
+The members area is part of the Reavers app (`app/`, app.reddeerreavers.com): sign-in, joining, meetings, votes, notices and the executive's
+tools are app pages (see `MEMBERS_AREA.md`). The site's Members links go there. `members.html` (and `members-t.html`) only forward old links and
+bookmarks to the matching app page. `reavers-sw.js` stays for browsers that still have its notification worker registered, and opens the app.
+Old addresses (`programs`, `involved`, `steps`, `contact`, `resources`, `agm`) redirect to their replacements.
 
 ## Editing pages
 

@@ -3,7 +3,7 @@ import { HashRouter, NavLink, Navigate, Route, Routes, useLocation } from "react
 import { demoStore } from "./data/demo";
 import { SITE_URL } from "./data/config";
 import { isMissingSetup, liveSession, liveStore, supabase } from "./data/supabase";
-import type { Session, Store } from "./data/types";
+import type { Store } from "./data/types";
 import { ROLE_LABEL, can, type Action } from "./lib/roles";
 import { StoreProvider, ToastHost, errorText } from "./ui";
 import { Dashboard } from "./pages/Dashboard";
@@ -37,11 +37,34 @@ import { FighterProfiles } from "./pages/FighterProfiles";
 import { Reminders } from "./pages/Reminders";
 import { Social } from "./pages/Social";
 import type { PageId } from "./lib/pages";
+import { myProfile } from "./data/club";
+import { ClubProvider, useClub } from "./pages/club/ClubContext";
+import { NewPassword, ProfileSetup, SignIn } from "./pages/club/Auth";
+import { Meetings, OldLink } from "./pages/club/Meetings";
+import { Meeting } from "./pages/club/Meeting";
+import { Membership } from "./pages/club/Membership";
+import { NoticesAdmin, NoticesPage, unreadNotices } from "./pages/club/Notices";
+import { ExecMeeting, ExecMeetings } from "./pages/club/ExecMeetings";
+import { ClubMembers, DuesHistory } from "./pages/club/Members";
+import { VoteNowBar } from "./pages/club/ClubHome";
 
-/** need: a role action, or a staff page whose access an admin can change per person (see lib/pages.ts). */
-type Nav = { path: string; label: string; need: Action | { page: PageId }; element: JSX.Element; group: string };
+/**
+ * need: a role action, a staff page whose access an admin can change per person (see lib/pages.ts), or "club-exec": the club's current
+ * office holders, as the BuhurtOS database says (club_membership_overview.can_view_roster).
+ */
+type Nav = { path: string; label: string; need: Action | { page: PageId } | "club-exec"; element: JSX.Element; group: string; hidden?: boolean };
 const NAV: Nav[] = [
-  { path: "/", label: "Home", need: "self.basic", element: <Dashboard />, group: "" },
+  { path: "/", label: "Home", need: "club", element: <Dashboard />, group: "" },
+  { path: "/meetings", label: "Meetings and votes", need: "club", element: <Meetings />, group: "Club" },
+  { path: "/meetings/:id", label: "Meeting", need: "club", element: <Meeting />, group: "Club", hidden: true },
+  { path: "/notices", label: "Notices", need: "club", element: <NoticesPage />, group: "Club" },
+  { path: "/membership", label: "My membership", need: "club", element: <Membership />, group: "Club" },
+  { path: "/members-link", label: "Old link", need: "club", element: <OldLink />, group: "Club", hidden: true },
+  { path: "/club/meetings", label: "Run meetings", need: "club-exec", element: <ExecMeetings />, group: "Club admin" },
+  { path: "/club/meetings/:id", label: "Run a meeting", need: "club-exec", element: <ExecMeeting />, group: "Club admin", hidden: true },
+  { path: "/club/members", label: "Membership", need: "club-exec", element: <ClubMembers />, group: "Club admin" },
+  { path: "/club/notices", label: "Post notices", need: "club-exec", element: <NoticesAdmin />, group: "Club admin" },
+  { path: "/club/dues-history", label: "Fee history", need: "club-exec", element: <DuesHistory />, group: "Club admin" },
   { path: "/attendance", label: "Attendance", need: { page: "attendance" }, element: <Attendance />, group: "Team" },
   { path: "/fighters", label: "Fighter profiles", need: "self.basic", element: <FighterProfiles />, group: "Team" },
   { path: "/reminders", label: "Reminders", need: "records.view", element: <Reminders />, group: "Team" },
@@ -74,7 +97,8 @@ const NAV: Nav[] = [
 type Gate =
   | { kind: "loading" }
   | { kind: "signed-out"; note?: string }
-  | { kind: "not-member"; session: Session }
+  | { kind: "recovery" }
+  | { kind: "profile"; suggested: string }
   | { kind: "ready"; store: Store; note?: string };
 
 /** The open pages anyone can use without signing in: the pay page and the event sign-up pages. */
@@ -92,14 +116,34 @@ export function App() {
   return open === "buy" ? <ToastHost><Buy /></ToastHost> : open === "events" ? <ToastHost><Events /></ToastHost> : <SignedInApp />;
 }
 
+/** A password-reset link lands with ?reset=1 (or the code was typed in): the next screen is "choose a new password". */
+function inRecovery() {
+  try { if (sessionStorage.getItem("rdr-recovery") === "1") return true; } catch { /* ignore */ }
+  return new URLSearchParams(window.location.search).get("reset") === "1";
+}
+function leaveRecovery() {
+  try { sessionStorage.removeItem("rdr-recovery"); } catch { /* ignore */ }
+  if (window.location.search) window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+}
+/** An email link opened in another browser can't finish signing in (PKCE), but the email is confirmed by then: say so. */
+function linkProblem(): string | undefined {
+  const q = new URLSearchParams(window.location.search), hq = new URLSearchParams(window.location.hash.replace(/^#\/?/, ""));
+  const err = q.get("error_description") || hq.get("error_description");
+  if (!err) return undefined;
+  return /expired|invalid/i.test(err) ? "That email link has expired or was already used. Ask for a new one." : "That email link could not be used: " + err;
+}
+
 function SignedInApp() {
   const [gate, setGate] = useState<Gate>({ kind: "loading" });
 
   async function check() {
     try {
       const session = await liveSession();
-      if (!session) return setGate({ kind: "signed-out" });
-      if (session.role === "none") return setGate({ kind: "not-member", session });
+      if (!session) return setGate({ kind: "signed-out", note: linkProblem() });
+      if (inRecovery()) return setGate({ kind: "recovery" });
+      // BuhurtOS's first-sign-in step, once per account (people who signed up here, or with Google, the first time).
+      const profile = await myProfile(session.userId).catch(() => ({ onboarded_at: "unknown", display_name: null }));
+      if (!profile || !profile.onboarded_at) return setGate({ kind: "profile", suggested: profile?.display_name || (session.name === session.email ? "" : session.name) });
       setGate({ kind: "ready", store: liveStore(session) });
     } catch (e) {
       if (isMissingSetup(e)) setGate({ kind: "ready", store: demoStore(), note: "The app's database tables aren't set up yet, so you're looking at sample data. Nothing you do here is saved to the club's records." });
@@ -109,7 +153,10 @@ function SignedInApp() {
 
   useEffect(() => {
     void check();
-    const { data } = supabase().auth.onAuthStateChange(event => { if (event === "SIGNED_IN" || event === "SIGNED_OUT") void check(); });
+    const { data } = supabase().auth.onAuthStateChange(event => {
+      if (event === "PASSWORD_RECOVERY") { try { sessionStorage.setItem("rdr-recovery", "1"); } catch { /* ignore */ } }
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "PASSWORD_RECOVERY") void check();
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -117,98 +164,66 @@ function SignedInApp() {
     <ToastHost>
       {gate.kind === "loading" && <div className="center"><p className="muted">Opening the hall…</p></div>}
       {gate.kind === "signed-out" && <SignIn note={gate.note} onDemo={() => setGate({ kind: "ready", store: demoStore(), note: "Demo mode: sample data stored only in this browser." })} />}
-      {gate.kind === "not-member" && <NotMember session={gate.session} />}
+      {gate.kind === "recovery" && <NewPassword onDone={() => { leaveRecovery(); void check(); }} />}
+      {gate.kind === "profile" && <ProfileSetup suggested={gate.suggested} onDone={() => void check()} />}
       {gate.kind === "ready" && <Shell store={gate.store} note={gate.note} onExit={async () => { await gate.store.signOut(); setGate({ kind: "signed-out" }); }} />}
     </ToastHost>
   );
 }
 
 function Shell({ store, note, onExit }: { store: Store; note?: string; onExit: () => void }) {
-  const nav = useMemo(() => NAV.filter(n => typeof n.need === "string" ? can(store.session.role, n.need) : store.session.pages[n.need.page] > 0), [store]);
-  const [menu, setMenu] = useState(false);
-  const groups = [...new Set(nav.map(n => n.group))];
   return (
     <StoreProvider value={store}>
-      <HashRouter>
-        <div className="shell">
-          <header className="top">
-            <button className="ghost menu-button" onClick={() => setMenu(m => !m)} aria-expanded={menu} aria-controls="nav">☰</button>
-            <a className="brand" href={SITE_URL}><img src={`${import.meta.env.BASE_URL}crest.png`} alt="" width="28" height="28" /> Reavers</a>
-            <span className="who">{store.session.name} · {store.session.role === "finance" ? "Treasury" : ROLE_LABEL[store.session.role]}{store.session.mode === "demo" && " · demo"}</span>
-            <button className="ghost" onClick={onExit}>{store.session.mode === "demo" ? "Leave demo" : "Sign out"}</button>
-          </header>
-          <SideNav nav={nav} groups={groups} open={menu} onPick={() => setMenu(false)} />
-          <main>
-            {note && <p className="banner">{note}</p>}
-            <Routes>
-              {nav.map(n => <Route key={n.path} path={n.path} element={n.element} />)}
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </main>
-        </div>
-      </HashRouter>
+      <ClubProvider>
+        <HashRouter>
+          <ShellInner store={store} note={note} onExit={onExit} />
+        </HashRouter>
+      </ClubProvider>
     </StoreProvider>
   );
 }
 
+function ShellInner({ store, note, onExit }: { store: Store; note?: string; onExit: () => void }) {
+  const club = useClub();
+  // Club admin pages are always routed (they check for themselves, so a link opened before the club record loads still lands there);
+  // the menu shows them only to current office holders.
+  const allowed = useMemo(() => NAV.filter(n => n.need === "club-exec" || (typeof n.need === "string" ? can(store.session.role, n.need) : store.session.pages[n.need.page] > 0)), [store]);
+  const nav = allowed.filter(n => !n.hidden && (n.need !== "club-exec" || club.exec));
+  const [menu, setMenu] = useState(false);
+  const groups = [...new Set(nav.map(n => n.group))];
+  const unread = unreadNotices(club.notices);
+  return (
+    <div className="shell">
+      <header className="top">
+        <button className="ghost menu-button" onClick={() => setMenu(m => !m)} aria-expanded={menu} aria-controls="nav" aria-label="Menu">☰</button>
+        <a className="brand" href={SITE_URL}><img src={`${import.meta.env.BASE_URL}crest.png`} alt="" width="28" height="28" /> Reavers</a>
+        <span className="who">{store.session.name} · {store.session.role === "finance" ? "Admin" : store.session.role === "none" ? (club.mine ? "Club member" : "Signed in") : ROLE_LABEL[store.session.role]}{store.session.mode === "demo" && " · demo"}</span>
+        <button className="ghost" onClick={onExit}>{store.session.mode === "demo" ? "Leave demo" : "Sign out"}</button>
+      </header>
+      <SideNav nav={nav} groups={groups} open={menu} onPick={() => setMenu(false)} badges={{ "/notices": unread }} />
+      <main>
+        {note && <p className="banner">{note}</p>}
+        <Routes>
+          {allowed.map(n => <Route key={n.path} path={n.path} element={n.element} />)}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+      <VoteNowBar />
+    </div>
+  );
+}
+
 /** The side menu. Each section's heading is a clear label, and the section holding the open page is marked. */
-function SideNav({ nav, groups, open, onPick }: { nav: Nav[]; groups: string[]; open: boolean; onPick: () => void }) {
+function SideNav({ nav, groups, open, onPick, badges }: { nav: Nav[]; groups: string[]; open: boolean; onPick: () => void; badges: Record<string, number> }) {
   const { pathname } = useLocation();
-  const current = nav.find(n => n.path === pathname)?.group ?? "";
+  const current = nav.find(n => n.path === pathname)?.group ?? (pathname.startsWith("/club/") ? "Club admin" : pathname.startsWith("/meetings") ? "Club" : "");
   return (
     <nav id="nav" className={open ? "side open" : "side"} onClick={onPick} aria-label="Sections">
       {groups.map(g => (
         <div key={g || "home"} className={g && g === current ? "nav-group current" : "nav-group"}>
           {g && <h3 aria-current={g === current ? "true" : undefined}>{g}</h3>}
-          {nav.filter(n => n.group === g).map(n => <NavLink key={n.path} to={n.path} end>{n.label}</NavLink>)}
+          {nav.filter(n => n.group === g).map(n => <NavLink key={n.path} to={n.path} end={n.path === "/"}>{n.label}{badges[n.path] ? <span className="nav-badge" aria-label={`${badges[n.path]} new`}>{badges[n.path]}</span> : null}</NavLink>)}
         </div>))}
     </nav>
-  );
-}
-
-function SignIn({ note, onDemo }: { note?: string; onDemo: () => void }) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [message, setMessage] = useState(note || "");
-  const [busy, setBusy] = useState(false);
-  const redirectTo = window.location.href.split("#")[0];
-  const oauth = (provider: "google" | "discord") => supabase().auth.signInWithOAuth({ provider, options: { redirectTo } });
-  return (
-    <div className="center">
-      <div className="signin card">
-        <img src={`${import.meta.env.BASE_URL}crest.png`} alt="" width="64" height="64" />
-        <h1>Reavers app</h1>
-        <p>The club's back office: money, sponsors, gear, waivers, deadlines and the website. Sign in with your BuhurtOS account, the same one you use for the members area.</p>
-        <button className="primary wide" onClick={() => oauth("google")}>Continue with Google</button>
-        <button className="wide" onClick={() => oauth("discord")}>Continue with Discord</button>
-        <form className="form" onSubmit={async e => {
-          e.preventDefault();
-          setBusy(true);
-          const { error } = await supabase().auth.signInWithPassword({ email, password });
-          setBusy(false);
-          setMessage(error ? error.message : "");
-        }}>
-          <label><span>Email</span><input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required /></label>
-          <label><span>Password</span><input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required /></label>
-          <button className="wide" disabled={busy}>{busy ? "Signing in…" : "Sign in with email"}</button>
-        </form>
-        {message && <p className="error" role="alert">{message}</p>}
-        <p className="muted small">No account yet? <a href={`${SITE_URL}members.html`}>Join through the members area</a>.</p>
-        <button className="ghost" onClick={onDemo}>Look around with sample data</button>
-      </div>
-    </div>
-  );
-}
-
-function NotMember({ session }: { session: Session }) {
-  return (
-    <div className="center">
-      <div className="signin card">
-        <h1>Not on the Reavers roster yet</h1>
-        <p>{session.email} is signed in, but this account isn't a Red Deer Reavers member. Ask to join the team on BuhurtOS, or apply in the members area.</p>
-        <a className="button primary" href={`${SITE_URL}members.html`}>Members area</a>
-        <button className="ghost" onClick={() => supabase().auth.signOut()}>Sign out</button>
-      </div>
-    </div>
   );
 }

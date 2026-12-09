@@ -119,7 +119,7 @@ const NAV = [
   ["media", "media.html", "Media", "nav-wide"],
   ["social", "social.html", "Social", "nav-mid"],
   ["store", "store.html", "Store"],
-  ["members", "members.html", "Members", "nav-mid"]
+  ["members", "https://app.reddeerreavers.com/", "Members", "nav-mid"]
 ];
 
 /** Every public page, for the menu button (phones, tablets and small laptops, where the bar has no room for them all). */
@@ -129,7 +129,7 @@ const MENU = [
   ["sponsors", "sponsors.html", "Sponsors"],
   ["donate", "donate.html", "Donate"],
   ["about", "about.html", "About the guild"],
-  ["members", "members.html", "Members"]
+  ["members", "https://app.reddeerreavers.com/", "Members app"]
 ];
 
 export const header = (active, { solid = false, cta = ["training.html#start", "Join"] } = {}) => `
@@ -190,7 +190,7 @@ export const footer = () => `
           <a href="team.html#add-profile">Add your profile</a>
           <a href="training.html">Training</a>
           <a href="training.html#start">Join a practice</a>
-          <a href="members.html">Members area</a>
+          <a href="https://app.reddeerreavers.com/">Members app</a>
           <a href="about.html">About the guild</a>
         </div>
         <div>

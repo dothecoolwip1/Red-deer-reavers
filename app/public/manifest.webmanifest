@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Red Deer Reavers",
+  "short_name": "Reavers",
+  "description": "The Red Deer Reavers app: club meetings and votes, your membership, practice and the club's back office.",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#16121c",
+  "theme_color": "#16121c",
+  "lang": "en-CA",
+  "categories": ["sports", "social"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Meetings and votes", "short_name": "Meetings", "url": "./#/meetings", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "My membership", "short_name": "Membership", "url": "./#/membership", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}

@@ -7,6 +7,7 @@ import { deadlineStatus } from "../lib/compliance";
 import { isTransfer } from "../lib/transfers";
 import { missing } from "../lib/fighterProfile";
 import { summarize } from "../lib/tournaments";
+import { ClubHome } from "./club/ClubHome";
 
 export function Dashboard() {
   const { session } = useStore();
@@ -15,9 +16,12 @@ export function Dashboard() {
   // parts of it above their own things.
   const exec = useCan("money.view");
   const some = p.ledger > 0 || p.sponsors > 0 || p.compliance > 0 || p.gear > 0 || p.attendance > 0;
+  // Someone with an account who isn't on the team roster yet sees only the club part: joining, meetings, notices.
+  const onTeam = useCan("self.basic");
   return (
     <Page title={`Hail, ${session.name.split(" ")[0]}`} intro="What needs you today, and where the club stands.">
-      {exec ? <><ExecDashboard /><div className="cards"><FighterProfileCard /></div></> : <>{some && <ExecDashboard />}<MemberHome /></>}
+      <ClubHome />
+      {!onTeam ? null : exec ? <><ExecDashboard /><div className="cards"><FighterProfileCard /></div></> : <>{some && <ExecDashboard />}<MemberHome /></>}
     </Page>
   );
 }

@@ -2,14 +2,14 @@ import { head, header, footer, dock, scripts } from "./partials.mjs";
 
 // The privacy policy. Meta, Google (YouTube) and TikTok ask for this page before they approve the social media manager
 // (docs/social-media.md), and #delete is the "data deletion instructions" address Meta asks for.
-// Keep it true: when the site, the members area or the Reavers app starts collecting something new, add it here.
+// Keep it true: when the site or the Reavers app starts collecting something new, add it here.
 const UPDATED = "November 24, 2026";
 const EMAIL = "info@reddeerreavers.com";
 
 export const file = "privacy.html";
 export default () => `${head({
   title: "Privacy policy | Red Deer Reavers",
-  description: "What the Red Deer Reavers Guild collects on reddeerreavers.com, the members area and the Reavers app, why, who it's shared with, and how to see or delete it.",
+  description: "What the Red Deer Reavers Guild collects on reddeerreavers.com and the Reavers app (including the members area), why, who it's shared with, and how to see or delete it.",
   page: "privacy",
   path: "/privacy",
   extra: `
@@ -32,7 +32,7 @@ export default () => `${head({
     <p class="eyebrow">Red Deer Reavers Guild</p>
     <h1>Privacy policy</h1>
     <p class="updated">Last updated ${UPDATED}</p>
-    <p>The Red Deer Reavers Guild ("the Reavers", "we") is a nonprofit society in Red Deer, Alberta. This page explains what personal information we collect through <strong>reddeerreavers.com</strong>, the <strong>members area</strong>, the <strong>Reavers app</strong> (app.reddeerreavers.com) and our event and payment pages, why we collect it, who we share it with, and how you can see, fix or delete it.</p>
+    <p>The Red Deer Reavers Guild ("the Reavers", "we") is a nonprofit society in Red Deer, Alberta. This page explains what personal information we collect through <strong>reddeerreavers.com</strong>, the <strong>Reavers app</strong> (app.reddeerreavers.com, which is also the members area) and our event and payment pages, why we collect it, who we share it with, and how you can see, fix or delete it.</p>
     <p>Questions or requests: <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
     <ul class="toc">
       <li><a href="#collect">What we collect</a></li>
@@ -55,7 +55,7 @@ export default () => `${head({
       <li><strong>Event sign-ups and tickets</strong>: your name, email, and, when the event asks for them, a phone number, your club and a note.</li>
       <li><strong>Buying merch or paying fees</strong>: your name and email. Card details go straight to Square; we never see or store them.</li>
     </ul>
-    <h3>Members area and the Reavers app</h3>
+    <h3>The Reavers app (members area)</h3>
     <ul>
       <li><strong>Your account</strong>: your name and email, and if you sign in with Google or Discord, the basic profile those services share (name, email, profile picture, Discord user ID).</li>
       <li><strong>Membership</strong>: your membership status, dues and payments, meeting attendance and RSVPs, and proxy, nomination and voting records. Ballots are secret: the records show that you voted, never how.</li>
@@ -92,7 +92,7 @@ export default () => `${head({
     <p>The website's Social page also shows photos the club posted on its own Instagram and Facebook, copied onto the site.</p>
 
     <h2 id="storage">Cookies and storage in your browser</h2>
-    <p>We don't use tracking or advertising cookies. When you sign in to the members area or the Reavers app, your browser stores your sign-in so you stay signed in, and the site may save copies of pages so they load offline. You can clear these at any time in your browser's settings, which signs you out.</p>
+    <p>We don't use tracking or advertising cookies. When you sign in to the Reavers app, your browser stores your sign-in so you stay signed in, and the site may save copies of pages so they load offline. You can clear these at any time in your browser's settings, which signs you out.</p>
 
     <h2 id="keep">How long we keep it</h2>
     <ul>
@@ -106,14 +106,14 @@ export default () => `${head({
     <h2 id="delete">Your choices and deleting your data</h2>
     <p>You can ask to see the personal information we hold about you, ask us to correct it, or ask us to delete it. Email <a href="mailto:${EMAIL}">${EMAIL}</a> from the address on your account (or tell us how to confirm it's you), say what you'd like, and we'll answer within 30 days. Some records we have to keep by law, such as financial records and signed waivers; we'll tell you if that applies.</p>
     <p>To delete data the Reavers app received from a social media platform, disconnect the account in the app (Social media → Accounts → Disconnect) or remove the app in that platform's settings; its keys are deleted straight away. You can also email us and we'll do it for you.</p>
-    <p>You can edit or remove your public fighter profile yourself in the members area at any time.</p>
+    <p>You can edit or remove your public fighter profile yourself in the Reavers app at any time.</p>
     <p>If you're not happy with how we've handled your information, tell us first and we'll try to put it right. You can also contact the <a href="https://oipc.ab.ca/" target="_blank" rel="noopener">Office of the Information and Privacy Commissioner of Alberta</a>.</p>
 
     <h2>Children</h2>
     <p>Youth programs are run with a parent or guardian, who signs the waiver and gives any information for a fighter under 18.</p>
 
     <h2>Changes</h2>
-    <p>If we change this policy, we'll update the date at the top. If a change affects how we use information you've already given us, we'll tell members by email or in the members area.</p>
+    <p>If we change this policy, we'll update the date at the top. If a change affects how we use information you've already given us, we'll tell members by email or in the Reavers app.</p>
   </div>
 </main>
 ${footer()}${dock("")}${scripts()}`;

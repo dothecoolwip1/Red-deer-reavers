@@ -1,4 +1,4 @@
-const CACHE="reavers-forged-v48";
+const CACHE="reavers-forged-v49";
 // Cloudflare Pages answers "/team.html" with a redirect to "/team", so the pages are cached under their clean addresses
 // (a redirected response can't be served for a page load when offline).
 const STATIC=[
@@ -15,12 +15,6 @@ const STATIC=[
   "./team-data.js?v=37",
   "./buhurtos.js?v=37",
   "./site-content.js?v=37",
-  "./members",
-  "./members.webmanifest",
-  "./assets/members-app.css?v=3",
-  "./assets/js/buhurtos-config.js",
-  "./assets/js/member-portal.js?v=2",
-  "./assets/js/vendor/supabase-js-2.117.2.umd.js",
   "./fighter.js?v=37",
   "./gallery.js?v=37",
   "./assets/icons.svg?v=37",

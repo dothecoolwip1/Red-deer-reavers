@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { SITE_URL } from "../../data/config";
 import { BOS_APP, HIDE, TEAM_SLUG, hiddenFighterId, isHideRecord, sameName, type BosFighter, type ClubMember, type ClubMembers, type SiteData, type SitePerson } from "../../data/website";
 import { Empty, Modal, Page, Pill, RecordForm, useStore } from "../../ui";
@@ -142,15 +143,15 @@ function ClubMembersCard({ members, data, busy, onToggle }: {
       <header className="section-head">
         <div><p className="kicker">Live from BuhurtOS</p><h2>Club members {members?.ok && <small className="muted">{active} active{pending ? `, ${pending} pending` : ""}</small>}</h2></div>
         <div className="page-actions">
-          <a className="button primary" href={`${SITE_URL}members.html?view=members`}>Manage members</a>
-          <a className="button" href={`${SITE_URL}members.html?view=agm-admin`}>AGM admin</a>
+          <Link className="button primary" to="/club/members">Manage members</Link>
+          <Link className="button" to="/club/meetings">Run meetings</Link>
         </div>
       </header>
-      <p className="muted small">The membership (applications, dues and AGM voting) is kept in BuhurtOS and managed in the members area. Members without a fighter profile can be put on the Team page here, with their office as their role.</p>
+      <p className="muted small">The membership (applications, dues and AGM voting) is kept in BuhurtOS and managed under Club admin › Membership. Members without a fighter profile can be put on the Team page here, with their office as their role.</p>
       {members === undefined ? <p className="muted">Loading the membership…</p>
         : members === null ? <p className="muted">Could not reach BuhurtOS just now.</p>
         : !members.ok ? <p className="muted">{members.reason}</p>
-        : list.length === 0 ? <Empty>No club members yet. Members join through the members area.</Empty> : (
+        : list.length === 0 ? <Empty>No club members yet. Members join from My membership in this app.</Empty> : (
           <ul className="rows">
             {list.map(m => {
               const rec = recordFor(m), shown = Boolean(rec?.active);
