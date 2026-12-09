@@ -19,7 +19,14 @@ president, vice president, secretary, treasurer or director, so the non-executiv
 
 The database enforces all of this with row-level security; the screens only hide what someone can't use.
 
-**Page access.** Admins (treasury) can change this per person under Team → **Page access**: give a member a staff page
+**Team roles.** The President, Secretary and Treasurer (and the BuhurtOS owner) manage access under Team → **Team roles**.
+Under **Roles** they name their own roles, like Discord roles (say "Armory Crew" or "Media Manager"): a colour, what the role
+opens on each page, and who has it. Someone with several roles gets the most any of them allows. A role can show the money
+pages but never edit them, and an **executive role** makes its holders executives (for teams with more than three
+executives). The roles live in BuhurtOS (`team_custom_roles`, migration `20261221000400_team_roles_custom.sql`) and only
+ever apply to this team; this app reads them in `supabase/migrations/20261210000000_reavers_app_team_roles.sql`.
+
+**Page access.** The same people can also change this per person: give a member a staff page
 (say Sponsors, or view-only Ledger), or take one away from an executive. Each money page can be No access, View or Edit;
 the other staff pages are No access or Use. Admins always keep every page, and everyone keeps Home, Reimbursements,
 Pay the club, Waiver and Incidents. The database applies the same choices to each page's records

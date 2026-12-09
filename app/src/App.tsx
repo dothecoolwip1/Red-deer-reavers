@@ -45,7 +45,7 @@ const NAV: Nav[] = [
   { path: "/attendance", label: "Attendance", need: { page: "attendance" }, element: <Attendance />, group: "Team" },
   { path: "/fighters", label: "Fighter profiles", need: "self.basic", element: <FighterProfiles />, group: "Team" },
   { path: "/reminders", label: "Reminders", need: "records.view", element: <Reminders />, group: "Team" },
-  { path: "/access", label: "Page access", need: "access.manage", element: <PageAccess />, group: "Team" },
+  { path: "/access", label: "Team roles", need: "access.manage", element: <PageAccess />, group: "Team" },
   { path: "/ledger", label: "Ledger", need: { page: "ledger" }, element: <Ledger />, group: "Money" },
   { path: "/claims", label: "Reimbursements", need: "self.use", element: <Claims />, group: "Money" },
   { path: "/budget", label: "Budget", need: { page: "budget" }, element: <Budgets />, group: "Money" },
@@ -124,7 +124,7 @@ function SignedInApp() {
 }
 
 function Shell({ store, note, onExit }: { store: Store; note?: string; onExit: () => void }) {
-  const nav = useMemo(() => NAV.filter(n => typeof n.need === "string" ? can(store.session.role, n.need) : store.session.pages[n.need.page] > 0), [store]);
+  const nav = useMemo(() => NAV.filter(n => n.need === "access.manage" ? store.session.manageRoles : typeof n.need === "string" ? can(store.session.role, n.need) : store.session.pages[n.need.page] > 0), [store]);
   const [menu, setMenu] = useState(false);
   const groups = [...new Set(nav.map(n => n.group))];
   return (

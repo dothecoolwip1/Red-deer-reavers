@@ -1,7 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { PAGES, choicesFor, levelFor, levelsFor, parseLevels } from "./pages";
+import { PAGES, choicesFor, levelFor, levelsFor, parseLevels, roleChoicesFor } from "./pages";
 
 describe("page access", () => {
+  it("adds custom team roles to the role default, and a per-person override still wins", () => {
+    expect(levelFor("member", "gear", null, 2)).toBe(2);
+    expect(levelFor("officer", "gear", null, 1)).toBe(2);
+    expect(levelFor("member", "ledger", null, 1)).toBe(1);
+    expect(levelFor("member", "gear", "none", 2)).toBe(0);
+    expect(levelFor("none", "gear", null, 2)).toBe(0);
+  });
+  it("never offers money editing to a custom role", () => {
+    const ledger = PAGES.find(p => p.id === "ledger")!;
+    const gear = PAGES.find(p => p.id === "gear")!;
+    expect(roleChoicesFor(ledger)).toEqual(["none", "view"]);
+    expect(roleChoicesFor(gear)).toEqual(choicesFor(gear));
+  });
   it("follows the role when nobody set anything", () => {
     expect(levelFor("exec", "ledger")).toBe(1);
     expect(levelFor("exec", "sponsors")).toBe(2);

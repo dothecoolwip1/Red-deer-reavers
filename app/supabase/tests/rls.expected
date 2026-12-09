@@ -63,7 +63,10 @@ expired|Hurt my knee, back in January
 removed|removed
 kept|active
 exec default pages|1|2|2
-ERROR:  Only treasury can manage page access
+secretary people|Mem Ber|member
+secretary people|Member 00000000|finance
+secretary people|Member 00000000|finance
+secretary people|Sec Retary|exec
 ERROR:  new row violates row-level security policy for table "reavers_app_page_access"
 member default pages|0|0
 member sees sponsors before|0
@@ -180,7 +183,7 @@ officer role|officer
 officer pages|2|2|0|0|0
 officer sees ledger rows|0
 captain role|officer
-ERROR:  Only treasury can manage page access
+ERROR:  Only the President, Secretary or Treasurer can manage page access
 secretary role|exec|1
 probation role|probation
 ERROR:  new row violates row-level security policy for table "reavers_app_reimbursements"
@@ -192,3 +195,9 @@ tiers in page access|Member 00000000|finance
 tiers in page access|Member 00000000|finance
 tiers in page access|Mem Ber|member
 tiers in page access|Member 00000000|officer
+secretary gave grants|1
+ERROR:  new row violates row-level security policy for table "reavers_app_page_access"
+member manages access|f
+custom role adds a page|2|2
+extra executive role|exec|1|2
+extra executive in page access|exec

@@ -130,6 +130,8 @@ export type Session = {
   mode: "live" | "demo"; userId: string; name: string; email: string; role: Role;
   /** What this person can do on each staff page (role default, or what an admin set on the Page access screen). */
   pages: PageLevels;
+  /** May make team roles and set Page access: the President, Secretary or Treasurer (or the BuhurtOS owner). The database decides. */
+  manageRoles: boolean;
 };
 
 /** Everything the screens need from the database. Two implementations: Supabase (live) and in-browser sample data (demo). */
