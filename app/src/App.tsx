@@ -31,6 +31,7 @@ import { Inquiries } from "./pages/website/Inquiries";
 import { MerchStore } from "./pages/website/MerchStore";
 import { Promo } from "./pages/website/Promo";
 import { SiteSettings } from "./pages/website/SiteSettings";
+import { LinksPage } from "./pages/website/LinksPage";
 import { Attendance } from "./pages/Attendance";
 import { PageAccess } from "./pages/PageAccess";
 import { FighterProfiles } from "./pages/FighterProfiles";
@@ -67,6 +68,7 @@ const NAV: Nav[] = [
   { path: "/inquiries", label: "Inquiries", need: { page: "inquiries" }, element: <Inquiries />, group: "Website" },
   { path: "/site", label: "Site editor", need: { page: "site" }, element: <SiteEditor />, group: "Website" },
   { path: "/store", label: "Merch store", need: "money.edit", element: <MerchStore />, group: "Website" },
+  { path: "/links", label: "Links page", need: { page: "site" }, element: <LinksPage />, group: "Website" },
   { path: "/qr", label: "QR codes", need: { page: "qr" }, element: <Promo />, group: "Website" },
   { path: "/site-settings", label: "Site settings", need: { page: "site-settings" }, element: <SiteSettings />, group: "Website" }
 ];

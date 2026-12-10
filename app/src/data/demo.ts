@@ -86,6 +86,15 @@ function seed(): Db {
     qr_codes: [
       { id: id(), title: "Pay at the table", note: "Open pay page: visitor fees, stickers, cards", url: "https://app.reddeerreavers.com/#/buy", created_at: new Date().toISOString() }
     ],
+    site_links: [
+      { id: id(), section: "top", position: 1, label: "Join a practice", note: "New fighters welcome. Come watch or try it.", url: "training.html#start", icon: "swords", style: "ember", visible: true },
+      { id: id(), section: "top", position: 2, label: "Upcoming events", note: "Tournaments, demos and where to see us next.", url: "events.html", icon: "banner", style: "plain", visible: true },
+      { id: id(), section: "top", position: 3, label: "Donate", note: "Help keep the club in steel.", url: "https://square.link/u/XXDDkFCX", icon: "heart", style: "gilt", visible: true },
+      { id: id(), section: "follow", position: 1, label: "Instagram", note: "@reddeerreavers", url: "https://www.instagram.com/reddeerreavers", icon: "instagram", style: "plain", visible: true },
+      { id: id(), section: "follow", position: 2, label: "Facebook", note: "Red Deer Reavers", url: "https://www.facebook.com/profile.php?id=61596791313165", icon: "facebook", style: "plain", visible: true },
+      { id: id(), section: "follow", position: 3, label: "Discord", note: "Chat with the crew", url: "https://discord.gg/qzcBpnj8z4", icon: "discord", style: "plain", visible: true },
+      { id: id(), section: "contact", position: 1, label: "Email us", note: "info@reddeerreavers.com", url: "mailto:info@reddeerreavers.com", icon: "quill", style: "plain", visible: true }
+    ],
     ...squareSeed(),
     ...signupSeed(),
     ...tournamentSeed()

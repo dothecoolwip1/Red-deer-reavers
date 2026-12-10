@@ -25,7 +25,7 @@ const ORDER: Partial<Record<TableName, [string, boolean]>> = {
   budgets: ["category", true], payment_links: ["title", true], gear_log: ["at", false], sponsor_deliverables: ["due", true],
   site_content: ["updated_at", false], site_content_history: ["changed_at", false],
   square_items: ["sort_order", true], square_payments: ["paid_at", false], dues: ["month", false], dues_exemptions: ["starts_month", false],
-  qr_codes: ["created_at", false],
+  qr_codes: ["created_at", false], site_links: ["position", true],
   event_signups: ["event_date", true], event_tickets: ["sort_order", true], event_registrations: ["created_at", false]
 };
 
