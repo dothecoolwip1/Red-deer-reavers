@@ -1,0 +1,35 @@
+{
+  "title": "HACSA Liability Waiver",
+  "organization": "Historical Armored Combat Sports Association (HACSA Canada)",
+  "document_url": "https://www.hacsacanada.com/_files/ugd/6f1a25_e81a957d885c441f904c19336c45cf72.pdf",
+  "policies_url": "https://www.hacsacanada.com/policies",
+  "intro": "HACSA is the national body the Reavers belong to. Its own Liability Waiver is needed before you take part in HACSA-sanctioned activity, such as HACSA tournaments, events and demonstrations. You can sign it here at the same time as the Club's waiver.",
+  "summary": [
+    "You accept the risks of armoured combat and other medieval re-enactment activities, and confirm you have no medical condition that prevents you taking part and will report changes to your health.",
+    "You will follow HACSA's rules and insurance requirements, and will refuse to continue and report to a HACSA director or representative anything you feel is unsafe.",
+    "You release HACSA, its members and organizers, and tournament organizers, their affiliates and sponsors, from claims for injury, loss or damage, even where negligence contributed, binding your heirs and executors.",
+    "You agree to HACSA's bylaws, rules and regulations, code of conduct, harassment and violence prevention policy and social media policy.",
+    "You consent to being photographed and filmed at HACSA events, and to HACSA using that material for promotion and training.",
+    "Alberta law governs it. A parent or guardian signs for participants aged 5 to 17."
+  ],
+  "summary_note": "This is a short summary, not the waiver. Read the full HACSA document before you sign; it is what you are agreeing to.",
+  "acknowledgement": "I have opened and read HACSA's Liability Waiver at the link above. By ticking this box and signing below, I sign it electronically, as the participant or as the parent or guardian of a participant aged 5 to 17, and I agree to be bound by it as if I had signed the paper form.",
+  "membership_options": [
+    {
+      "key": "minor",
+      "label": "Minor (under 18)"
+    },
+    {
+      "key": "participant",
+      "label": "Participant"
+    },
+    {
+      "key": "volunteer",
+      "label": "Volunteer"
+    },
+    {
+      "key": "contractor",
+      "label": "Contractor"
+    }
+  ]
+}

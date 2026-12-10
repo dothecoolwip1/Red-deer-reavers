@@ -7,6 +7,7 @@ import { demoAccess } from "./access";
 import { demoFighterProfiles } from "./fighterProfiles";
 import { DEMO_REMINDERS_KEY, demoReminders } from "./reminders";
 import { DEMO_SOCIAL_KEY, demoSocial } from "./social";
+import { demoWaiver } from "./waiver";
 import { levelsFor } from "../lib/pages";
 import type { Counts, Method, TournamentFighter } from "../lib/tournaments";
 import { LEDGER_CATEGORY, paymentRecord, ledgerLines, type Kind, type SquarePayment, type SquareOrder } from "../lib/square";
@@ -337,6 +338,7 @@ export function demoStore(role: Role = "finance"): Store {
     fighterProfiles: demoFighterProfiles(),
     reminders: demoReminders(),
     social: demoSocial(),
+    waiver: demoWaiver(ME),
     async checkout(req) {
       // Sample mode has no Square: the payment "goes through" at once, the way the webhook would record it.
       const item = db.square_items.find(i => i.id === req.item_id);

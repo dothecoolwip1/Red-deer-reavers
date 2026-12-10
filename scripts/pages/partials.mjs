@@ -190,6 +190,7 @@ export const footer = () => `
           <a href="team.html#add-profile">Add your profile</a>
           <a href="training.html">Training</a>
           <a href="training.html#start">Join a practice</a>
+          <a href="waiver.html">Sign the waiver</a>
           <a href="members.html">Members area</a>
           <a href="about.html">About the guild</a>
         </div>

@@ -11,7 +11,7 @@ const publicFiles = [
   "media.html","social.html","store.html","styles.css","sw.js","team-data.js","team.html","training.html",
   "members.html","about.html","reavers-sw.js","members-t.html","members.webmanifest","programs.html","involved.html","steps.html","contact.html","resources.html","privacy.html","terms.html",
   "events.json","members.json","programs.json",
-  "sponsors.html","sponsors.js","sponsors.css","donate.html",
+  "sponsors.html","sponsors.js","sponsors.css","donate.html","waiver.html",
   "_redirects","_headers"
 ];
 

@@ -685,3 +685,60 @@ button.link { padding: 0; min-height: 0; color: var(--gilt-hi); text-decoration:
   .post-body img, .post-body video { width: 64px; height: 64px; }
   .actions > button { flex: 1 1 auto; }
 }
+
+/* Waiver: the open signing page (#/waiver) and signed copies */
+.waiver-page { max-width: 860px; }
+.waiver-form fieldset { border: 1px solid var(--line); margin: 0; display: grid; gap: 12px; }
+.waiver-form legend { font-weight: 700; color: var(--gilt-hi); padding: 0 6px; }
+.waiver-warning { border: 2px solid var(--bad); color: #ffd9d4; background: #2a1210; padding: 12px 14px; border-radius: var(--radius); font-weight: 700; margin: 0; }
+.waiver-text h2 { margin: 0; font-size: 1.15rem; }
+.waiver-section { border-top: 1px solid var(--line); padding-top: 10px; }
+.waiver-section h3 { margin: 0 0 6px; font-size: 1rem; color: var(--bone); }
+.waiver-section p { margin: 0 0 8px; color: var(--bone-dim); line-height: 1.55; }
+.initials { display: flex !important; align-items: center; gap: 10px; justify-content: flex-end; }
+.initials input { width: 7em; text-transform: uppercase; text-align: center; font-weight: 700; }
+.health-list { padding-left: 1.2em; display: grid; gap: 10px; margin: 0; }
+.health-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; }
+.health-list li > span:first-child { flex: 1 1 300px; }
+.yes-no { display: flex; gap: 16px; flex-wrap: wrap; }
+.yes-no label { display: flex; align-items: center; gap: 6px; min-height: 36px; }
+.yes-no input, .check-line input { width: auto; min-height: 0; }
+.media-choice { flex-direction: column; gap: 4px; }
+.check-line { display: flex !important; gap: 10px; align-items: flex-start; }
+.check-line input { margin-top: .3em; flex: none; width: 1.2em; height: 1.2em; }
+.sig-pad canvas { display: block; width: 100%; aspect-ratio: 10 / 3; background: #fff; border: 2px dashed var(--gilt); border-radius: 8px; touch-action: none; cursor: crosshair; }
+.sig-pad-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
+.trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.waiver-done-actions { justify-content: flex-start; flex-wrap: wrap; margin-bottom: 16px; }
+.share-waiver p { margin: 0 0 8px; }
+.void-box { border-top: 1px solid var(--line); padding-top: 10px; }
+.legacy-waivers { margin-top: 18px; }
+.legacy-waivers summary { cursor: pointer; }
+.signed-copy { background: #fff; color: #111; border-radius: 8px; padding: 22px; line-height: 1.5; font-size: .95rem; }
+.signed-copy h2, .signed-copy h3, .signed-copy h4 { color: #111; }
+.signed-copy h2 { margin: 2px 0 6px; font-size: 1.25rem; }
+.signed-copy h3 { margin: 18px 0 6px; font-size: 1.05rem; border-bottom: 1px solid #ccc; padding-bottom: 2px; }
+.signed-copy h4 { margin: 10px 0 4px; font-size: .95rem; }
+.signed-copy p { margin: 0 0 6px; }
+.signed-copy .facts dt { color: #555; }
+.signed-copy .copy-org { font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: .8rem; color: #555; }
+.signed-copy .copy-meta, .signed-copy .copy-hash { color: #555; font-size: .8rem; }
+.signed-copy .copy-hash { overflow-wrap: anywhere; }
+.signed-copy .copy-warning { border: 2px solid #111; padding: 8px 10px; font-weight: 700; }
+.signed-copy .copy-void { color: #b00; font-weight: 700; border: 2px solid #b00; padding: 6px 10px; }
+.signed-copy .copy-health { padding-left: 1.2em; display: grid; gap: 4px; }
+.signed-copy .copy-health strong.yes { color: #b00; }
+.signed-copy .copy-initials { text-align: right; font-size: .85rem; }
+.signed-copy .copy-sign img { border-bottom: 1px solid #111; max-width: 100%; height: auto; }
+@media print {
+  body.printing-copy * { visibility: hidden; }
+  body.printing-copy .signed-copy, body.printing-copy .signed-copy * { visibility: visible; }
+  body.printing-copy .signed-copy { position: absolute; left: 0; top: 0; width: 100%; padding: 0; font-size: 10.5pt; }
+  body.printing-copy .modal-back, body.printing-copy .modal { position: static; display: block; max-height: none; overflow: visible; background: none; border: 0; }
+  .signed-copy section, .signed-copy .copy-sign { break-inside: avoid; }
+}
+.waiver-filters { margin-bottom: 12px; }
+.waiver-filters select { width: auto; flex: 0 0 auto; }
+.share-waiver + h2 { margin-top: 22px; }
+.hacsa-box p { margin: 0; }
+.hacsa-summary { margin: 0; padding-left: 1.2em; color: var(--bone-dim); display: grid; gap: 4px; }
