@@ -19,9 +19,6 @@ const CHANNELS = [
 ];
 
 const MORE = [
-  ["community.html#book", "horn", "Book the Reavers", "Birthdays, schools, festivals and events."],
-  ["sponsors.html", "shield", "Sponsor the club", "Your logo on our banners and tabards."],
-  ["store.html", "coin", "Merch store", "Crest stickers and fighter trading cards."],
   ["mailto:info@reddeerreavers.com", "quill", "Email us", "info@reddeerreavers.com"],
   ["index.html", "keep", "Our website", "reddeerreavers.com"]
 ];
@@ -61,7 +58,7 @@ export default () => `${head({
     <ul class="links-list">${CHANNELS.map(([href, glyph, label, sub, cls]) => row([href, glyph, label, sub, cls])).join("")}
     </ul>
 
-    <h2 class="links-h">Work with us</h2>
+    <h2 class="links-h">Get in touch</h2>
     <ul class="links-list">${MORE.map(row).join("")}
     </ul>
 
