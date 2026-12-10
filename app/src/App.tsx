@@ -22,6 +22,7 @@ import { Grants } from "./pages/Grants";
 import { Compliance } from "./pages/Compliance";
 import { Gear } from "./pages/Gear";
 import { Waivers } from "./pages/Waivers";
+import { WaiverSign } from "./pages/WaiverSign";
 import { Incidents } from "./pages/Incidents";
 import { SiteEditor } from "./pages/SiteEditor";
 import { Calendar } from "./pages/website/Calendar";
@@ -77,9 +78,10 @@ type Gate =
   | { kind: "not-member"; session: Session }
   | { kind: "ready"; store: Store; note?: string };
 
-/** The open pages anyone can use without signing in: the pay page and the event sign-up pages. */
-const openPage = (): "buy" | "events" | null =>
-  /^#\/buy(\?|$)/.test(window.location.hash) ? "buy" : /^#\/events(\/|\?|$)/.test(window.location.hash) ? "events" : null;
+/** The open pages anyone can use without signing in: the pay page, the event sign-up pages and the waiver. */
+const openPage = (): "buy" | "events" | "waiver" | null =>
+  /^#\/buy(\?|$)/.test(window.location.hash) ? "buy" : /^#\/events(\/|\?|$)/.test(window.location.hash) ? "events"
+    : /^#\/waiver(\?|$)/.test(window.location.hash) ? "waiver" : null;
 
 export function App() {
   const [open, setOpen] = useState(openPage);
@@ -89,7 +91,8 @@ export function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
   // The open pages need no sign-in, so they skip the gate entirely.
-  return open === "buy" ? <ToastHost><Buy /></ToastHost> : open === "events" ? <ToastHost><Events /></ToastHost> : <SignedInApp />;
+  return open === "buy" ? <ToastHost><Buy /></ToastHost> : open === "events" ? <ToastHost><Events /></ToastHost>
+    : open === "waiver" ? <ToastHost><WaiverSign /></ToastHost> : <SignedInApp />;
 }
 
 function SignedInApp() {

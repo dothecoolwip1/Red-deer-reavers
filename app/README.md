@@ -81,6 +81,11 @@ Until the migration below is applied, a signed-in person sees sample data with a
    `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`, and add the endpoint in Stripe for `checkout.session.completed`.
    Square replaces this; existing Stripe links still show under Pay the club → Other payment links.
 
+14. **Public waiver.** Apply `20261210000000_reavers_app_public_waiver.sql` (home server and the cloud copy). Anyone can
+   then sign at https://reddeerreavers.com/waiver (forwards to `app/#/waiver`), no account needed, and the executive sees
+   every signed copy under Safety → **Waiver**. Until it's applied the page says to sign a paper waiver at practice.
+   See "Waiver" below.
+
 ## Tournaments
 
 Money → **Tournaments** tracks every tournament the Reavers host, one edition per year (Red Deer Rumble 2026 is
@@ -239,3 +244,22 @@ here; it comes from Team Admin and BuhurtOS. If a developer later rewrites a sen
 applying and the new wording shows. Only the executive can publish; anyone can read what was published.
 
 Click-to-edit needs this update deployed to reddeerreavers.com, because the editor talks to the script on the page.
+
+## Waiver
+
+The waiver text lives in the database (`reavers_app_waiver_versions`), one row per version; its readable source is
+`supabase/waiver/waiver-2026-12.json`. Every signed copy (`reavers_app_waiver_signatures`) points at the exact version
+signed and keeps a SHA-256 of that text, the answers, initials, the drawn signature (PNG), the typed name, the time, and the
+IP address and browser that sent it. Nobody can edit a signed copy or a signed version over the API; the executive can
+**void** one (with a reason) so the person signs again.
+
+- **Who signs:** anyone at `reddeerreavers.com/waiver` (or `app/#/waiver`), signed in or not. Under 18 (Alberta's age of
+  majority, worked out from the date of birth), a parent or guardian fills it in, initials the guardian agreement instead
+  of the adult release, and signs.
+- **Door mode:** `app/#/waiver?kiosk=1` (or `reddeerreavers.com/waiver?kiosk=1`) on a club tablet: after each signature it
+  shows the receipt and clears the form for the next person.
+- **Changing the wording** (for example after a lawyer reviews it): copy the JSON to a new file, edit it, and add a
+  migration that inserts it as a new version with `is_current = true` (and sets the old one to false). Never edit a version
+  people have signed; the database refuses. Everyone signs the new version next season, or sooner if you void their copy.
+- The short in-app waiver used before December 2026 (`reavers_app_waivers`) is kept read-only and listed under
+  "Older in-app waivers" for the executive.

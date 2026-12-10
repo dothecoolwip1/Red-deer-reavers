@@ -192,3 +192,25 @@ tiers in page access|Member 00000000|finance
 tiers in page access|Member 00000000|finance
 tiers in page access|Mem Ber|member
 tiers in page access|Member 00000000|officer
+
+anon waiver version|2026-12|64
+anon signs adult|true
+ERROR:  The participant is under 18, so a parent or legal guardian must fill in their name and phone and sign.
+ERROR:  To sign, type your full name exactly as entered above.
+ERROR:  Please initial section "3. Assumption of risks".
+ERROR:  Please answer every health question yes or no.
+ERROR:  permission denied for table reavers_app_waiver_signatures
+ERROR:  permission denied for table reavers_app_waiver_signatures
+anon signs minor|true
+stored waivers|Kid Fighter|t|website|t|f|t|t|64
+stored waivers|Walk Up|f|website|f|t|f|t|64
+member signs|true
+member sees signed waivers|1|t|app
+ERROR:  Only the executive can void a waiver.
+secretary sees signed waivers|3
+
+voided|Walk Up|Signed twice
+ERROR:  permission denied for table reavers_app_waiver_signatures
+ERROR:  A signed waiver cannot be changed. Void it and have the person sign again.
+ERROR:  This waiver version has been signed, so its text cannot change. Add a new version instead.
+waiver text unchanged|1

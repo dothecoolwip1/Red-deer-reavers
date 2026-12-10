@@ -89,6 +89,7 @@ export default () => `${head({
         <p class="eyebrow">Start here</p>
         <h2 id="start-title">Come try it</h2>
         <p class="lede" style="margin:0 0 18px">Send a quick note. We will confirm the session, answer your questions, and make sure somebody knows you are coming.</p>
+        <p class="muted" style="margin:0 0 10px">${icon("quill")} Everyone signs the club waiver before their first practice. <a href="waiver.html">Sign it online now</a>; no account needed, and a parent or guardian signs for anyone under 18.</p>
         <p class="muted">Already training with us? <a href="team.html#add-profile">Add your fighter profile</a> so you appear on the team page.</p>
       </div>
       <form class="plate form" data-join-form>

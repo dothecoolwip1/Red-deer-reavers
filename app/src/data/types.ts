@@ -11,6 +11,7 @@ import type { PageLevels } from "../lib/pages";
 import type { Kind, PaymentItem, PaymentKind } from "../lib/square";
 import type { RegistrationStatus, TicketKind } from "../lib/events";
 import type { CashBox, Tournament, TournamentExpense, TournamentFighter, TournamentSale } from "../lib/tournaments";
+import type { WaiverApi } from "./waiver";
 
 export type Id = string;
 export type Transaction = {
@@ -161,6 +162,8 @@ export interface Store {
   reminders: RemindersApi;
   /** The social media manager: connected accounts, posts and the schedule. */
   social: SocialApi;
+  /** The public waiver: its text, signed copies (all of them for the executive) and voiding. */
+  waiver: WaiverApi;
   /** Starts a Square checkout and returns the address of Square's payment page. */
   checkout(req: CheckoutRequest): Promise<string>;
   /** Treasury re-labels what a Square payment was for; its ledger lines follow. */

@@ -525,3 +525,72 @@ select 'after probation role', reavers_app_my_role();
 insert into reavers_app_reimbursements(submitter_name,description,amount_cents) values ('New','Tape',500);
 select set_config('test.uid', :'u1', false);
 select 'tiers in page access', name, role from reavers_app_access_people() order by role, name;
+-- public waiver: anyone reads the text and signs; only the executive (and the signer, when signed in) reads signed copies
+reset role;
+set role anon;
+select set_config('test.uid', '', false);
+do $$ begin
+  perform set_config('test.sig', 'data:image/png;base64,' || repeat('A', 2000), false);
+  perform set_config('test.health', '{"concussion":false,"heart":false,"fainting":false,"injury":false,"blood":false,"breathing":false,"pregnant":false,"other":false}', false);
+  perform set_config('test.init', '{"risks":"WA","assumption":"WA","rules":"WA","health":"WA","release":"WA"}', false);
+end $$;
+select 'anon waiver version', reavers_waiver_current()->>'version', length(reavers_waiver_current()->>'sha256');
+select 'anon signs adult', (reavers_waiver_sign(jsonb_build_object('version_id', reavers_waiver_current()->>'id', 'role', 'trial',
+  'full_name', 'Walk Up', 'date_of_birth', '1990-05-01', 'phone', '403 555 0100', 'emergency_name', 'Pat Up', 'emergency_phone', '403 555 0101',
+  'health_answers', current_setting('test.health')::jsonb, 'fitness_confirmed', true, 'initials', current_setting('test.init')::jsonb, 'media_consent', true, 'agree', true,
+  'signed_name', 'walk  up', 'signature_png', current_setting('test.sig'))))->>'ok';
+\set ON_ERROR_STOP 0
+-- a minor with no guardian; a wrong typed name; a missing initial; a missing health answer; reading or writing the table directly
+select reavers_waiver_sign(jsonb_build_object('version_id', reavers_waiver_current()->>'id', 'full_name', 'Kid Fighter',
+  'date_of_birth', to_char(current_date - 3650, 'YYYY-MM-DD'), 'emergency_name', 'Mom Fighter', 'emergency_phone', '4035550102',
+  'health_answers', current_setting('test.health')::jsonb, 'fitness_confirmed', true, 'initials', current_setting('test.init')::jsonb, 'media_consent', false, 'agree', true,
+  'signed_name', 'Kid Fighter', 'signature_png', current_setting('test.sig')));
+select reavers_waiver_sign(jsonb_build_object('version_id', reavers_waiver_current()->>'id', 'full_name', 'Walk Two',
+  'date_of_birth', '1990-05-01', 'email', 'w2@example.com', 'emergency_name', 'Pat Up', 'emergency_phone', '4035550101',
+  'health_answers', current_setting('test.health')::jsonb, 'fitness_confirmed', true, 'initials', current_setting('test.init')::jsonb, 'media_consent', true, 'agree', true,
+  'signed_name', 'Someone Else', 'signature_png', current_setting('test.sig')));
+select reavers_waiver_sign(jsonb_build_object('version_id', reavers_waiver_current()->>'id', 'full_name', 'Walk Two',
+  'date_of_birth', '1990-05-01', 'email', 'w2@example.com', 'emergency_name', 'Pat Up', 'emergency_phone', '4035550101',
+  'health_answers', current_setting('test.health')::jsonb, 'fitness_confirmed', true, 'initials', '{"risks":"WT"}'::jsonb, 'media_consent', true, 'agree', true,
+  'signed_name', 'Walk Two', 'signature_png', current_setting('test.sig')));
+select reavers_waiver_sign(jsonb_build_object('version_id', reavers_waiver_current()->>'id', 'full_name', 'Walk Two',
+  'date_of_birth', '1990-05-01', 'email', 'w2@example.com', 'emergency_name', 'Pat Up', 'emergency_phone', '4035550101',
+  'health_answers', '{"concussion":false}'::jsonb, 'fitness_confirmed', true, 'initials', current_setting('test.init')::jsonb, 'media_consent', true, 'agree', true,
+  'signed_name', 'Walk Two', 'signature_png', current_setting('test.sig')));
+select count(*) from reavers_app_waiver_signatures;
+insert into reavers_app_waiver_signatures(full_name) values ('Hack');
+\set ON_ERROR_STOP 1
+-- a parent signs for a minor (guardian agreement initialled, not the adult release)
+select 'anon signs minor', (reavers_waiver_sign(jsonb_build_object('version_id', reavers_waiver_current()->>'id', 'role', 'fighter',
+  'full_name', 'Kid Fighter', 'date_of_birth', to_char(current_date - 3650, 'YYYY-MM-DD'),
+  'guardian_name', 'Mom Fighter', 'guardian_relationship', 'Mother', 'guardian_phone', '403 555 0102',
+  'emergency_name', 'Dad Fighter', 'emergency_phone', '403 555 0103',
+  'health_answers', (current_setting('test.health')::jsonb || '{"breathing":true}'), 'health_notes', 'Asthma, inhaler in bag', 'fitness_confirmed', true,
+  'initials', '{"risks":"MF","assumption":"MF","rules":"MF","health":"MF","guardian":"MF"}'::jsonb, 'media_consent', false, 'agree', true,
+  'signed_name', 'Mom Fighter', 'signature_png', current_setting('test.sig'))))->>'ok';
+reset role;
+select 'stored waivers', full_name, is_minor, source, health_flagged, initials ? 'release', initials ? 'guardian', user_id is null, length(waiver_sha256)
+  from reavers_app_waiver_signatures order by full_name;
+set role authenticated;
+-- a signed-in member signs; their copy is linked to them and they see only their own
+select set_config('test.uid', :'u4', false);
+select 'member signs', (reavers_waiver_sign(jsonb_build_object('version_id', reavers_waiver_current()->>'id',
+  'full_name', 'Mem Ber', 'date_of_birth', '1995-01-01', 'email', 'mem@example.com', 'emergency_name', 'Pat Ber', 'emergency_phone', '4035550104',
+  'health_answers', current_setting('test.health')::jsonb, 'fitness_confirmed', true, 'initials', current_setting('test.init')::jsonb, 'media_consent', true, 'agree', true,
+  'signed_name', 'Mem Ber', 'signature_png', current_setting('test.sig'))))->>'ok';
+select 'member sees signed waivers', count(*), bool_and(user_id = auth.uid()), min(source) from reavers_app_waiver_signatures;
+\set ON_ERROR_STOP 0
+select reavers_app_waiver_void((select id from reavers_app_waiver_signatures limit 1), 'nope');
+\set ON_ERROR_STOP 1
+-- the secretary sees every signed copy and voids one; nobody edits a signed copy
+select set_config('test.uid', :'u3', false);
+select 'secretary sees signed waivers', count(*) from reavers_app_waiver_signatures;
+select reavers_app_waiver_void((select id from reavers_app_waiver_signatures where full_name = 'Walk Up'), 'Signed twice');
+select 'voided', full_name, void_reason from reavers_app_waiver_signatures where voided_at is not null;
+\set ON_ERROR_STOP 0
+update reavers_app_waiver_signatures set full_name = 'Changed';
+reset role;
+update reavers_app_waiver_signatures set full_name = 'Changed';
+update reavers_app_waiver_versions set body = '{}'::jsonb;
+\set ON_ERROR_STOP 1
+select 'waiver text unchanged', count(*) from reavers_app_waiver_versions where body ? 'sections';

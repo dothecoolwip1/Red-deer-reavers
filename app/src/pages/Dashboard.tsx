@@ -1,3 +1,4 @@
+import { useMyWaiver } from "./Waivers";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Person } from "../data/attendance";
@@ -155,16 +156,16 @@ function FighterProfileCard() {
 }
 
 function MemberHome() {
-  const waivers = useTable("waivers");
   const claims = useTable("reimbursements");
   const gear = useTable("gear");
   const season = new Date().getFullYear();
-  const signed = (waivers.rows || []).some(w => w.season === season);
+  const mine = useMyWaiver();
+  const signed = !!mine;
   return (
     <div className="cards">
       <article className="card">
         <h2>Season {season} waiver</h2>
-        {waivers.rows === null ? <p className="muted">Checking…</p> : signed ? <p><Pill tone="done">Signed</Pill> You're cleared on paper for this season.</p>
+        {mine === undefined ? <p className="muted">Checking…</p> : signed ? <p><Pill tone="done">Signed</Pill> You're cleared on paper for this season.</p>
           : <p><Pill tone="overdue">Not signed</Pill> Sign it before your next sparring session.</p>}
         <Link to="/waivers">{signed ? "View waiver" : "Sign the waiver"}</Link>
       </article>
