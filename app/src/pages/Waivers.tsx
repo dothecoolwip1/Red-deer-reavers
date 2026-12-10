@@ -61,7 +61,7 @@ function Register({ rows, season, onOpen }: { rows: WaiverSignature[]; season: n
   const seasons = useMemo(() => [...new Set([season, ...rows.map(r => r.season)])].sort((a, b) => b - a), [rows, season]);
   const [pick, setPick] = useState(season);
   const [q, setQ] = useState("");
-  const [only, setOnly] = useState<"" | "minor" | "health" | "nomedia" | "void">("");
+  const [only, setOnly] = useState<"" | "minor" | "health" | "nomedia" | "hacsa" | "nohacsa" | "void">("");
   const toast = useToast();
   const inSeason = rows.filter(r => r.season === pick);
   const live = inSeason.filter(r => !r.voided_at);
@@ -70,6 +70,8 @@ function Register({ rows, season, onOpen }: { rows: WaiverSignature[]; season: n
     if (only === "minor" && !r.is_minor) return false;
     if (only === "health" && !r.health_flagged) return false;
     if (only === "nomedia" && r.media_consent) return false;
+    if (only === "hacsa" && !r.hacsa_membership) return false;
+    if (only === "nohacsa" && r.hacsa_membership) return false;
     const needle = q.trim().toLowerCase();
     return !needle || [r.full_name, r.email, r.phone, r.guardian_name, receiptOf(r.id)].some(v => (v || "").toLowerCase().includes(needle));
   });
@@ -97,13 +99,14 @@ function Register({ rows, season, onOpen }: { rows: WaiverSignature[]; season: n
         <button className={`stat${only === "minor" ? " picked" : ""}`} onClick={() => setOnly(o => o === "minor" ? "" : "minor")}><span>Under 18</span><strong>{live.filter(r => r.is_minor).length}</strong></button>
         <button className={`stat${only === "health" ? " picked" : ""}`} onClick={() => setOnly(o => o === "health" ? "" : "health")}><span>Health "yes" to check</span><strong>{live.filter(r => r.health_flagged).length}</strong></button>
         <button className={`stat${only === "nomedia" ? " picked" : ""}`} onClick={() => setOnly(o => o === "nomedia" ? "" : "nomedia")}><span>No photos or video</span><strong>{live.filter(r => !r.media_consent).length}</strong></button>
+        <button className={`stat${only === "hacsa" ? " picked" : ""}`} onClick={() => setOnly(o => o === "hacsa" ? "" : "hacsa")}><span>Also signed HACSA's</span><strong>{live.filter(r => r.hacsa_membership).length}</strong></button>
       </div>
       <div className="inline-form no-print waiver-filters">
         <input type="search" placeholder="Search name, email, phone or receipt" value={q} onChange={e => setQ(e.target.value)} aria-label="Search signed waivers" />
         <select value={pick} onChange={e => setPick(Number(e.target.value))} aria-label="Season">{seasons.map(s => <option key={s} value={s}>{s}</option>)}</select>
         <select value={only} onChange={e => setOnly(e.target.value as typeof only)} aria-label="Show">
           <option value="">All signed</option><option value="minor">Under 18</option><option value="health">Health "yes"</option>
-          <option value="nomedia">No photos or video</option><option value="void">Voided</option>
+          <option value="nomedia">No photos or video</option><option value="hacsa">Signed HACSA's waiver</option><option value="nohacsa">Not signed HACSA's</option><option value="void">Voided</option>
         </select>
         <button className="ghost" onClick={() => downloadCsv(`reavers-waivers-${pick}.csv`, csvRows(inSeason, false))}>Spreadsheet</button>
         <button className="ghost" onClick={() => downloadCsv(`reavers-waivers-${pick}-with-health.csv`, csvRows(inSeason, true))} title="Includes health notes: keep it private">Spreadsheet with health notes</button>
@@ -111,7 +114,7 @@ function Register({ rows, season, onOpen }: { rows: WaiverSignature[]; season: n
       {shown.length === 0 ? <Empty>{inSeason.length ? "Nobody matches." : "Nobody has signed this season yet."}</Empty> : (
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Participant</th><th>Signed</th><th>As</th><th>Emergency contact</th><th>Health</th><th>Photos</th><th aria-label="Actions" /></tr></thead>
+            <thead><tr><th>Participant</th><th>Signed</th><th>As</th><th>Emergency contact</th><th>Health</th><th>Photos</th><th>HACSA</th><th aria-label="Actions" /></tr></thead>
             <tbody>{shown.map(r => (
               <tr key={r.id}>
                 <td data-label="Participant">{r.full_name}
@@ -121,6 +124,7 @@ function Register({ rows, season, onOpen }: { rows: WaiverSignature[]; season: n
                 <td data-label="Emergency">{r.emergency_name} <a href={`tel:${r.emergency_phone.replace(/[^\d+]/g, "")}`}>{r.emergency_phone}</a></td>
                 <td data-label="Health">{r.health_flagged ? <><Pill tone="soon">Check</Pill> <small className="block">{r.health_notes}</small></> : <span className="muted">no flags</span>}</td>
                 <td data-label="Photos">{r.media_consent ? "Yes" : <Pill tone="overdue">No</Pill>}</td>
+                <td data-label="HACSA">{r.hacsa_membership ? <Pill tone="done">Signed</Pill> : <span className="muted">no</span>}</td>
                 <td className="row-actions"><button className="ghost" onClick={() => onOpen(r.id)}>Open copy</button></td>
               </tr>))}</tbody>
           </table>

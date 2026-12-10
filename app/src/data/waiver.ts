@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import source from "../../supabase/waiver/waiver-2026-12.json";
-import { edmontonToday, isMinor, receiptOf, type SignResult, type WaiverBody, type WaiverSignature, type WaiverVersion } from "../lib/waiver";
+import hacsaSource from "../../supabase/waiver/hacsa-liability-waiver.json";
+import { edmontonToday, isMinor, receiptOf, type HacsaBody, type SignResult, type WaiverBody, type WaiverSignature, type WaiverVersion } from "../lib/waiver";
 
 // The public waiver (migration 20261210000000_reavers_app_public_waiver.sql). Anyone reads the current text and signs it
 // through two functions, signed in or not. The executive reads every signed copy; a signed-in person reads their own.
@@ -19,7 +20,8 @@ export interface WaiverApi {
 
 const LIST = "id,version_id,waiver_sha256,season,user_id,source,role,full_name,date_of_birth,is_minor,email,phone,city,guardian_name," +
   "guardian_relationship,guardian_email,guardian_phone,minor_ack_name,emergency_name,emergency_relationship,emergency_phone,health_answers," +
-  "health_flagged,health_notes,initials,media_consent,signed_name,ip_address,user_agent,signed_at,voided_at,void_reason";
+  "health_flagged,health_notes,initials,media_consent,signed_name,ip_address,user_agent,signed_at,voided_at,void_reason," +
+  "address,postal_code,hacsa_version_id,hacsa_sha256,hacsa_membership";
 
 function check<T>(r: { data: T; error: { message: string; code?: string } | null }): T {
   if (r.error) throw Object.assign(new Error(r.error.message), { code: r.error.code });
@@ -33,8 +35,8 @@ export function liveWaiver(sb: () => SupabaseClient): WaiverApi {
   return {
     sample: false,
     async current() {
-      const data = check(await sb().rpc("reavers_waiver_current"));
-      return data ? asVersion(data as never) : null;
+      const data = check(await sb().rpc("reavers_waiver_current")) as { hacsa?: unknown } | null;
+      return data ? { ...asVersion(data as never), hacsa: data.hacsa ? asVersion(data.hacsa as never) as never : null } : null;
     },
     async sign(p) { return check(await sb().rpc("reavers_waiver_sign", { p })) as SignResult; },
     async list() {
@@ -43,8 +45,11 @@ export function liveWaiver(sb: () => SupabaseClient): WaiverApi {
     async get(id) {
       const signature = check(await sb().from("reavers_app_waiver_signatures").select(`${LIST},signature_png`).eq("id", id).maybeSingle()) as unknown as WaiverSignature | null;
       if (!signature) return null;
-      const version = check(await sb().from("reavers_app_waiver_versions").select("id,version,effective_on,body_sha256,body").eq("id", signature.version_id).single());
-      return { signature, version: asVersion(version as never) };
+      const ids = [signature.version_id, signature.hacsa_version_id].filter(Boolean) as string[];
+      const rows = (check(await sb().from("reavers_app_waiver_versions").select("id,version,effective_on,body_sha256,body").in("id", ids)) || []) as never[];
+      const find = (id: string | null) => (rows as { id: string }[]).find(r => r.id === id);
+      const hacsa = find(signature.hacsa_version_id);
+      return { signature, version: { ...asVersion(find(signature.version_id) as never), hacsa: hacsa ? asVersion(hacsa as never) as never : null } };
     },
     async voidIt(id, reason) { check(await sb().rpc("reavers_app_waiver_void", { p_id: id, p_reason: reason })); }
   };
@@ -53,7 +58,8 @@ export function liveWaiver(sb: () => SupabaseClient): WaiverApi {
 /** Sample mode: the real text, signed copies kept in this browser only. */
 export function demoWaiver(userId: string): WaiverApi {
   const KEY = "reavers-app-demo-waivers";
-  const version: WaiverVersion = { id: "demo-version", version: "2026-12", effective_on: "2026-12-10", sha256: "sample", body: source as WaiverBody };
+  const version: WaiverVersion = { id: "demo-version", version: "2026-12", effective_on: "2026-12-10", sha256: "sample", body: source as WaiverBody,
+    hacsa: { id: "demo-hacsa", version: "2026-12", effective_on: "2026-12-10", sha256: "sample", body: hacsaSource as HacsaBody } };
   const load = (): WaiverSignature[] => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } };
   const save = (rows: WaiverSignature[]) => localStorage.setItem(KEY, JSON.stringify(rows));
   return {

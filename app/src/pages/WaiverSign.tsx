@@ -3,7 +3,7 @@ import { SITE_URL } from "../data/config";
 import { isMissingSetup, supabase } from "../data/supabase";
 import { liveWaiver } from "../data/waiver";
 import {
-  ROLE_LABEL, edmontonToday, emptyForm, initialsOf, isMinor, payload, problem, sectionsFor,
+  HACSA_LABEL, ROLE_LABEL, edmontonToday, emptyForm, initialsOf, isMinor, payload, problem, sectionsFor,
   type SignResult, type WaiverForm, type WaiverRole, type WaiverSignature, type WaiverVersion
 } from "../lib/waiver";
 import { Loading, errorText } from "../ui";
@@ -32,7 +32,7 @@ export function WaiverSign() {
 
   useEffect(() => {
     document.title = "Sign the waiver · Red Deer Reavers";
-    api.current().then(v => { setVersion(v); if (!v) setSetupProblem("Online waivers aren't switched on yet. Please sign a paper waiver at practice."); },
+    api.current().then(v => { setVersion(v); if (v?.hacsa) setForm(f => ({ ...f, hacsa: true })); if (!v) setSetupProblem("Online waivers aren't switched on yet. Please sign a paper waiver at practice."); },
       e => { setVersion(null); setSetupProblem(isMissingSetup(e) ? "Online waivers aren't switched on yet. Please sign a paper waiver at practice." : "Couldn't load the waiver. Check your connection and reload the page."); });
     // Signed in to the app? Fill in their name and email; their copy is also linked to their account.
     if (!kiosk) supabase().auth.getSession().then(({ data }) => {
@@ -58,7 +58,9 @@ export function WaiverSign() {
       const result = await api.sign(sent);
       const copy = {
         ...sent, ...form, id: result.id, version_id: version.id, waiver_sha256: result.waiver_sha256, season: Number(today.slice(0, 4)),
-        user_id: null, source: me ? "app" : "website", is_minor: result.is_minor, health_answers: sent.health_answers, initials: sent.initials,
+        user_id: null, source: me ? "app" : "website", is_minor: result.is_minor,
+        hacsa_version_id: form.hacsa && version.hacsa ? version.hacsa.id : null, hacsa_sha256: result.hacsa_sha256 || null, hacsa_membership: result.hacsa_membership || null,
+        address: form.hacsa ? form.address : null, postal_code: form.hacsa ? form.postal_code.toUpperCase() : null, health_answers: sent.health_answers, initials: sent.initials,
         health_flagged: Object.values(sent.health_answers).some(Boolean), media_consent: !!form.media_consent, ip_address: null, user_agent: null,
         signed_at: result.signed_at, voided_at: null, void_reason: null
       } as unknown as WaiverSignature;
@@ -70,7 +72,7 @@ export function WaiverSign() {
   }
 
   function next() {
-    setDone(null); setForm(emptyForm()); setError(""); setPadKey(k => k + 1); window.scrollTo({ top: 0 });
+    setDone(null); setForm({ ...emptyForm(), hacsa: !!version?.hacsa }); setError(""); setPadKey(k => k + 1); window.scrollTo({ top: 0 });
   }
 
   const appHome = `${window.location.href.split("#")[0]}#/`;
@@ -163,7 +165,7 @@ export function WaiverSign() {
                   <label><span>Details of any "yes", allergies or medication a first aider should know{version.body.medical_questions.some(q => form.health_answers[q.key]) ? " *" : ""}</span>
                     <textarea rows={2} value={form.health_notes} onChange={e => set("health_notes", e.target.value)} /></label>
                   <label className="check-line"><input type="checkbox" checked={form.fitness_confirmed} onChange={e => set("fitness_confirmed", e.target.checked)} />
-                    <span>I confirm the answers are true and that {minor ? "the participant is" : "I am"} fit to take part, as set out in section 5 below. *</span></label>
+                    <span>I confirm the answers are true and that {minor ? "the participant is" : "I am"} fit to take part, as set out in section 6 below. *</span></label>
                 </fieldset>
 
                 <fieldset className="card waiver-text">
@@ -188,10 +190,38 @@ export function WaiverSign() {
                   ))}
                 </fieldset>
 
+                {version.hacsa && (
+                  <fieldset className="card hacsa-box">
+                    <legend>{minor ? "6" : "5"}. HACSA waiver (optional)</legend>
+                    <p>{version.hacsa.body.intro}</p>
+                    <label className="check-line"><input type="checkbox" checked={form.hacsa} onChange={e => set("hacsa", e.target.checked)} />
+                      <span>Also sign HACSA's Liability Waiver now{form.role === "fighter" ? " (fighters who compete need it)" : ""}</span></label>
+                    {form.hacsa && <>
+                      <p><a className="button ghost" href={version.hacsa.body.document_url} target="_blank" rel="noopener">Read HACSA's Liability Waiver (PDF) ↗</a>
+                        {" "}<a href={version.hacsa.body.policies_url} target="_blank" rel="noopener">HACSA policies ↗</a></p>
+                      <p className="muted small">In short:</p>
+                      <ul className="hacsa-summary">{version.hacsa.body.summary.map(t => <li key={t}>{t}</li>)}</ul>
+                      <p className="muted small">{version.hacsa.body.summary_note}</p>
+                      <div className="grid">
+                        {minor ? <p className="wide muted small">HACSA membership type: {HACSA_LABEL.minor}. The parent or guardian signs for HACSA too.</p> : (
+                          <label><span>HACSA membership type *</span>
+                            <select value={form.hacsa_membership} onChange={e => set("hacsa_membership", e.target.value as WaiverForm["hacsa_membership"])}>
+                              <option value="">Choose…</option>
+                              {version.hacsa.body.membership_options.filter(o => o.key !== "minor").map(o => <option key={o.key} value={o.key}>{o.label}</option>)}
+                            </select></label>)}
+                        <label className="wide"><span>Participant's street address *</span><input autoComplete="street-address" value={form.address} onChange={e => set("address", e.target.value)} /></label>
+                        <label><span>Postal code *</span><input autoComplete="postal-code" value={form.postal_code} onChange={e => set("postal_code", e.target.value)} /></label>
+                      </div>
+                      <label className="check-line"><input type="checkbox" checked={form.hacsa_agree} onChange={e => set("hacsa_agree", e.target.checked)} />
+                        <span>{version.hacsa.body.acknowledgement} *</span></label>
+                    </>}
+                  </fieldset>
+                )}
+
                 <fieldset className="card">
-                  <legend>{minor ? "6" : "5"}. Sign</legend>
+                  <legend>{(minor ? 6 : 5) + (version.hacsa ? 1 : 0)}. Sign</legend>
                   <label className="check-line"><input type="checkbox" checked={form.agree} onChange={e => set("agree", e.target.checked)} />
-                    <span>I have read and understood this whole agreement{minor ? " on behalf of my child and myself" : ""}, I know I am giving up legal rights, and I agree to it. *</span></label>
+                    <span>I have read and understood this whole agreement{minor ? " on behalf of my child and myself" : ""}, I know I am giving up legal rights, and I agree to it.{form.hacsa ? " My signature below signs both the Club's waiver and HACSA's." : ""} *</span></label>
                   <label><span>{minor ? "Parent or guardian: type your full name *" : "Type your full name *"}</span>
                     <input className="signature" value={form.signed_name} onChange={e => set("signed_name", e.target.value)} placeholder={signer} /></label>
                   <div><span className="muted small">{minor ? "Parent or guardian: draw your signature *" : "Draw your signature *"}</span>

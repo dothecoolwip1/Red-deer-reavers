@@ -740,3 +740,5 @@ button.link { padding: 0; min-height: 0; color: var(--gilt-hi); text-decoration:
 .waiver-filters { margin-bottom: 12px; }
 .waiver-filters select { width: auto; flex: 0 0 auto; }
 .share-waiver + h2 { margin-top: 22px; }
+.hacsa-box p { margin: 0; }
+.hacsa-summary { margin: 0; padding-left: 1.2em; color: var(--bone-dim); display: grid; gap: 4px; }

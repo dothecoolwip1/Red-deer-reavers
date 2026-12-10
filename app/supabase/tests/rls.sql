@@ -532,7 +532,7 @@ select set_config('test.uid', '', false);
 do $$ begin
   perform set_config('test.sig', 'data:image/png;base64,' || repeat('A', 2000), false);
   perform set_config('test.health', '{"concussion":false,"heart":false,"fainting":false,"injury":false,"blood":false,"breathing":false,"pregnant":false,"other":false}', false);
-  perform set_config('test.init', '{"risks":"WA","assumption":"WA","rules":"WA","health":"WA","release":"WA"}', false);
+  perform set_config('test.init', '{"risks":"WA","assumption":"WA","rules":"WA","conduct":"WA","health":"WA","release":"WA"}', false);
 end $$;
 select 'anon waiver version', reavers_waiver_current()->>'version', length(reavers_waiver_current()->>'sha256');
 select 'anon signs adult', (reavers_waiver_sign(jsonb_build_object('version_id', reavers_waiver_current()->>'id', 'role', 'trial',
@@ -560,16 +560,30 @@ select reavers_waiver_sign(jsonb_build_object('version_id', reavers_waiver_curre
 select count(*) from reavers_app_waiver_signatures;
 insert into reavers_app_waiver_signatures(full_name) values ('Hack');
 \set ON_ERROR_STOP 1
+-- HACSA's waiver signed in the same step: needs the address and postal code, then is stored with the membership type
+\set ON_ERROR_STOP 0
+select reavers_waiver_sign(jsonb_build_object('version_id', reavers_waiver_current()->>'id', 'role', 'fighter',
+  'full_name', 'Hacsa Fighter', 'date_of_birth', '1992-02-02', 'phone', '4035550140', 'emergency_name', 'Pat Fighter', 'emergency_phone', '4035550141',
+  'health_answers', current_setting('test.health')::jsonb, 'fitness_confirmed', true, 'initials', current_setting('test.init')::jsonb, 'media_consent', true, 'agree', true,
+  'signed_name', 'Hacsa Fighter', 'signature_png', current_setting('test.sig'),
+  'hacsa', true, 'hacsa_version_id', reavers_waiver_current()->'hacsa'->>'id', 'hacsa_membership', 'participant', 'hacsa_agree', true));
+\set ON_ERROR_STOP 1
+select 'anon signs adult with HACSA', (reavers_waiver_sign(jsonb_build_object('version_id', reavers_waiver_current()->>'id', 'role', 'fighter',
+  'full_name', 'Hacsa Fighter', 'date_of_birth', '1992-02-02', 'phone', '4035550140', 'emergency_name', 'Pat Fighter', 'emergency_phone', '4035550141',
+  'health_answers', current_setting('test.health')::jsonb, 'fitness_confirmed', true, 'initials', current_setting('test.init')::jsonb, 'media_consent', true, 'agree', true,
+  'signed_name', 'Hacsa Fighter', 'signature_png', current_setting('test.sig'),
+  'hacsa', true, 'hacsa_version_id', reavers_waiver_current()->'hacsa'->>'id', 'hacsa_membership', 'participant', 'hacsa_agree', true,
+  'address', '1 Main St, Red Deer AB', 'postal_code', 't4n 1a1')))->>'hacsa_membership';
 -- a parent signs for a minor (guardian agreement initialled, not the adult release)
 select 'anon signs minor', (reavers_waiver_sign(jsonb_build_object('version_id', reavers_waiver_current()->>'id', 'role', 'fighter',
   'full_name', 'Kid Fighter', 'date_of_birth', to_char(current_date - 3650, 'YYYY-MM-DD'),
   'guardian_name', 'Mom Fighter', 'guardian_relationship', 'Mother', 'guardian_phone', '403 555 0102',
   'emergency_name', 'Dad Fighter', 'emergency_phone', '403 555 0103',
   'health_answers', (current_setting('test.health')::jsonb || '{"breathing":true}'), 'health_notes', 'Asthma, inhaler in bag', 'fitness_confirmed', true,
-  'initials', '{"risks":"MF","assumption":"MF","rules":"MF","health":"MF","guardian":"MF"}'::jsonb, 'media_consent', false, 'agree', true,
+  'initials', '{"risks":"MF","assumption":"MF","rules":"MF","conduct":"MF","health":"MF","guardian":"MF"}'::jsonb, 'media_consent', false, 'agree', true,
   'signed_name', 'Mom Fighter', 'signature_png', current_setting('test.sig'))))->>'ok';
 reset role;
-select 'stored waivers', full_name, is_minor, source, health_flagged, initials ? 'release', initials ? 'guardian', user_id is null, length(waiver_sha256)
+select 'stored waivers', full_name, is_minor, source, health_flagged, initials ? 'release', initials ? 'guardian', user_id is null, length(waiver_sha256), hacsa_membership, postal_code
   from reavers_app_waiver_signatures order by full_name;
 set role authenticated;
 -- a signed-in member signs; their copy is linked to them and they see only their own
@@ -592,5 +606,6 @@ update reavers_app_waiver_signatures set full_name = 'Changed';
 reset role;
 update reavers_app_waiver_signatures set full_name = 'Changed';
 update reavers_app_waiver_versions set body = '{}'::jsonb;
+update reavers_app_waiver_versions set body = '{}'::jsonb where document = 'hacsa';
 \set ON_ERROR_STOP 1
 select 'waiver text unchanged', count(*) from reavers_app_waiver_versions where body ? 'sections';

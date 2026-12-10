@@ -256,6 +256,10 @@ IP address and browser that sent it. Nobody can edit a signed copy or a signed v
 - **Who signs:** anyone at `reddeerreavers.com/waiver` (or `app/#/waiver`), signed in or not. Under 18 (Alberta's age of
   majority, worked out from the date of birth), a parent or guardian fills it in, initials the guardian agreement instead
   of the adult release, and signs.
+- **HACSA's waiver:** the same page offers an optional step to also sign HACSA's Liability Waiver with the same
+  signature (on by default). It links HACSA's official PDF, shows a short summary, and asks for the HACSA membership type,
+  address and postal code that HACSA's form needs. Its record is the `hacsa` document in `reavers_app_waiver_versions`
+  (source `supabase/waiver/hacsa-liability-waiver.json`); a new HACSA PDF means a new `hacsa` version.
 - **Door mode:** `app/#/waiver?kiosk=1` (or `reddeerreavers.com/waiver?kiosk=1`) on a club tablet: after each signature it
   shows the receipt and clears the form for the next person.
 - **Changing the wording** (for example after a lawyer reviews it): copy the JSON to a new file, edit it, and add a

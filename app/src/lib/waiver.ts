@@ -7,7 +7,14 @@ export type WaiverBody = {
   title: string; minor_title: string; organization: string; warning: string; minor_warning: string;
   sections: WaiverSection[]; medical_questions: HealthQuestion[];
 };
-export type WaiverVersion = { id: string; version: string; effective_on: string; sha256: string; body: WaiverBody };
+/** HACSA's own Liability Waiver, signed in the same step: a link to HACSA's document, a short summary and what the signer ticks. */
+export type HacsaBody = {
+  title: string; organization: string; document_url: string; policies_url: string; intro: string; summary: string[]; summary_note: string;
+  acknowledgement: string; membership_options: { key: HacsaMembership; label: string }[];
+};
+export type HacsaMembership = "minor" | "participant" | "volunteer" | "contractor";
+export type HacsaVersion = { id: string; version: string; effective_on: string; sha256: string; body: HacsaBody };
+export type WaiverVersion = { id: string; version: string; effective_on: string; sha256: string; body: WaiverBody; hacsa?: HacsaVersion | null };
 
 export type WaiverRole = "fighter" | "trial" | "spectator" | "volunteer";
 export const ROLE_LABEL: Record<WaiverRole, string> = {
@@ -25,6 +32,8 @@ export type WaiverForm = {
   health_answers: Record<string, boolean | undefined>; health_notes: string; fitness_confirmed: boolean;
   initials: Record<string, string>; media_consent: boolean | null; agree: boolean;
   signed_name: string; signature_png: string;
+  /** Also sign HACSA's waiver; it then needs the membership type (adults), address and postal code. */
+  hacsa: boolean; hacsa_membership: HacsaMembership | ""; hacsa_agree: boolean; address: string; postal_code: string;
 };
 
 export const emptyForm = (name = "", email = ""): WaiverForm => ({
@@ -32,7 +41,8 @@ export const emptyForm = (name = "", email = ""): WaiverForm => ({
   guardian_name: "", guardian_relationship: "", guardian_email: "", guardian_phone: "", minor_ack_name: "",
   emergency_name: "", emergency_relationship: "", emergency_phone: "",
   health_answers: {}, health_notes: "", fitness_confirmed: false, initials: {}, media_consent: null, agree: false,
-  signed_name: "", signature_png: ""
+  signed_name: "", signature_png: "",
+  hacsa: false, hacsa_membership: "", hacsa_agree: false, address: "", postal_code: ""
 });
 
 /** A signed copy as the executive (or the signer) reads it back. */
@@ -42,10 +52,15 @@ export type WaiverSignature = {
   guardian_name: string | null; guardian_relationship: string | null; guardian_email: string | null; guardian_phone: string | null;
   minor_ack_name: string | null; emergency_name: string; emergency_relationship: string | null; emergency_phone: string;
   health_answers: Record<string, boolean>; health_flagged: boolean; health_notes: string | null; initials: Record<string, string>;
-  media_consent: boolean; signed_name: string; signature_png?: string; ip_address: string | null; user_agent: string | null;
+  media_consent: boolean; signed_name: string; signature_png?: string;
+  address: string | null; postal_code: string | null; hacsa_version_id: string | null; hacsa_sha256: string | null; hacsa_membership: HacsaMembership | null; ip_address: string | null; user_agent: string | null;
   signed_at: string; voided_at: string | null; void_reason: string | null;
 };
-export type SignResult = { ok: true; id: string; receipt: string; signed_at: string; is_minor: boolean; waiver_sha256: string; version: string };
+export type SignResult = {
+  ok: true; id: string; receipt: string; signed_at: string; is_minor: boolean; waiver_sha256: string; version: string;
+  hacsa_membership?: HacsaMembership | null; hacsa_sha256?: string | null;
+};
+export const HACSA_LABEL: Record<HacsaMembership, string> = { minor: "Minor (under 18)", participant: "Participant", volunteer: "Volunteer", contractor: "Contractor" };
 
 /** Today in Red Deer, as YYYY-MM-DD. */
 export const edmontonToday = (now = new Date()) =>
@@ -93,6 +108,12 @@ export function problem(form: WaiverForm, body: WaiverBody, today: string): stri
   if (!form.fitness_confirmed) return "Confirm the health and fitness declaration.";
   const missing = initialSections(body, minor).find(s => !/^[A-Za-z][A-Za-z.\- ']{0,4}$/.test((form.initials[s.key] || "").trim()));
   if (missing) return `Initial section "${missing.heading}".`;
+  if (form.hacsa) {
+    if (minor && age < 5) return "HACSA's waiver covers participants aged 5 and up.";
+    if (!minor && !form.hacsa_membership) return "Choose your HACSA membership type.";
+    if (!form.address.trim() || !form.postal_code.trim()) return "HACSA's waiver needs your address and postal code.";
+    if (!form.hacsa_agree) return "Tick the box to confirm you've read and are signing HACSA's waiver.";
+  }
   if (form.media_consent === null) return "Choose yes or no for photos and video.";
   if (!form.agree) return "Tick the box to confirm you've read and agree to the waiver.";
   const signer = minor ? form.guardian_name : form.full_name;
@@ -114,7 +135,9 @@ export function payload(form: WaiverForm, version: WaiverVersion, today: string,
     health_answers: Object.fromEntries(version.body.medical_questions.map(q => [q.key, !!form.health_answers[q.key]])),
     health_notes: form.health_notes, fitness_confirmed: form.fitness_confirmed,
     initials: Object.fromEntries(Object.entries(form.initials).filter(([k]) => keys.has(k)).map(([k, v]) => [k, v.trim().toUpperCase()])),
-    media_consent: form.media_consent, agree: form.agree, signed_name: form.signed_name, signature_png: form.signature_png, trap
+    media_consent: form.media_consent, agree: form.agree, signed_name: form.signed_name, signature_png: form.signature_png, trap,
+    ...(form.hacsa && version.hacsa ? { hacsa: true, hacsa_version_id: version.hacsa.id, hacsa_membership: minor ? "minor" : form.hacsa_membership,
+      hacsa_agree: form.hacsa_agree, address: form.address, postal_code: form.postal_code } : {})
   };
 }
 
@@ -127,9 +150,9 @@ export const receiptOf = (id: string) => id.replace(/-/g, "").slice(0, 8).toUppe
 export function csvRows(rows: WaiverSignature[], withHealth: boolean): (string | number | null)[][] {
   return [
     ["Receipt", "Signed (UTC)", "Participant", "Date of birth", "Minor", "Role", "Email", "Phone", "Guardian", "Guardian phone",
-      "Emergency contact", "Emergency phone", "Photos/video OK", "Health flagged", ...(withHealth ? ["Health notes"] : []), "Source", "Void reason"],
+      "Emergency contact", "Emergency phone", "Photos/video OK", "HACSA waiver", "Address", "Postal code", "Health flagged", ...(withHealth ? ["Health notes"] : []), "Source", "Void reason"],
     ...rows.map(r => [receiptOf(r.id), r.signed_at, r.full_name, r.date_of_birth, r.is_minor ? "yes" : "no", ROLE_LABEL[r.role] || r.role,
       r.email, r.phone, r.guardian_name, r.guardian_phone, r.emergency_name, r.emergency_phone, r.media_consent ? "yes" : "no",
-      r.health_flagged ? "yes" : "no", ...(withHealth ? [r.health_notes] : []), r.source, r.void_reason])
+      r.hacsa_membership ? `signed (${HACSA_LABEL[r.hacsa_membership]})` : "no", r.address, r.postal_code, r.health_flagged ? "yes" : "no", ...(withHealth ? [r.health_notes] : []), r.source, r.void_reason])
   ];
 }

@@ -54,6 +54,17 @@ describe("waiver", () => {
     expect(Object.keys(payload(adult(), version, today))).not.toContain("guardian_name");
   });
 
+  it("asks for HACSA's details only when they also sign HACSA's waiver", () => {
+    const withHacsa = { ...adult(), hacsa: true };
+    expect(problem(withHacsa, body, today)).toMatch(/membership type/);
+    const filled = { ...withHacsa, hacsa_membership: "participant" as const, address: "1 Main St", postal_code: "T4N 1A1" };
+    expect(problem(filled, body, today)).toMatch(/HACSA's waiver/);
+    expect(problem({ ...filled, hacsa_agree: true }, body, today)).toBeNull();
+    const v = { ...version, hacsa: { id: "h1", version: "2026-12", effective_on: today, sha256: "y", body: {} as never } };
+    expect(payload({ ...filled, hacsa_agree: true }, v, today)).toMatchObject({ hacsa: true, hacsa_version_id: "h1", hacsa_membership: "participant" });
+    expect(payload(adult(), v, today)).not.toHaveProperty("hacsa");
+  });
+
   it("makes initials, receipts and a spreadsheet", () => {
     expect(initialsOf("Mary-Jane van Dyk")).toBe("MJVD");
     expect(receiptOf("1a2b3c4d-0000-0000-0000-000000000000")).toBe("1A2B3C4D");

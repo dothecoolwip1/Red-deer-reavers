@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ROLE_LABEL, receiptOf, sectionsFor, type WaiverSignature, type WaiverVersion } from "../lib/waiver";
+import { HACSA_LABEL, ROLE_LABEL, receiptOf, sectionsFor, type WaiverSignature, type WaiverVersion } from "../lib/waiver";
 
 // Pieces shared by the open waiver page (#/waiver) and the executive's Waiver page: the signature box and the signed copy.
 
@@ -138,12 +138,25 @@ export function SignedCopy({ signature: s, version: v, admin = false }: { signat
         </section>
       ))}
 
+      {s.hacsa_membership && (
+        <section className="copy-section copy-hacsa">
+          <h3>{v.hacsa?.body.title || "HACSA Liability Waiver"}</h3>
+          <p>Also signed with this signature: {v.hacsa?.body.organization || "HACSA"}'s Liability Waiver{v.hacsa ? `, version ${v.hacsa.version}` : ""}.</p>
+          <dl className="facts">
+            <dt>HACSA membership</dt><dd>{HACSA_LABEL[s.hacsa_membership]}</dd>
+            <dt>Address</dt><dd>{s.address}, {s.postal_code}</dd>
+            {v.hacsa && <><dt>Document</dt><dd className="copy-hash">{v.hacsa.body.document_url}</dd></>}
+          </dl>
+          {v.hacsa && <p>✔ {v.hacsa.body.acknowledgement}</p>}
+        </section>
+      )}
+
       <h3>Signature</h3>
       <div className="copy-sign">
         {s.signature_png ? <img src={s.signature_png} alt={`Signature of ${s.signed_name}`} width={300} height={90} /> : <p className="muted">Signature image not loaded.</p>}
         <p>Typed name: <strong>{s.signed_name}</strong>{s.is_minor ? ", parent or legal guardian" : ""}</p>
         <p>Signed electronically on {when(s.signed_at)}.</p>
-        <p className="copy-hash">Waiver text SHA-256: {s.waiver_sha256}</p>
+        <p className="copy-hash">Waiver text SHA-256: {s.waiver_sha256}{s.hacsa_sha256 ? ` · HACSA record SHA-256: ${s.hacsa_sha256}` : ""}</p>
         {admin && <p className="copy-hash">Signed {s.source === "app" ? "in the app while signed in" : "on the public page"} · IP {s.ip_address || "not recorded"} · {s.user_agent || "browser not recorded"}</p>}
       </div>
     </article>
