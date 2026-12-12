@@ -1082,19 +1082,28 @@ body[data-page="links"]{padding-bottom:0}
 @media (max-width:759px){
   body[data-page="team"] .section-head,body[data-page="leadership"] .section-head{margin-bottom:18px}
   body[data-page="team"] .section-tight,body[data-page="leadership"] .section-tight{padding:30px 0}
-  body[data-page="team"] .fighter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  body[data-page="team"] .fighter-card{gap:6px;padding:18px 8px 14px}
-  body[data-page="team"] .fighter-card .shield{--size:60px}
-  body[data-page="team"] .fighter-card h3{font-size:1.25rem;line-height:1.05}
-  body[data-page="team"] .fighter-card .chip-row,body[data-page="team"] .fighter-card .go{display:none}
-  body[data-page="team"] .fighter-card .pennant{top:8px;font-size:.55rem}
-  body[data-page="team"] .fighter-card .where,body[data-page="team"] .fighter-card .nickname{font-size:.72rem}
+  body[data-page="team"] .fighter-grid{grid-template-columns:1fr;gap:8px}
+  body[data-page="team"] .fighter-card{display:grid;grid-template-columns:auto 1fr auto auto;column-gap:10px;row-gap:0;align-content:center;align-items:center;min-height:52px;padding:6px 12px;text-align:left}
+  body[data-page="team"] .fighter-card::before{display:none}
+  body[data-page="team"] .fighter-card .shield{--size:34px;grid-column:1;grid-row:1 / span 2;filter:none}
+  body[data-page="team"] .fighter-card h3{grid-column:2;grid-row:1;align-self:center;font-size:1.1rem;line-height:1.1;margin:0}
+  body[data-page="team"] .fighter-card .where,body[data-page="team"] .fighter-card .nickname{grid-column:2;font-size:.72rem;margin:0}
+  body[data-page="team"] .fighter-card .chip-row{display:none}
+  body[data-page="team"] .fighter-card .go{grid-column:4;grid-row:1 / span 2;margin:0;padding:0;font-size:0}
+  body[data-page="team"] .fighter-card .go .icon{width:18px;height:18px}
+  body[data-page="team"] .fighter-card .pennant{position:static;grid-column:3;grid-row:1 / span 2;font-size:.5rem;padding:2px 6px}
+  body[data-page="team"] .fighter-card:hover{transform:none}
+  body[data-page="team"] .fighter-card:not(:has(.where,.nickname)) h3{grid-row:1 / span 2}
   .team-strip .btn-row{width:100%}
-  .leader-card{gap:12px;padding:14px 16px}
-  .leader-card .shield.sm{--size:40px}
-  .leader-card h3{font-size:1.4rem}
-  .leader-card p{font-size:.92rem}
-  body[data-page="leadership"] .crew-grid{gap:10px}
+  body[data-page="leadership"] .leader-card{gap:12px;padding:10px 14px;align-items:center}
+  body[data-page="leadership"] .leader-card p:not(.leader-link){display:none}
+  .leader-card::before{display:none}
+  body[data-page="leadership"] .leader-card .shield.sm{--size:34px;filter:none}
+  .leader-card h3{font-size:1.15rem;margin:0}
+  .leader-card .role{font-size:.58rem}
+  .leader-card p{font-size:.85rem;margin-top:2px}
+  .leader-card .leader-link{margin-top:4px}
+  body[data-page="leadership"] .crew-grid{gap:8px}
 }
 /* Phones: smaller shield crests everywhere (home fighter rail, fighter profile, crew cards, footer crest). */
 @media (max-width:759px){
