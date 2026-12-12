@@ -447,9 +447,17 @@
   const rosterFallback = BOS
     ? `<div class="plate empty"><strong>${bosError ? "BuhurtOS is out of reach" : "No fighter profiles yet"}</strong><p>${bosError ? "Fighter profiles could not be loaded just now. Try again shortly, or" : "Be the first: build your fighter profile on BuhurtOS and join the Red Deer Reavers, or"} <a href="${escapeHtml(BOS.links.team)}" target="_blank" rel="noopener">see the team on BuhurtOS</a>.</p></div>`
     : "";
+  // Team page: one "Meet the team" list, fighters first, then crew, no split between them.
+  const crewTeamCard = (m, i) => `<article class="plate fighter-card crew-in-team" data-reveal data-delay="${i % 4}">
+      ${shieldHtml(m.name, m.photo)}
+      <h3>${escapeHtml(m.name)}</h3>
+      ${m.role && norm(m.role) !== "member" ? `<p class="where">${escapeHtml(m.role)}</p>` : ""}
+    </article>`;
   fighterTargets.forEach(el => {
     const limit = el.hasAttribute("data-fighter-rail") ? 8 : Infinity;
-    el.innerHTML = fighters.length ? fighters.slice(0, limit).map(fighterCard).join("") : rosterFallback;
+    const withCrew = el.hasAttribute("data-with-crew");
+    const people = withCrew ? [...fighters.map(fighterCard), ...crew.filter(m => !m.isExample).map(crewTeamCard)] : fighters.slice(0, limit).map(fighterCard);
+    el.innerHTML = people.length ? people.join("") : rosterFallback;
     el.removeAttribute("aria-busy");
     reveal(el);
   });

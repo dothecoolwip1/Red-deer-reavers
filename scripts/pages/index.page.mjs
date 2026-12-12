@@ -1,4 +1,4 @@
-import { orgJsonLd, head, header, footer, dock, scripts, marquee, photo, heroPicture, icon } from "./partials.mjs";
+import { orgJsonLd, head, header, footer, dock, scripts, marquee, photo, heroPicture, icon, BOS_SITE } from "./partials.mjs";
 
 export const file = "index.html";
 export default () => `${head({
@@ -92,7 +92,7 @@ export default () => `${head({
       <div class="fighter-rail" data-fighter-rail></div>
       <div class="btn-row" style="margin-top:26px">
         <a class="btn btn-royal" href="team.html">${icon("shield")} Meet the company</a>
-        <a class="btn" href="team.html#add-profile">${icon("quill")} Add your fighter profile</a>
+        <a class="btn" href="${BOS_SITE}/team-manager?join=red-deer-reavers" target="_blank" rel="noopener">${icon("quill")} Add your fighter profile</a>
       </div>
     </div>
   </section>
