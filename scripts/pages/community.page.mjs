@@ -1,4 +1,4 @@
-import { head, header, footer, dock, scripts, photo, icon, socialLinks } from "./partials.mjs";
+import { head, header, footer, dock, scripts, photo, icon, socialLinks, moneyNotice } from "./partials.mjs";
 
 /*
  * Book the Reavers: birthdays, schools, community events.
@@ -158,6 +158,12 @@ export default () => `${head({
       <div class="faq">
         ${faq.map(([q, a]) => `<details class="faq-item"><summary>${q}</summary><p>${a}</p></details>`).join("\n        ")}
       </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-label="Money matters">
+    <div class="shell">
+      ${moneyNotice()}
     </div>
   </section>
 

@@ -984,6 +984,15 @@ a.post-card:hover .post-media img,a.strip-card:hover .post-media img{transform:s
   .nav-wide{display:none!important}
 }
 .photo-credit{margin:1rem 0 0;font-size:.9rem;color:var(--bone-dim)}
+/* Money matters notice (Sponsors, Donate, Book, Leadership) and its one-line footer version. */
+.money-notice{border-left:3px solid var(--ember);max-width:78ch}
+.money-notice .label{margin:0 0 8px;font-family:var(--font-caps);font-size:.7rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--ember-hi)}
+.money-notice p{margin:0 0 8px;color:var(--bone-dim);line-height:1.55}
+.money-notice p:last-child{margin-bottom:0}
+.money-notice strong{color:var(--bone)}
+.footer-money{margin:28px 0 0;color:var(--bone-mute);font-size:.9rem;line-height:1.5;max-width:90ch}
+.footer-money a{color:var(--bone-dim)}
+.leader-card .leader-link{margin-top:10px}
 
 /* ---------- links page (/links): the club's own "link in bio" page, one column of big buttons ---------- */
 body[data-page="links"]{padding-bottom:0}
@@ -1050,4 +1059,92 @@ body[data-page="links"]{padding-bottom:0}
   .links-qr img{width:220px;height:220px;margin:0 auto 14px;border-radius:6px}
   .links-qr h2{font-family:var(--font-caps);font-size:1rem;letter-spacing:.08em;margin-bottom:.4em}
   .links-qr p{margin:0;font-size:.92rem;color:var(--bone-dim)}
+}
+
+/* ---------- compact page hero (Team, Leadership): a short banner instead of a full-screen photo ---------- */
+.page-hero.compact{min-height:0}
+.page-hero.compact .hero-content{padding:calc(var(--header-h) + 36px) 0 30px}
+.page-hero.compact h1{font-size:clamp(3rem,13vw,6rem);margin-bottom:10px}
+.page-hero.compact .lede{font-size:1.05rem}
+@media (min-width:760px){.page-hero.compact{min-height:0}.page-hero.compact .hero-content{padding:calc(var(--header-h) + 70px) 0 44px}}
+
+/* Team page: short strips (add your profile, leadership link) */
+.team-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-top:18px;padding:16px 18px}
+.team-strip p{margin:0;color:var(--bone-dim);max-width:60ch}
+.team-strip strong{color:var(--bone)}
+.team-strip .btn-row{margin:0}
+.team-lead-link{margin-top:0;text-decoration:none;color:var(--bone)}
+.team-lead-link > span{display:grid;gap:4px}
+.team-lead-link strong{font-family:var(--font-display);font-size:1.5rem;font-weight:800;line-height:1}
+.team-lead-link .icon{width:1.4em;height:1.4em;color:var(--gilt-hi)}
+
+/* Phones: two fighters per row with smaller shields, and tighter leadership cards */
+@media (max-width:759px){
+  body[data-page="team"] .section-head,body[data-page="leadership"] .section-head{margin-bottom:18px}
+  body[data-page="team"] .section-tight,body[data-page="leadership"] .section-tight{padding:30px 0}
+  body[data-page="team"] .fighter-grid{grid-template-columns:1fr;gap:8px}
+  body[data-page="team"] .fighter-card{display:grid;grid-template-columns:auto 1fr auto auto;column-gap:10px;row-gap:0;align-content:center;align-items:center;min-height:52px;padding:6px 12px;text-align:left}
+  body[data-page="team"] .fighter-card::before{display:none}
+  body[data-page="team"] .fighter-card .shield{--size:34px;grid-column:1;grid-row:1 / span 2;filter:none}
+  body[data-page="team"] .fighter-card h3{grid-column:2;grid-row:1;align-self:center;font-size:1.1rem;line-height:1.1;margin:0}
+  body[data-page="team"] .fighter-card .where,body[data-page="team"] .fighter-card .nickname{grid-column:2;font-size:.72rem;margin:0}
+  body[data-page="team"] .fighter-card .chip-row{display:none}
+  body[data-page="team"] .fighter-card .go{grid-column:4;grid-row:1 / span 2;margin:0;padding:0;font-size:0}
+  body[data-page="team"] .fighter-card .go .icon{width:18px;height:18px}
+  body[data-page="team"] .fighter-card .pennant{position:static;grid-column:3;grid-row:1 / span 2;font-size:.62rem;letter-spacing:.1em;padding:.35em 1.4em .35em .7em}
+  body[data-page="team"] .fighter-card:hover{transform:none}
+  body[data-page="team"] .fighter-card:not(:has(.where,.nickname)) h3{grid-row:1 / span 2}
+  .team-strip .btn-row{width:100%}
+  body[data-page="leadership"] .leader-card{gap:12px;padding:10px 14px;align-items:center}
+  body[data-page="leadership"] .leader-card p:not(.leader-link){display:none}
+  .leader-card::before{display:none}
+  body[data-page="leadership"] .leader-card .shield.sm{--size:34px;filter:none}
+  .leader-card h3{font-size:1.15rem;margin:0}
+  .leader-card .role{font-size:.58rem}
+  .leader-card p{font-size:.85rem;margin-top:2px}
+  .leader-card .leader-link{margin-top:4px}
+  body[data-page="leadership"] .crew-grid{gap:8px}
+}
+/* Phones: smaller shield crests everywhere (home fighter rail, fighter profile, crew cards, footer crest). */
+@media (max-width:759px){
+  .fighter-card .shield{--size:84px}
+  .shield.lg{--size:min(36vw,140px)}
+  .crew-card .shield.sm{--size:44px}
+  .footer-brand img{width:60px;height:60px}
+}
+
+/* ---------- readability for every age (Dec 2026): no tiny text, easier tap targets, plain form labels ---------- */
+body{font-size:1.125rem}
+.eyebrow{font-size:.8rem;letter-spacing:.18em}
+.label,.crew-card .role,.money-notice .label,.hub-live .hub-kicker,.news-card span,.post-source{font-size:.76rem;letter-spacing:.14em}
+.pennant{font-size:.68rem;letter-spacing:.12em}
+.chip{font-size:.74rem;letter-spacing:.08em}
+.record-tile span,.footer-brand span,.seal span{font-size:.72rem;letter-spacing:.14em}
+.war-card .war-date,.visit-time,.muster-time span{font-size:.8rem;letter-spacing:.12em}
+.btn-sm{font-size:.8rem;min-height:44px}
+.text-link{font-size:.86rem;letter-spacing:.1em;min-height:44px}
+.social-links a,.social-link,.chip-btn{font-size:.8rem;min-height:44px}
+.menu-sheet a{font-size:.92rem;min-height:52px}
+.dock a{font-size:.68rem;letter-spacing:.06em}
+.brand-word small{font-size:.62rem}
+.footer-cols .footer-h{font-size:.8rem;letter-spacing:.16em}
+.footer-cols a{display:flex;align-items:center;min-height:40px}
+.footer-base{font-size:.95rem}
+.footer-base a{display:inline-block;padding:10px 2px}
+.footer-money{font-size:.98rem}
+.form-note,.form-status{font-size:1rem}
+/* Form labels: plain sentence case in the body font, not tiny spaced capitals */
+.form label,.form-checks legend{font-family:var(--font-body);font-size:1.02rem;font-weight:700;letter-spacing:normal;text-transform:none;color:var(--bone)}
+.form input,.form select,.form textarea{font-size:1.05rem;min-height:48px}
+.form .form-checks input{width:24px;height:24px;min-height:0}
+.form .form-checks label{min-height:44px}
+/* Names on small cards in the clear capital font; the blackletter stays for big headings */
+.fighter-card h3,.crew-card h3,.team-lead-link strong{font-family:var(--font-caps);font-weight:800;letter-spacing:.02em}
+.fighter-card h3{font-size:1.35rem}
+.crew-card h3{font-size:1.3rem}
+.team-lead-link strong{font-size:1.15rem}
+.muted,.form-note{color:var(--bone-dim)}
+@media (max-width:759px){
+  body[data-page="team"] .fighter-card h3{font-size:1.05rem}
+  .leader-card h3{font-size:1.1rem}
 }

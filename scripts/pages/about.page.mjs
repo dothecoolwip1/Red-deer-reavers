@@ -50,7 +50,7 @@ export default () => `${head({
     <div class="shell">
       <div class="section-head"><p class="eyebrow">Governance</p><h2 id="gov-title">How the guild runs</h2></div>
       <p class="lede">The Red Deer Reavers Guild is a registered society run by elected officers under its bylaws. Members vote on club decisions, and the executive keeps the records.</p>
-      <div class="btn-row" style="margin-top:18px"><a class="btn" href="https://drive.google.com/file/d/1R9EDu7BpUZ1KM790BDNN0iIaXZYtUtCE/view?usp=drivesdk" target="_blank" rel="noopener">Bylaws (PDF)</a></div>
+      <div class="btn-row" style="margin-top:18px"><a class="btn btn-ember" href="leadership.html">${icon("shield")} Executive &amp; captains</a><a class="btn" href="https://drive.google.com/file/d/1R9EDu7BpUZ1KM790BDNN0iIaXZYtUtCE/view?usp=drivesdk" target="_blank" rel="noopener">Bylaws (PDF)</a></div>
     </div>
   </section>
 </main>

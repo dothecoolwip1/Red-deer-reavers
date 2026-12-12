@@ -1,4 +1,4 @@
-import { V, head, header, footer, dock, scripts, photo, icon, socialLinks, DONATE_URL } from "./partials.mjs";
+import { V, head, header, footer, dock, scripts, photo, icon, socialLinks, DONATE_URL, moneyNotice } from "./partials.mjs";
 
 // Donations. "Donate now" opens the club's Square donation link (DONATE_URL in partials.mjs), where the donor picks the
 // amount and pays by card, Apple Pay or Google Pay. Square payments land in the app's Square sales as "Donation".
@@ -39,6 +39,12 @@ export default () => {
         <li class="plate"><strong>Getting to tournaments</strong><span>Entry fees and travel so the team can fight across Alberta and beyond.</span></li>
       </ol>
       <p class="form-note">Questions about giving? Email <a href="mailto:info@reddeerreavers.com">info@reddeerreavers.com</a>. You can also back the club through the <a href="store.html">merch store</a>.</p>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-label="Money matters">
+    <div class="shell">
+      ${moneyNotice()}
     </div>
   </section>
 

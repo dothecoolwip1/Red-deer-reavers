@@ -1,5 +1,5 @@
 // Shared page chrome for the Reavers site. `npm run pages` writes the root HTML files from scripts/pages/*.page.mjs.
-export const V = "38";
+export const V = "39";
 
 /** BuhurtOS is served from GitHub Pages. (buhurtos.ca is NOT a working address.) */
 export const BOS_SITE = "https://buhurt-os.app";
@@ -18,6 +18,19 @@ export const SOCIAL = {
  * Square sales as "Donation" (the link's name, "Support the Red Deer Reavers", is matched in _shared/square.ts).
  */
 export const DONATE_URL = "https://square.link/u/XXDDkFCX";
+
+/** The club's one address for sponsorships, donations and anything else to do with money. */
+export const EMAIL = "info@reddeerreavers.com";
+
+/**
+ * Who may ask for money for the club. Shown on the Sponsors, Donate, Book (contact) and Leadership pages.
+ * Only the executive and the captains (leadership.html) can make financial requests for the Reavers.
+ */
+export const moneyNotice = ({ id = "money-notice" } = {}) => `<aside class="plate money-notice" aria-labelledby="${id}">
+  <p class="label" id="${id}">Money matters</p>
+  <p><strong>All sponsorships, donations and anything to do with money go through <a href="mailto:${EMAIL}">${EMAIL}</a>.</strong></p>
+  <p>Only the club's <a href="leadership.html">executive and captains</a> can ask for money or make financial requests on behalf of the Red Deer Reavers. If anyone else asks you for money in the club's name, they are not acting for the club. Please let us know at <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
+</aside>`;
 
 /** Facebook, Discord, Instagram, TikTok and YouTube as icon links, for footers and contact areas. */
 export const socialLinks = (cls = "social-links") => `<ul class="${cls}" aria-label="Red Deer Reavers on social media">
@@ -129,13 +142,14 @@ const MENU = [
   ["sponsors", "sponsors.html", "Sponsors"],
   ["donate", "donate.html", "Donate"],
   ["about", "about.html", "About the guild"],
+  ["leadership", "leadership.html", "Leadership"],
   ["members", "members.html", "Members"]
 ];
 
 export const header = (active, { solid = false, cta = ["training.html#start", "Join"] } = {}) => `
 <header class="site-header${solid ? " always-solid" : ""}" data-header>
   <div class="shell header-inner">
-    <a class="brand" href="index.html">
+    <a class="brand" href="index.html" aria-label="Red Deer Reavers home">
       <img src="assets/crest-96.webp" alt="" width="52" height="52">
       <span class="brand-word"><strong>Reavers</strong><small>Red Deer · Alberta</small></span>
     </a>
@@ -192,6 +206,7 @@ export const footer = () => `
           <a href="training.html#start">Join a practice</a>
           <a href="members.html">Members area</a>
           <a href="about.html">About the guild</a>
+          <a href="leadership.html">Executive &amp; captains</a>
         </div>
         <div>
           <h2 class="footer-h">The Field</h2>
@@ -215,6 +230,7 @@ export const footer = () => `
         </div>
       </div>
     </div>
+    <p class="footer-money">Sponsorships, donations and all money matters go through <a href="mailto:${EMAIL}">${EMAIL}</a>. Only our <a href="leadership.html">executive and captains</a> can ask for money on the club's behalf.</p>
     <div class="footer-base">
       <span>© <span data-year>2026</span> Red Deer Reavers Guild · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></span>
       <span class="powered">Fighter records kept on <a href="${BOS_SITE}/" target="_blank" rel="noopener">BuhurtOS</a></span>

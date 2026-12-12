@@ -1,4 +1,4 @@
-import { head, header, footer, dock, scripts, photo, icon, V } from "./partials.mjs";
+import { head, header, footer, dock, scripts, photo, icon, V, moneyNotice } from "./partials.mjs";
 
 // The sponsors on this page come from the Reavers app (Sponsors → Website): signed sponsors switched on, with their logo.
 // The tiers match the About page. The form adds the business to the app's sponsor pipeline and Inquiries page.
@@ -74,6 +74,12 @@ ${TIERS.map((t, i) => `        <article class="tier tier-${t.tone}" data-reveal$
         <article class="plate option" data-reveal data-delay="1"><span class="numeral">II</span><div><p class="label">Online</p><h3>On our channels</h3><p>Sponsor posts on Instagram and Facebook, and your logo and link on this page all season.</p></div></article>
         <article class="plate option" data-reveal data-delay="2"><span class="numeral">III</span><div><p class="label">Local</p><h3>In the community</h3><p>A registered nonprofit in Red Deer. Your support goes straight to gear, travel, venue time and outreach.</p></div></article>
       </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-label="Money matters">
+    <div class="shell">
+      ${moneyNotice()}
     </div>
   </section>
 
