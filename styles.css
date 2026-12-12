@@ -1060,3 +1060,39 @@ body[data-page="links"]{padding-bottom:0}
   .links-qr h2{font-family:var(--font-caps);font-size:1rem;letter-spacing:.08em;margin-bottom:.4em}
   .links-qr p{margin:0;font-size:.92rem;color:var(--bone-dim)}
 }
+
+/* ---------- compact page hero (Team, Leadership): a short banner instead of a full-screen photo ---------- */
+.page-hero.compact{min-height:0}
+.page-hero.compact .hero-content{padding:calc(var(--header-h) + 36px) 0 30px}
+.page-hero.compact h1{font-size:clamp(3rem,13vw,6rem);margin-bottom:10px}
+.page-hero.compact .lede{font-size:1.05rem}
+@media (min-width:760px){.page-hero.compact{min-height:0}.page-hero.compact .hero-content{padding:calc(var(--header-h) + 70px) 0 44px}}
+
+/* Team page: short strips (add your profile, leadership link) */
+.team-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-top:18px;padding:16px 18px}
+.team-strip p{margin:0;color:var(--bone-dim);max-width:60ch}
+.team-strip strong{color:var(--bone)}
+.team-strip .btn-row{margin:0}
+.team-lead-link{margin-top:0;text-decoration:none;color:var(--bone)}
+.team-lead-link > span{display:grid;gap:4px}
+.team-lead-link strong{font-family:var(--font-display);font-size:1.5rem;font-weight:800;line-height:1}
+.team-lead-link .icon{width:1.4em;height:1.4em;color:var(--gilt-hi)}
+
+/* Phones: two fighters per row with smaller shields, and tighter leadership cards */
+@media (max-width:759px){
+  body[data-page="team"] .section-head,body[data-page="leadership"] .section-head{margin-bottom:18px}
+  body[data-page="team"] .section-tight,body[data-page="leadership"] .section-tight{padding:30px 0}
+  body[data-page="team"] .fighter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  body[data-page="team"] .fighter-card{gap:6px;padding:18px 8px 14px}
+  body[data-page="team"] .fighter-card .shield{--size:76px}
+  body[data-page="team"] .fighter-card h3{font-size:1.25rem;line-height:1.05}
+  body[data-page="team"] .fighter-card .chip-row,body[data-page="team"] .fighter-card .go{display:none}
+  body[data-page="team"] .fighter-card .pennant{top:8px;font-size:.55rem}
+  body[data-page="team"] .fighter-card .where,body[data-page="team"] .fighter-card .nickname{font-size:.72rem}
+  .team-strip .btn-row{width:100%}
+  .leader-card{gap:12px;padding:14px 16px}
+  .leader-card .shield.sm{--size:46px}
+  .leader-card h3{font-size:1.4rem}
+  .leader-card p{font-size:.92rem}
+  body[data-page="leadership"] .crew-grid{gap:10px}
+}

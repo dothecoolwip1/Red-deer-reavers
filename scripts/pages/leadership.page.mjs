@@ -1,4 +1,4 @@
-import { head, header, footer, dock, scripts, photo, icon, moneyNotice, EMAIL } from "./partials.mjs";
+import { head, header, footer, dock, scripts, photo, moneyNotice, EMAIL } from "./partials.mjs";
 
 // The club's executive, captains and officers. First names only. When someone's first name matches exactly one fighter
 // on the BuhurtOS roster, app.js adds a "Fighter profile" link to their card ([data-leader]).
@@ -32,11 +32,11 @@ export default () => `${head({
   ogImage: 34
 })}${header("leadership")}
 <main id="content">
-  <section class="page-hero">
+  <section class="page-hero compact">
     <div class="hero-media" aria-hidden="true">${photo(34, "", { eager: true, pos: "55% 30%" })}</div>
     <div class="shell hero-content">
-      <p class="eyebrow">Red Deer Reavers Guild</p>
-      <h1>Executive, captains &amp; officers</h1>
+      <p class="eyebrow">Executive, captains &amp; officers</p>
+      <h1>Leadership</h1>
       <p class="lede">The people who run the guild and lead the team. Questions for any of them go to <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
     </div>
   </section>
@@ -65,15 +65,5 @@ export default () => `${head({
     </div>
   </section>
 
-  <section class="section-tight" aria-labelledby="more-title">
-    <div class="shell">
-      <div class="section-head"><p class="eyebrow">More about the club</p><h2 id="more-title">How the guild runs</h2></div>
-      <div class="btn-row">
-        <a class="btn" href="about.html">${icon("scroll")} About the guild</a>
-        <a class="btn" href="team.html">${icon("shield")} Fighters &amp; crew</a>
-        <a class="btn" href="mailto:${EMAIL}">${icon("quill")} Email the club</a>
-      </div>
-    </div>
-  </section>
 </main>
 ${footer()}${dock("")}${scripts()}`;
