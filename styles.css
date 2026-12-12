@@ -993,3 +993,70 @@ a.post-card:hover .post-media img,a.strip-card:hover .post-media img{transform:s
 .footer-money{margin:28px 0 0;color:var(--bone-mute);font-size:.9rem;line-height:1.5;max-width:90ch}
 .footer-money a{color:var(--bone-dim)}
 .leader-card .leader-link{margin-top:10px}
+
+/* ---------- links page (/links): the club's own "link in bio" page, one column of big buttons ---------- */
+body[data-page="links"]{padding-bottom:0}
+.links-backdrop{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.links-backdrop img{width:100%;height:100%;object-fit:cover;opacity:.22;filter:grayscale(.4) contrast(1.1)}
+.links-backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,7,10,.55),rgba(9,7,10,.92) 45%,var(--iron-950))}
+.links-page{display:flex;justify-content:center;align-items:flex-start;gap:48px;padding:calc(28px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.links-col{width:100%;max-width:560px}
+.links-head{text-align:center;margin-bottom:22px}
+.links-crest{width:112px;height:112px;margin:0 auto 12px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(116,66,180,.35))}
+.links-head h1{margin:0;font-family:var(--font-display);font-size:clamp(2.4rem,10vw,3.2rem);color:var(--bone);letter-spacing:.01em}
+.links-tag{margin:.35em 0 16px;font-family:var(--font-caps);font-size:.74rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gilt-hi)}
+.links-social{display:flex;justify-content:center;gap:10px;margin:0;padding:0;list-style:none}
+.links-social a{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;color:var(--bone);background:rgba(26,21,30,.85);border:1px solid var(--plate-line);transition:transform var(--dur-1) var(--ease),border-color var(--dur-1) var(--ease),color var(--dur-1) var(--ease)}
+.links-social a:hover{transform:translateY(-2px);border-color:var(--line-hi);color:var(--gilt-hi)}
+.links-social .icon{width:20px;height:20px}
+.links-h{margin:26px 0 10px;font-family:var(--font-caps);font-size:.78rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--bone-mute);text-align:center}
+.links-list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.link-row{
+  --pc:rgba(214,168,76,.55);
+  position:relative;display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 16px;
+  color:var(--bone);text-decoration:none;
+  background:linear-gradient(180deg,rgba(52,43,58,.6),rgba(20,16,23,.92)),var(--iron-850);
+  border:1px solid var(--plate-line);border-radius:var(--radius);
+  box-shadow:0 10px 24px -14px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.05);
+  transition:transform var(--dur-1) var(--ease),border-color var(--dur-1) var(--ease),box-shadow var(--dur-1) var(--ease);
+}
+.link-row::before{
+  content:"";position:absolute;inset:4px;pointer-events:none;
+  background:
+    linear-gradient(var(--pc),var(--pc)) left top/10px 2px no-repeat,linear-gradient(var(--pc),var(--pc)) left top/2px 10px no-repeat,
+    linear-gradient(var(--pc),var(--pc)) right top/10px 2px no-repeat,linear-gradient(var(--pc),var(--pc)) right top/2px 10px no-repeat,
+    linear-gradient(var(--pc),var(--pc)) left bottom/10px 2px no-repeat,linear-gradient(var(--pc),var(--pc)) left bottom/2px 10px no-repeat,
+    linear-gradient(var(--pc),var(--pc)) right bottom/10px 2px no-repeat,linear-gradient(var(--pc),var(--pc)) right bottom/2px 10px no-repeat;
+}
+.link-row:hover{color:var(--bone);transform:translateY(-2px);border-color:var(--line-hi);box-shadow:var(--shadow-lift)}
+.link-row:active{transform:translateY(0);transition-duration:60ms}
+.link-icon{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgba(9,7,10,.6);border:1px solid var(--plate-line);color:var(--gilt-hi)}
+.link-icon .icon{width:20px;height:20px}
+.link-text{flex:1;min-width:0;display:grid;line-height:1.25}
+.link-text strong{font-family:var(--font-caps);font-size:.95rem;font-weight:800;letter-spacing:.06em}
+.link-text small{font-size:.92rem;color:var(--bone-dim);overflow-wrap:anywhere}
+.link-go{flex:none;width:18px;height:18px;color:var(--bone-mute);transition:transform var(--dur-1) var(--ease)}
+.link-row:hover .link-go{transform:translateX(3px);color:var(--gilt-hi)}
+.link-ember{--pc:rgba(255,236,210,.6);border-color:rgba(255,160,77,.6);background:linear-gradient(180deg,var(--ember-hi),var(--ember) 45%,var(--ember-lo))}
+.link-ember,.link-ember:hover,.link-ember .link-text small,.link-ember .link-go,.link-ember:hover .link-go{color:#1b0d03}
+.link-ember .link-icon{background:rgba(27,13,3,.85);border-color:rgba(27,13,3,.4);color:var(--ember-hi)}
+.link-gilt{--pc:rgba(255,248,225,.65);border-color:rgba(243,207,122,.6);background:linear-gradient(180deg,var(--gilt-hi),var(--gilt) 50%,var(--gilt-lo))}
+.link-gilt,.link-gilt:hover,.link-gilt .link-text small,.link-gilt .link-go,.link-gilt:hover .link-go{color:#1d1406}
+.link-gilt .link-icon{background:rgba(29,20,6,.88);border-color:rgba(29,20,6,.4);color:#ff6b5e}
+.link-ig .link-icon{color:#f77fb0}
+.link-fb .link-icon{color:#79a8ff}
+.link-tt .link-icon{color:#6ff0e8}
+.link-yt .link-icon{color:#ff6b5e}
+.link-dc .link-icon{color:#a5a9ff}
+.links-share{display:flex;justify-content:center;margin-top:22px}
+.links-foot{margin-top:28px;text-align:center;font-size:.9rem;color:var(--bone-mute)}
+.links-foot p{margin:0 0 .3em}
+.links-foot p:first-child{font-family:var(--font-caps);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gilt)}
+.links-qr{display:none}
+@media (min-width:1000px){
+  .links-page{padding-top:56px}
+  .links-qr{display:block;position:sticky;top:56px;width:260px;padding:20px;text-align:center;background:linear-gradient(180deg,rgba(52,43,58,.6),rgba(20,16,23,.92)),var(--iron-850);border:1px solid var(--plate-line);border-radius:var(--radius);box-shadow:var(--shadow-deep)}
+  .links-qr img{width:220px;height:220px;margin:0 auto 14px;border-radius:6px}
+  .links-qr h2{font-family:var(--font-caps);font-size:1rem;letter-spacing:.08em;margin-bottom:.4em}
+  .links-qr p{margin:0;font-size:.92rem;color:var(--bone-dim)}
+}

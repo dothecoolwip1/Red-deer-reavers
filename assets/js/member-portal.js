@@ -926,7 +926,7 @@
   //  * If an office has no name at all, OFFICER_NO_ACCOUNT supplies the name below; otherwise it reads "not assigned".
   // None of this decides anything or grants any permission, and the fallback names are ignored the moment an office has a real holder.
   var NOT_LINKED = ' (account not currently linked)';
-  var OFFICER_NO_ACCOUNT = { president: 'Kedrixx', treasurer: 'Carmalee' };
+  var OFFICER_NO_ACCOUNT = { treasurer: 'Carmalee' };
   function officerName(office, name) {
     if (name) return String(name).replace(/\s*\(no currently active account\)\s*$/i, NOT_LINKED);
     return OFFICER_NO_ACCOUNT[office] ? OFFICER_NO_ACCOUNT[office] + NOT_LINKED : 'not assigned';

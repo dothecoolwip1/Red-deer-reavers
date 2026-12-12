@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { RECEIPTS_BUCKET, SITE_MEDIA_BUCKET, SUPABASE_KEY, SUPABASE_URL, TABLE_PREFIX } from "./config";
 import type { CheckoutRequest, Id, PublicSignup, RegistrationCheck, Session, SignupForm, SquareItem, Store, TableName, Tables } from "./types";
-import { roleFrom, type Role } from "../lib/roles";
+import { isRole, type Role } from "../lib/roles";
 import { liveWebsite } from "./website";
 import { liveAttendance } from "./attendance";
 import { liveAccess } from "./access";
@@ -25,7 +25,7 @@ const ORDER: Partial<Record<TableName, [string, boolean]>> = {
   budgets: ["category", true], payment_links: ["title", true], gear_log: ["at", false], sponsor_deliverables: ["due", true],
   site_content: ["updated_at", false], site_content_history: ["changed_at", false],
   square_items: ["sort_order", true], square_payments: ["paid_at", false], dues: ["month", false], dues_exemptions: ["starts_month", false],
-  qr_codes: ["created_at", false],
+  qr_codes: ["created_at", false], site_links: ["position", true],
   event_signups: ["event_date", true], event_tickets: ["sort_order", true], event_registrations: ["created_at", false]
 };
 
@@ -92,7 +92,7 @@ export async function liveSession(): Promise<Session | null> {
   const { data: role, error } = await supabase().rpc("reavers_app_my_role");
   fail(error);
   const meta = user.user_metadata || {};
-  const r = (["finance", "exec", "member"].includes(role) ? role : roleFrom({ finance: false, exec: false, member: false })) as Role;
+  const r: Role = isRole(role) ? role : "none";
   // Before the page access migration is applied the function doesn't exist: every page then follows the role, as before.
   const pages = await supabase().rpc("reavers_app_my_pages");
   if (pages.error && !isMissingSetup(pages.error)) fail(pages.error);

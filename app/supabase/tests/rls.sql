@@ -486,3 +486,42 @@ select 'targets kept', count(*) from reavers_app_social_targets;
 delete from reavers_app_social_accounts where id = '00000000-0000-0000-0000-0000000000a1';
 reset role;
 select 'after disconnect', (select count(*) from reavers_app_social_tokens), (select count(*) from reavers_app_social_targets where account_id is null and account_name = 'Reavers Page');
+-- Club tiers (bylaws): officers get their pages and no money, a BuhurtOS captain alone is an officer, not an admin,
+-- the secretary views money, and a member in their first 3 months can't file expense claims yet.
+reset role;
+insert into auth.users(id) values ('00000000-0000-0000-0000-000000000006'), ('00000000-0000-0000-0000-000000000007'), ('00000000-0000-0000-0000-000000000008');
+insert into public.team_officers(team_id, user_id, office) values ('a87fcf7c-c3a3-4fb6-b373-9c0b61676d68', '00000000-0000-0000-0000-000000000006', 'Secretary Assistant');
+insert into public.captains_stub values ('a87fcf7c-c3a3-4fb6-b373-9c0b61676d68', '00000000-0000-0000-0000-000000000007');
+insert into public.team_memberships_stub values ('a87fcf7c-c3a3-4fb6-b373-9c0b61676d68', '00000000-0000-0000-0000-000000000008');
+insert into reavers_app_people(name, user_id, started_on) values ('New Fighter', '00000000-0000-0000-0000-000000000008', current_date - 20);
+set role authenticated;
+\set u6 '00000000-0000-0000-0000-000000000006'
+\set u7 '00000000-0000-0000-0000-000000000007'
+\set u8 '00000000-0000-0000-0000-000000000008'
+select set_config('test.uid', :'u6', false);
+select 'officer role', reavers_app_my_role();
+select 'officer pages', reavers_app_my_pages()->>'attendance', reavers_app_my_pages()->>'site', reavers_app_my_pages()->>'ledger', reavers_app_my_pages()->>'dues', reavers_app_my_pages()->>'sponsors';
+select 'officer sees ledger rows', count(*) from reavers_app_transactions;
+insert into reavers_app_site_content(page, key, kind, value, original) values ('index.html', 'txt:off1', 'text', 'Officer edit', 'x');
+select set_config('test.uid', :'u7', false);
+select 'captain role', reavers_app_my_role();
+\set ON_ERROR_STOP 0
+select reavers_app_access_people();
+\set ON_ERROR_STOP 1
+select set_config('test.uid', :'u3', false);
+select 'secretary role', reavers_app_my_role(), reavers_app_my_pages()->>'ledger';
+select set_config('test.uid', :'u8', false);
+select 'probation role', reavers_app_my_role();
+\set ON_ERROR_STOP 0
+insert into reavers_app_reimbursements(submitter_name,description,amount_cents) values ('New','Tape',500);
+insert into storage.objects(bucket_id,name) values ('reavers-app-receipts', :'u8' || '/r.jpg');
+\set ON_ERROR_STOP 1
+insert into reavers_app_waivers(season, full_name, signed_name) values (2026,'New Fighter','new fighter');
+select 'probation waivers', count(*) from reavers_app_waivers;
+reset role;
+update reavers_app_people set started_on = current_date - 100 where user_id = '00000000-0000-0000-0000-000000000008';
+set role authenticated;
+select 'after probation role', reavers_app_my_role();
+insert into reavers_app_reimbursements(submitter_name,description,amount_cents) values ('New','Tape',500);
+select set_config('test.uid', :'u1', false);
+select 'tiers in page access', name, role from reavers_app_access_people() order by role, name;

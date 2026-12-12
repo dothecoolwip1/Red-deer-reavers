@@ -11,7 +11,7 @@ const publicFiles = [
   "media.html","social.html","store.html","styles.css","sw.js","team-data.js","team.html","training.html",
   "members.html","about.html","reavers-sw.js","members-t.html","members.webmanifest","programs.html","involved.html","steps.html","contact.html","resources.html","privacy.html","terms.html",
   "events.json","members.json","programs.json",
-  "sponsors.html","sponsors.js","sponsors.css","donate.html","leadership.html",
+  "sponsors.html","sponsors.js","sponsors.css","donate.html","leadership.html","links.html",
   "_redirects","_headers"
 ];
 
@@ -94,7 +94,9 @@ const qrTargets = {
   home: siteUrl,
   join: new URL("training.html#start", siteUrl).href,
   community: new URL("community.html#book", siteUrl).href,
-  events: new URL("events.html", siteUrl).href
+  events: new URL("events.html", siteUrl).href,
+  // The one code for banners, flyers and bios: the links page (scripts/pages/links.page.mjs) leads to every channel.
+  links: new URL("links", siteUrl).href
 };
 
 // The club crest sits in a white badge in the middle of each code. Error correction level H keeps them scannable

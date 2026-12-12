@@ -77,6 +77,10 @@ export type Dues = {
 export type DuesExemption = {
   id: Id; member_key: string; member_name: string; reason: string | null; starts_month: string; ends_month: string | null;
 };
+export type SiteLink = {
+  id: Id; section: import("../lib/siteLinks").LinkSection; position: number; label: string; note: string | null; url: string;
+  icon: string; style: import("../lib/siteLinks").LinkStyle; visible: boolean; updated_at?: string;
+};
 export type QrCode = { id: Id; title: string; note: string | null; url: string; created_at?: string };
 export type CheckoutRequest = { item_id: Id; quantity: number; buyer_name: string; buyer_email: string; dues_month?: string | null; return_url: string };
 
@@ -119,7 +123,7 @@ export type Tables = {
   compliance: Compliance; gear: Gear; gear_log: GearLog; waivers: Waiver; incidents: Incident;
   site_content: SiteContent; site_content_history: SiteHistory;
   square_items: SquareItem; square_payments: SquarePaymentRow; dues: Dues; dues_exemptions: DuesExemption;
-  qr_codes: QrCode;
+  qr_codes: QrCode; site_links: SiteLink;
   event_signups: EventSignup; event_tickets: EventTicket; event_registrations: EventRegistration;
   tournaments: Tournament; tournament_fighters: TournamentFighter; tournament_sales: TournamentSale;
   tournament_expenses: TournamentExpense; tournament_cash_boxes: CashBox;
