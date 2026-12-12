@@ -1112,3 +1112,39 @@ body[data-page="links"]{padding-bottom:0}
   .crew-card .shield.sm{--size:44px}
   .footer-brand img{width:60px;height:60px}
 }
+
+/* ---------- readability for every age (Dec 2026): no tiny text, easier tap targets, plain form labels ---------- */
+body{font-size:1.125rem}
+.eyebrow{font-size:.8rem;letter-spacing:.18em}
+.label,.crew-card .role,.money-notice .label,.hub-live .hub-kicker,.news-card span,.post-source{font-size:.76rem;letter-spacing:.14em}
+.pennant{font-size:.68rem;letter-spacing:.12em}
+.chip{font-size:.74rem;letter-spacing:.08em}
+.record-tile span,.footer-brand span,.seal span{font-size:.72rem;letter-spacing:.14em}
+.war-card .war-date,.visit-time,.muster-time span{font-size:.8rem;letter-spacing:.12em}
+.btn-sm{font-size:.8rem;min-height:44px}
+.text-link{font-size:.86rem;letter-spacing:.1em;min-height:44px}
+.social-links a,.social-link,.chip-btn{font-size:.8rem;min-height:44px}
+.menu-sheet a{font-size:.92rem;min-height:52px}
+.dock a{font-size:.68rem;letter-spacing:.06em}
+.brand-word small{font-size:.62rem}
+.footer-cols .footer-h{font-size:.8rem;letter-spacing:.16em}
+.footer-cols a{display:flex;align-items:center;min-height:40px}
+.footer-base{font-size:.95rem}
+.footer-base a{display:inline-block;padding:10px 2px}
+.footer-money{font-size:.98rem}
+.form-note,.form-status{font-size:1rem}
+/* Form labels: plain sentence case in the body font, not tiny spaced capitals */
+.form label,.form-checks legend{font-family:var(--font-body);font-size:1.02rem;font-weight:700;letter-spacing:normal;text-transform:none;color:var(--bone)}
+.form input,.form select,.form textarea{font-size:1.05rem;min-height:48px}
+.form .form-checks input{width:24px;height:24px;min-height:0}
+.form .form-checks label{min-height:44px}
+/* Names on small cards in the clear capital font; the blackletter stays for big headings */
+.fighter-card h3,.crew-card h3,.team-lead-link strong{font-family:var(--font-caps);font-weight:800;letter-spacing:.02em}
+.fighter-card h3{font-size:1.35rem}
+.crew-card h3{font-size:1.3rem}
+.team-lead-link strong{font-size:1.15rem}
+.muted,.form-note{color:var(--bone-dim)}
+@media (max-width:759px){
+  body[data-page="team"] .fighter-card h3{font-size:1.05rem}
+  .leader-card h3{font-size:1.1rem}
+}

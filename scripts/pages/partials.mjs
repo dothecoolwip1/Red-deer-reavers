@@ -149,7 +149,7 @@ const MENU = [
 export const header = (active, { solid = false, cta = ["training.html#start", "Join"] } = {}) => `
 <header class="site-header${solid ? " always-solid" : ""}" data-header>
   <div class="shell header-inner">
-    <a class="brand" href="index.html">
+    <a class="brand" href="index.html" aria-label="Red Deer Reavers home">
       <img src="assets/crest-96.webp" alt="" width="52" height="52">
       <span class="brand-word"><strong>Reavers</strong><small>Red Deer · Alberta</small></span>
     </a>
