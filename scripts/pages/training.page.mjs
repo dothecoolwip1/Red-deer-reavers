@@ -1,4 +1,4 @@
-import { head, header, footer, dock, scripts, photo, icon } from "./partials.mjs";
+import { head, header, footer, dock, scripts, photo, icon, BOS_SITE } from "./partials.mjs";
 
 export const file = "training.html";
 export default () => `${head({
@@ -89,7 +89,7 @@ export default () => `${head({
         <p class="eyebrow">Start here</p>
         <h2 id="start-title">Come try it</h2>
         <p class="lede" style="margin:0 0 18px">Send a quick note. We will confirm the session, answer your questions, and make sure somebody knows you are coming.</p>
-        <p class="muted">Already training with us? <a href="team.html#add-profile">Add your fighter profile</a> so you appear on the team page.</p>
+        <p class="muted">Already training with us? <a href="${BOS_SITE}/team-manager?join=red-deer-reavers" target="_blank" rel="noopener">Add your fighter profile</a> so you appear on the team page.</p>
       </div>
       <form class="plate form" data-join-form>
         <label>Name<input type="text" name="name" autocomplete="name" required></label>

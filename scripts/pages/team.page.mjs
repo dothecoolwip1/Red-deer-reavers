@@ -1,4 +1,4 @@
-import { head, header, footer, dock, scripts, photo, icon, BOS_SITE } from "./partials.mjs";
+import { head, header, footer, dock, scripts, photo, icon } from "./partials.mjs";
 
 export const file = "team.html";
 export default () => `${head({
@@ -20,15 +20,8 @@ export default () => `${head({
 
   <section class="section-tight" id="fighters" aria-labelledby="fighters-title">
     <div class="shell">
-      <div class="section-head"><p class="eyebrow">The fighters</p><h2 id="fighters-title">Meet the fighters</h2></div>
-      <div class="fighter-grid" data-fighter-grid></div>
-      <div class="plate team-strip" id="add-profile">
-        <p><strong>Fight with the Reavers?</strong> Add your fighter profile and it shows up here once the captain approves you.</p>
-        <div class="btn-row">
-          <a class="btn btn-ember btn-sm" data-bos-link="join" href="${BOS_SITE}/team-manager?join=red-deer-reavers" target="_blank" rel="noopener">Add my profile ${icon("external")}</a>
-          <a class="btn btn-sm" data-bos-link="claim" href="${BOS_SITE}/claim-profile" target="_blank" rel="noopener">I'm already listed</a>
-        </div>
-      </div>
+      <div class="section-head"><p class="eyebrow">Fighters &amp; crew</p><h2 id="fighters-title">Meet the team</h2></div>
+      <div class="fighter-grid" data-fighter-grid data-with-crew></div>
     </div>
   </section>
 
@@ -47,13 +40,6 @@ export default () => `${head({
         <span><span class="label">Who runs the club</span><strong id="lead-title">Executive, captains &amp; officers</strong></span>
         ${icon("arrow")}
       </a>
-    </div>
-  </section>
-
-  <section class="section-tight" data-crew-section aria-labelledby="crew-title">
-    <div class="shell">
-      <div class="section-head"><p class="eyebrow">Behind the list</p><h2 id="crew-title">Crew</h2></div>
-      <div class="crew-grid" data-crew-grid></div>
     </div>
   </section>
 
