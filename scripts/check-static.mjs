@@ -5,6 +5,9 @@ const root = process.cwd();
 const out = path.join(root, "_site");
 const htmlFiles = (await fs.readdir(out)).filter(file => file.endsWith(".html"));
 let failures = 0;
+// Paths the host forwards (the _redirects file), such as /3d: a link to one of those is a good link though no file has that name.
+const forwarded = new Set((await fs.readFile(path.join(out, "_redirects"), "utf8").catch(() => "")).split("\n")
+  .map(line => line.trim()).filter(line => line && !line.startsWith("#")).map(line => line.split(/\s+/)[0]).filter(from => !from.includes("*")));
 
 for (const file of htmlFiles) {
   const html = await fs.readFile(path.join(out, file), "utf8");
@@ -25,6 +28,7 @@ for (const file of htmlFiles) {
   for (const ref of refs) {
     if (/^(?:https?:|mailto:|tel:|data:)/i.test(ref)) continue;
     const clean = decodeURIComponent(ref);
+    if (forwarded.has(clean)) continue;
     const target = clean === "/" || clean === "./" ? path.join(out, "index.html") : path.join(out, clean);
     try { await fs.access(target); }
     catch {

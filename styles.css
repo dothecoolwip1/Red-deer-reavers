@@ -1163,6 +1163,8 @@ body{font-size:1.125rem}
 .f3d-status.is-error strong{color:var(--bone)}
 .f3d-hint{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;font-size:.78rem;color:var(--bone-mute);opacity:0;transition:opacity .4s}
 .f3d.is-ready .f3d-hint{opacity:.85}
+.f3d-festive{position:absolute;top:10px;right:12px;z-index:2;min-height:40px;padding:6px 12px;font-size:.7rem;background:rgba(14,12,11,.72)}
+.f3d-festive[hidden]{display:none}
 .f3d-controls{display:grid;gap:14px}
 .f3d-group h2{margin:0 0 6px;font-family:var(--font-caps);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gilt)}
 .f3d-group .chip-btn{min-height:44px}
@@ -1171,6 +1173,11 @@ body{font-size:1.125rem}
 .f3d .btn-row>.btn{width:auto;flex:1 1 auto}
 .f3d-home{padding:calc(var(--header-h,76px) + 24px) 0 40px;text-align:center}
 .f3d-home h1{margin:0 0 6px;font-size:clamp(2rem,7vw,3.2rem)}
+.f3d-home:has(.f3d-snow){position:relative;overflow:hidden}
+.f3d-snow{position:absolute;inset:0;pointer-events:none}
+.f3d-snow i{position:absolute;top:-3%;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.75;animation:f3d-snow var(--t) linear var(--d) infinite}
+@keyframes f3d-snow{from{top:-3%;transform:translateX(0)}to{top:103%;transform:translateX(var(--w))}}
+@media (prefers-reduced-motion:reduce){.f3d-snow{display:none}}
 .f3d-home .lede{margin:0 auto 22px;max-width:36ch}
 .f3d-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .f3d-card{display:flex;flex-direction:column;gap:4px;padding:0 0 14px;background:linear-gradient(180deg,var(--iron-900),var(--iron-950));border:1px solid rgba(214,168,76,.28);color:var(--bone);text-decoration:none;transition:border-color var(--dur-1) var(--ease),transform var(--dur-2) var(--ease)}
@@ -1197,6 +1204,7 @@ body{font-size:1.125rem}
   .f3d-head h1{font-size:1.35rem;line-height:1.2}
   .f3d-stage{height:calc(100svh - var(--header-h,64px) - var(--dock-h) - 324px);min-height:290px;max-height:62svh;margin:4px 0 8px}
   .f3d-hint{font-size:.7rem;bottom:4px}
+  .f3d-festive{top:6px;right:8px;font-size:.62rem;letter-spacing:.08em;padding:6px 10px}
   .f3d-controls{gap:6px;padding-left:0;padding-right:0}
   .f3d-group{display:grid;grid-template-columns:70px 1fr;align-items:center;min-width:0}
   .f3d-group h2{margin:0;padding-left:12px;font-size:.58rem;letter-spacing:.08em;line-height:1.2}

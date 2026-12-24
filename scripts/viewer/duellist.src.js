@@ -101,6 +101,8 @@ export async function createDuellist(gltf, opts) {
   pawn.updateMatrixWorld(true);
   { const at = wp(B.hip); model.position.x -= at.x; model.position.z -= at.z; model.updateMatrixWorld(true); }
   const F0 = V(0, 0, 1);
+  // A holiday look (festive.src.js) is measured onto the helmet now, while the fighter stands at rest.
+  const outfit = opts.dress ? opts.dress(model) : null;
   const legs = [0, 1].map(i => {
     const down = wp(B.calf[i]).sub(wp(B.thigh[i])).normalize();
     const L = tools.limb(B.thigh[i], B.calf[i], B.foot[i], V().crossVectors(F0, down));
@@ -605,6 +607,7 @@ export async function createDuellist(gltf, opts) {
     me.twist += (twist - me.twist) * kf; me.lean += (lean - me.lean) * kf; me.dip += (dip - me.dip) * kf;
     me.settle(dt);
     fighter.update(dt);
+    if (outfit) outfit.update(dt);
   };
   /** Draw-time only: the body as wide as its weight makes it. */
   me.wide = on => { pawn.scale.set(on ? me.girth : 1, 1, on ? me.girth : 1); };

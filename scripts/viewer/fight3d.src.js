@@ -15,6 +15,7 @@ import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 import { escapeHtml, fresh, loader, setRelease, smallDevice } from "./rig.src.js";
 import { CATEGORIES, FORMAT, RULES_VERSION, describe, learn, rng, simulate } from "./duel.mjs";
 import { createBout, createDuellist } from "./duellist.src.js";
+import { dress, lookById, lookFor, weather } from "./festive.src.js";
 
 setRelease(import.meta.url);
 const root = document.querySelector("[data-fight3d]");
@@ -61,8 +62,13 @@ async function main() {
   const link = withSeed => {
     const q = new URLSearchParams({ c: choice.category, a: choice.who[0], b: choice.who[1], ha: choice.height[0], wa: choice.weight[0], hb: choice.height[1], wb: choice.weight[1] });
     if (withSeed && choice.seed) q.set("s", choice.seed);
+    if (askedLook) q.set("look", askedLook);
     return q;
   };
+  // The holiday look, if one is on today (festive.src.js), unless the visitor chose plain armour on a fighter's own page.
+  const askedLook = params.get("look");
+  let look = askedLook ? lookById(askedLook) : lookFor();
+  try { if (look && !askedLook && localStorage.getItem("reavers-plain-armour") === look.id) look = null; } catch { /* private browsing */ }
   const remember = withSeed => { const next = new URL(location.href); next.search = link(withSeed).toString(); history.replaceState(null, "", next); };
 
   // ---------- Scene ----------
@@ -110,6 +116,8 @@ async function main() {
   }
   // A ring on the floor under each fighter, in the colour of its side of the scoreboard.
   const marks = CORNER.map(c => { const m = new Mesh(new RingGeometry(0.34, 0.4, 48), new MeshBasicMaterial({ color: c, transparent: true, opacity: 0.55, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.006; scene.add(m); return m; });
+
+  const sky = look ? weather(scene, look, { unit: 1, radius: 5, height: 3.6, ring: [2.3, 3], lite: smallDevice, still: matchMedia("(prefers-reduced-motion: reduce)").matches, camera }) : null;
 
   // Sparks where steel meets steel.
   const glow = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), grad = g.createRadialGradient(32, 32, 0, 32, 32, 32); grad.addColorStop(0, "rgba(255,255,255,1)"); grad.addColorStop(0.3, "rgba(255,220,150,.7)"); grad.addColorStop(1, "rgba(255,160,60,0)"); g.fillStyle = grad; g.fillRect(0, 0, 64, 64); return new CanvasTexture(c); })();
@@ -159,7 +167,8 @@ async function main() {
     for (const i of [0, 1]) {
       const x = fighterOf(i);
       made.push(await createDuellist({ scene: cloneSkinned(base[i].scene), animations: base[i].animations.map(c => c.clone()) }, {
-        scene, metres: choice.height[i] / 100, girth: girthOf(choice.height[i], choice.weight[i]), kit: kitOf(), style: STYLE[choice.category], idle: x.idle, name: x.name, phase: i * 2.1
+        scene, metres: choice.height[i] / 100, girth: girthOf(choice.height[i], choice.weight[i]), kit: kitOf(), style: STYLE[choice.category], idle: x.idle, name: x.name, phase: i * 2.1,
+        dress: look ? model => dress(model, look, { unit: 1, forward: new Vector3(0, 0, 1) }) : null
       }));
       if (token !== building) { for (const f of made) scene.remove(f.pawn); return; }
     }
@@ -413,6 +422,7 @@ async function main() {
     const whole = play.paused ? 0 : dt * (play.on ? play.speed : 1), n = Math.max(1, Math.ceil(whole / 0.034));
     if (whole > 0) for (let i = 0; i < n; i++) step(whole / n);
     stepFlashes(play.paused ? 0 : dt);
+    if (sky) sky.update(dt);
     if (!draw) return;
     resize();
     if (hooks.fixedCam) { camera.position.set(...hooks.fixedCam); controls.target.set(0, 1.0, 0); }

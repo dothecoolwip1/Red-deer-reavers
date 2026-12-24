@@ -11,6 +11,7 @@ import {
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { attach, createFighter, escapeHtml, fresh, loader, mb, setRelease, smallDevice } from "./rig.src.js";
+import { dress, lookById, lookFor, weather } from "./festive.src.js";
 
 setRelease(import.meta.url);
 const root = document.querySelector("[data-fighter3d]");
@@ -39,19 +40,29 @@ async function main() {
     fetch(fresh("assets/models/fighters/fighters.json"), { cache: "no-cache" }).then(r => (r.ok ? r.json() : [])).catch(() => []),
     fetch(fresh("assets/models/gear/gear.json"), { cache: "no-cache" }).then(r => (r.ok ? r.json() : [])).catch(() => [])
   ]);
+  // The holiday look, if one is on today (festive.src.js). ?look=<name> shows one on any day, ?look=off none; a look
+  // asked for by name is carried from fighter to fighter.
+  const askedLook = params.get("look");
+  const look = askedLook ? lookById(askedLook) : lookFor();
+  const keepLook = askedLook ? `&look=${encodeURIComponent(askedLook)}` : "";
   // No fighter asked for: show the homepage, a card for every fighter, and load nothing heavy.
   const home = document.querySelector("[data-f3d-home]");
   if (!wanted && home && fighters.length) {
     root.hidden = true;
     home.hidden = false;
-    home.querySelector("[data-f3d-list]").innerHTML = fighters.map(f => `<li><a class="f3d-card" href="/3d?f=${encodeURIComponent(f.id)}">` +
+    if (look && look.id === "christmas") {
+      // Snow over the cards too. The page's own styles keep it still for anyone who asks for less motion.
+      const flakes = Array.from({ length: 28 }, (_, i) => `<i style="--x:${(i * 37 + 11) % 100}%;--s:${3 + (i * 7) % 5}px;--t:${9 + (i * 5) % 8}s;--d:-${(i * 13) % 17}s;--w:${((i * 29) % 60) - 30}px"></i>`).join("");
+      home.insertAdjacentHTML("afterbegin", `<div class="f3d-snow" aria-hidden="true">${flakes}</div>`);
+    }
+    home.querySelector("[data-f3d-list]").innerHTML = fighters.map(f => `<li><a class="f3d-card" href="/3d?f=${encodeURIComponent(f.id)}${keepLook}">` +
       (f.poster ? `<img src="${escapeHtml(f.poster)}" alt="" width="480" height="640" loading="lazy" decoding="async">` : `<span class="f3d-card-blank" aria-hidden="true"></span>`) +
       `<span class="f3d-card-name">${escapeHtml(f.name)}</span><span class="f3d-card-go">Open in 3D</span></a></li>`).join("");
     return;
   }
   const x = fighters.find(f => f.id === wanted) || fighters[0] || null;
   const picker = $("[data-fighters]");
-  picker.innerHTML = fighters.map(f => `<a class="chip-btn" href="?f=${encodeURIComponent(f.id)}" ${f === x ? " aria-current=\"page\"" : ""}>${escapeHtml(f.name)}</a>`).join("");
+  picker.innerHTML = fighters.map(f => `<a class="chip-btn" href="?f=${encodeURIComponent(f.id)}${keepLook}" ${f === x ? " aria-current=\"page\"" : ""}>${escapeHtml(f.name)}</a>`).join("");
   if (!x) return fail("No 3D fighters yet", "Check back soon.");
   const id = x.id;
   const name = x.name;
@@ -130,6 +141,33 @@ async function main() {
   key.shadow.camera.right = key.shadow.camera.top = height;
   key.shadow.camera.far = height * 8;
   rim.position.set(-height * 2, height * 1.5, -height * 2);
+
+  // The holiday look: something to wear, something in the air, and a button to take it off again. The fighter is still
+  // standing at rest here, facing +Z, which is how the look is measured onto the helmet.
+  const festive = { look, on: false, outfit: null, sky: null };
+  if (look) {
+    model.updateMatrixWorld(true);
+    festive.outfit = dress(model, look, { unit: fighter.unitsPerMetre, forward: new Vector3(0, 0, 1) });
+    festive.sky = weather(scene, look, { unit: fighter.unitsPerMetre, lite: smallDevice, still: matchMedia("(prefers-reduced-motion: reduce)").matches, camera });
+    const button = $("[data-festive]"), KEY = "reavers-plain-armour";
+    const set = yes => {
+      festive.on = yes;
+      if (festive.outfit) festive.outfit.show(yes);
+      if (festive.sky) festive.sky.show(yes);
+      // The button says what a tap gives you.
+      if (button) button.textContent = yes ? "Plain armour" : look.name;
+    };
+    let plain = false;
+    try { plain = !askedLook && localStorage.getItem(KEY) === look.id; } catch { /* private browsing */ }
+    set(!plain);
+    if (button && (festive.outfit || festive.sky)) {
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        set(!festive.on);
+        try { if (festive.on) localStorage.removeItem(KEY); else localStorage.setItem(KEY, look.id); } catch { /* private browsing */ }
+      });
+    }
+  }
 
   // Moves
   const prettyName = n => String(n || "Move").replace(/^.*[|:]/, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().replace(/^\w/, c => c.toUpperCase());
@@ -274,6 +312,8 @@ async function main() {
   // One frame: the fighter (the move, the arms that hold something, the fingers), then the camera.
   const frame = dt => {
     fighter.update(dt);
+    if (festive.outfit) festive.outfit.update(dt);
+    if (festive.sky) festive.sky.update(dt);
     reframe(dt);
     controls.update();
     renderer.render(scene, camera);
@@ -286,7 +326,7 @@ async function main() {
   });
   $("[data-stage-status]").hidden = true;
   root.classList.add("is-ready");
-  window.__fighter3d = { scene, model, mixer, state, camera, renderer, controls, frame, clips, play, arms };
+  window.__fighter3d = { scene, model, mixer, state, camera, renderer, controls, frame, clips, play, arms, festive };
 }
 
 main().catch(error => { console.error(error); fail("Something went wrong", "Reload the page to try again."); });
