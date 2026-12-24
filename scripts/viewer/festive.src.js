@@ -244,8 +244,9 @@ function santaHat(fit) {
   band.position.y = 0.012;
   const pom = new Mesh(fluff(new IcosahedronGeometry(0.04, 3), 0.014, 5), cloth(0xf6f1e7, { roughness: 1 }));
   g.add(hat, band, pom);
-  // The top flops over to the wearer's right and a little back, and swings when the head moves.
-  const y0 = Math.max(fit.rise + 0.012, H * 0.3), droop = new Vector2(-0.82, -0.57).multiplyScalar(2.75), sway = swing(g, { stiff: 11, damp: 0.2, give: 0.12, most: 0.7 });
+  // The top flops over to the wearer's right (so it shows from the front, where the page first looks from) and swings
+  // when the head moves.
+  const y0 = Math.max(fit.rise + 0.012, H * 0.3), droop = new Vector2(-0.98, 0.2).multiplyScalar(2.75), sway = swing(g, { stiff: 11, damp: 0.2, give: 0.12, most: 0.7 });
   const lay = () => {
     const a = droop.clone().add(sway.lag), angle = a.length(), tip = bend(cone.attributes.position, rest, y0, H, angle, a.divideScalar(angle || 1), 0.9);
     cone.computeVertexNormals();
