@@ -1,0 +1,449 @@
+// Holiday looks for the 3D fighters: something to wear and something in the air, switched on by the date. A Santa hat and
+// snow through December, bunny ears and whiskers over Easter. Everything here is built in code (no model files, nothing
+// to download) and fitted to each fighter's own helmet, which is measured when the fighter is dressed.
+//
+// `lookFor(date)` says which look is on, `dress(model, look, …)` puts it on a fighter and `weather(scene, look, …)` adds
+// what falls from the sky or lies on the floor. Each returns `{ update(dt), show(on), dispose() }`.
+import {
+  BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, Group, IcosahedronGeometry, LatheGeometry, Matrix4,
+  Mesh, MeshBasicMaterial, MeshStandardMaterial, Points, PointsMaterial, Quaternion, SphereGeometry, TorusGeometry, Vector2, Vector3
+} from "three";
+
+// ---------- The calendar ----------
+
+const on = (y, m, d) => new Date(y, m - 1, d);
+const plus = (date, days) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+/** Easter Sunday (the Western date) for a year. */
+export function easterSunday(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+  return on(y, Math.floor(n / 31), (n % 31) + 1);
+}
+
+// Each look: what it is called on the page, and the days it is on (first day, last day) in a given year. The first look
+// in the list that is on wins. Remembrance Day (November 11) and the National Day for Truth and Reconciliation
+// (September 30) are left out on purpose: the fighters stay as they are on those days.
+export const LOOKS = [
+  { id: "christmas", name: "Santa hat and snow", days: y => [[on(y, 12, 1), on(y, 12, 30)]] },
+  { id: "easter", name: "Bunny ears and whiskers", days: y => { const e = easterSunday(y); return [[plus(e, -7), plus(e, 1)]]; } }
+];
+export const lookById = id => LOOKS.find(l => l.id === id) || null;
+/** The look that is on for a date (the visitor's own calendar day), or null. */
+export function lookFor(date = new Date()) {
+  const day = on(date.getFullYear(), date.getMonth() + 1, date.getDate()).getTime(), y = date.getFullYear();
+  return LOOKS.find(l => l.days(y).some(([a, b]) => day >= a.getTime() && day <= b.getTime())) || null;
+}
+
+// ---------- Small tools ----------
+
+const UP = new Vector3(0, 1, 0);
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+/** A stream of numbers from 0 to 1 that is the same every time for the same seed (so a hat looks the same on every visit). */
+function stream(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const cloth = (color, more = {}) => new MeshStandardMaterial({ color, roughness: 0.92, metalness: 0, ...more });
+/** Roughen a shape a little so it reads as fur or wool, not plastic. Corners that share a place move together, so no gaps open. */
+function fluff(geometry, by, seed = 7) {
+  geometry.computeVertexNormals();
+  const pos = geometry.attributes.position, nor = geometry.attributes.normal, rnd = stream(seed), v = new Vector3(), places = new Map(), of = [];
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const key = `${Math.round(v.x * 4000)},${Math.round(v.y * 4000)},${Math.round(v.z * 4000)}`;
+    let place = places.get(key);
+    if (!place) { place = { n: new Vector3(), push: (rnd() - 0.35) * by }; places.set(key, place); }
+    place.n.add(v.fromBufferAttribute(nor, i));
+    of.push(place);
+  }
+  for (const place of places.values()) place.n.normalize();
+  for (let i = 0; i < pos.count; i++) { const { n, push } = of[i]; pos.setXYZ(i, pos.getX(i) + n.x * push, pos.getY(i) + n.y * push, pos.getZ(i) + n.z * push); }
+  // Shade it by the same shared directions, so it stays soft.
+  for (let i = 0; i < pos.count; i++) { const { n } = of[i]; nor.setXYZ(i, n.x, n.y, n.z); }
+  return geometry;
+}
+/**
+ * Bends the part of a shape above `y0` over toward `dir` (a flat direction, x and z), more and more the higher it goes,
+ * until the very top (at height `top`) has turned through `angle`. Returns where the top ends up and the way it points.
+ */
+function bend(pos, rest, y0, top, angle, dir, power = 1.5) {
+  const N = 40, span = Math.max(top - y0, 1e-4), ds = span / N, cu = [0], cy = [0];
+  for (let i = 1; i <= N; i++) { const phi = angle * Math.pow(((i - 0.5) * ds) / span, power); cu[i] = cu[i - 1] + Math.sin(phi) * ds; cy[i] = cy[i - 1] + Math.cos(phi) * ds; }
+  for (let i = 0; i < pos.count; i++) {
+    const x = rest[i * 3], y = rest[i * 3 + 1], z = rest[i * 3 + 2];
+    if (y <= y0) { pos.setXYZ(i, x, y, z); continue; }
+    const s = Math.min(y - y0, span), t = s / ds, j = Math.min(N - 1, Math.floor(t)), fr = t - j;
+    const phi = angle * Math.pow(s / span, power), over = y - y0 - s;
+    const u = x * dir.x + z * dir.y, w = -x * dir.y + z * dir.x;
+    const nu = cu[j] + (cu[j + 1] - cu[j]) * fr + u * Math.cos(phi) + over * Math.sin(phi);
+    const ny = y0 + cy[j] + (cy[j + 1] - cy[j]) * fr - u * Math.sin(phi) + over * Math.cos(phi);
+    pos.setXYZ(i, nu * dir.x - w * dir.y, ny, nu * dir.y + w * dir.x);
+  }
+  pos.needsUpdate = true;
+  return { at: new Vector3(cu[N] * dir.x, y0 + cy[N], cu[N] * dir.y), way: new Vector3(Math.sin(angle) * dir.x, Math.cos(angle), Math.sin(angle) * dir.y) };
+}
+
+// ---------- Measuring the helmet ----------
+
+/**
+ * Measures the fighter's helmet where it stands (in its rest pose, facing `forward`). Everything is in metres from the head
+ * bone, x to the fighter's left, y up, z the way the fighter faces: the top, the level a hat band sits at (`band`, the
+ * highest place the helmet is nearly as wide as it gets), the helmet's outline there (an ellipse: cx, cz, rx, rz) and how
+ * the helmet narrows above it (`dome`, one number per centimetre: the share of that outline the helmet still fills).
+ */
+function measure(model, head, hip, unit, forward) {
+  model.updateMatrixWorld(true);
+  const f = forward.clone().setY(0).normalize(), left = new Vector3().crossVectors(UP, f);
+  const gather = (bone, least) => {
+    const origin = bone.getWorldPosition(new Vector3()), pts = [], p = new Vector3();
+    model.traverse(mesh => {
+      if (!mesh.isSkinnedMesh) return;
+      const at = mesh.skeleton.bones.indexOf(bone), g = mesh.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+      if (at < 0 || !si || !sw) return;
+      const count = g.attributes.position.count, stride = Math.max(1, Math.floor(count / 150000));
+      for (let v = 0; v < count; v += stride) {
+        let w = 0;
+        for (let c = 0; c < 4; c++) if (si.getComponent(v, c) === at) w += sw.getComponent(v, c);
+        if (w < least) continue;
+        mesh.getVertexPosition(v, p).applyMatrix4(mesh.matrixWorld).sub(origin);
+        pts.push(p.dot(left) / unit, p.y / unit, p.dot(f) / unit);
+      }
+    });
+    return { origin, pts };
+  };
+  const { origin, pts } = gather(head, 0.6);
+  if (pts.length < 900) return null;
+  let top = -Infinity, low = Infinity;
+  for (let i = 1; i < pts.length; i += 3) { top = Math.max(top, pts[i]); low = Math.min(low, pts[i]); }
+  const STEP = 0.01, n = Math.min(36, Math.ceil((top - low) / STEP));
+  const slabs = Array.from({ length: n }, () => ({ x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity }));
+  for (let i = 0; i < pts.length; i += 3) {
+    const s = slabs[Math.floor((top - pts[i + 1]) / STEP)];
+    if (!s) continue;
+    s.x0 = Math.min(s.x0, pts[i]); s.x1 = Math.max(s.x1, pts[i]); s.z0 = Math.min(s.z0, pts[i + 2]); s.z1 = Math.max(s.z1, pts[i + 2]);
+  }
+  const wide = s => (s.x1 > s.x0 ? (s.x1 - s.x0) / 2 : 0);
+  // The skull of the helmet is the upper part; below that come the visor, the cheeks and the collar, which a hat does not go round.
+  const skull = Math.max(6, Math.min(n - 1, Math.round(clamp((top - low) * 0.55, 0.1, 0.2) / STEP)));
+  let most = 0;
+  for (let i = 0; i <= skull; i++) most = Math.max(most, wide(slabs[i]));
+  let at = skull;
+  for (let i = 1; i <= skull; i++) if (wide(slabs[i]) >= most * 0.95) { at = i; break; }
+  at = Math.min(n - 1, Math.max(at, 5));
+  const b = slabs[at], above = slabs[Math.max(1, at - 3)];
+  // Front to back the helmet is measured from its back and from the middle of the dome just above, so a visor that
+  // sticks out in front at this level does not push the hat forward.
+  const mid = (above.z0 + above.z1) / 2, back = mid - b.z0, front = Math.min(b.z1 - mid, back * 1.12);
+  const fit = {
+    origin, left, up: UP.clone(), forward: f, unit, top, low, band: top - (at + 0.5) * STEP,
+    cx: (b.x0 + b.x1) / 2, rx: (b.x1 - b.x0) / 2, cz: (b.z0 + mid + front) / 2, rz: (mid + front - b.z0) / 2, dome: []
+  };
+  fit.r = (fit.rx + fit.rz) / 2;
+  const dome = new Array(at + 1).fill(0);
+  for (let i = 0; i < pts.length; i += 3) {
+    const j = Math.floor((top - pts[i + 1]) / STEP);
+    if (j < 0 || j > at) continue;
+    dome[j] = Math.max(dome[j], Math.hypot((pts[i] - fit.cx) / fit.rx, (pts[i + 2] - fit.cz) / fit.rz));
+  }
+  // dome[0] is the centimetre just above the band, the last one the very top.
+  fit.dome = dome.reverse().map(v => Math.min(v, 1.1));
+  fit.rise = top - fit.band;
+  /** The front of the helmet at a height, a little to one side of the middle (x): how far forward it reaches. */
+  fit.front = (y, x = fit.cx, half = 0.014) => {
+    let z = -Infinity;
+    for (let i = 0; i < pts.length; i += 3) if (Math.abs(pts[i + 1] - y) < 0.012 && Math.abs(pts[i] - x) < half) z = Math.max(z, pts[i + 2]);
+    return Number.isFinite(z) ? z : fit.cz + fit.rz;
+  };
+  /** The side of the helmet at a height: how far out it reaches to the left (1) or the right (-1). */
+  fit.side = (y, s) => {
+    const j = clamp(Math.floor((top - y) / STEP), 0, n - 1), slab = slabs[j];
+    return Number.isFinite(slab.x0) ? (s > 0 ? slab.x1 : slab.x0) : fit.cx;
+  };
+  if (hip) {
+    // The small of the back, for a tail: whatever of the armour is rearmost just below the hips, on any bone.
+    const origin = hip.getWorldPosition(new Vector3()), p = new Vector3();
+    let z = Infinity;
+    model.traverse(mesh => {
+      if (!mesh.isSkinnedMesh) return;
+      const count = mesh.geometry.attributes.position.count, stride = Math.max(1, Math.floor(count / 60000));
+      for (let v = 0; v < count; v += stride) {
+        mesh.getVertexPosition(v, p).applyMatrix4(mesh.matrixWorld).sub(origin);
+        if (Math.abs(p.dot(left)) < 0.05 * unit && Math.abs(p.y + 0.02 * unit) < 0.05 * unit) z = Math.min(z, p.dot(f) / unit);
+      }
+    });
+    if (Number.isFinite(z)) fit.tail = { origin, z };
+  }
+  return fit;
+}
+
+/** A place to hang things on a bone: metres, x to the fighter's left, y up, z forward, starting at `origin` (a world point). */
+function holderOn(bone, fit, origin) {
+  const g = new Group();
+  const m = new Matrix4().makeBasis(fit.left, fit.up, fit.forward).scale(new Vector3(fit.unit, fit.unit, fit.unit)).setPosition(origin);
+  g.matrix.copy(bone.matrixWorld).invert().multiply(m);
+  g.matrix.decompose(g.position, g.quaternion, g.scale);
+  bone.add(g);
+  return g;
+}
+
+/**
+ * Something that swings on the fighter: follows the head a moment late. `read()` gives the place it hangs from (world),
+ * the answer is how far it lags to the side and to the front (in the wearer's own directions), settling back to nothing.
+ */
+function swing(holder, { stiff = 13, damp = 0.22, give = 0.03, most = 0.5 } = {}) {
+  const was = new Vector3(), vel = new Vector3(), now = new Vector3(), acc = new Vector3(), q = new Quaternion();
+  const lag = new Vector2(), rate = new Vector2();
+  let started = false;
+  return {
+    lag,
+    update(dt) {
+      if (dt <= 0) return;
+      holder.updateWorldMatrix(true, false);
+      holder.getWorldPosition(now);
+      if (!started) { was.copy(now); started = true; }
+      const v = now.clone().sub(was).divideScalar(dt);
+      was.copy(now);
+      // In metres a second, a second, whatever the scene's own units are.
+      acc.copy(v).sub(vel).divideScalar(dt * (holder.matrixWorld.getMaxScaleOnAxis() || 1)); vel.copy(v);
+      if (acc.lengthSq() > 3600) acc.setLength(60);
+      // The pull, seen from the wearer: x to the left, z to the front.
+      acc.applyQuaternion(holder.getWorldQuaternion(q).invert());
+      const steps = Math.max(1, Math.ceil(dt / 0.012)), h = dt / steps;
+      for (let i = 0; i < steps; i++) {
+        rate.x += (-stiff * stiff * lag.x - 2 * damp * stiff * rate.x - give * acc.x * stiff) * h;
+        rate.y += (-stiff * stiff * lag.y - 2 * damp * stiff * rate.y - give * acc.z * stiff) * h;
+        lag.x = clamp(lag.x + rate.x * h, -most, most); lag.y = clamp(lag.y + rate.y * h, -most, most);
+      }
+    }
+  };
+}
+
+// ---------- Things to wear ----------
+
+/** A cap that fits the helmet at the band and goes on up over it: `shape(y)` is how wide it wants to be (1 is the band). */
+function capProfile(fit, height, shape, clear = 0.07) {
+  const pts = [], STEP = 0.0125;
+  for (let y = -0.012; y < height + 1e-6; y += STEP) {
+    const j = Math.floor(y / 0.01), helmet = y < 0 ? 1 : j < fit.dome.length ? Math.max(fit.dome[j], fit.dome[Math.min(j + 1, fit.dome.length - 1)]) + clear : 0;
+    pts.push(new Vector2(Math.max(shape(Math.max(y, 0)), helmet) * fit.r, y));
+  }
+  return pts;
+}
+
+function santaHat(fit) {
+  const g = new Group(), H = Math.max(0.43, fit.rise + 0.3), flare = 1.045;
+  g.position.set(fit.cx, fit.band, fit.cz);
+  g.scale.set(fit.rx / fit.r, 1, fit.rz / fit.r);
+  const profile = capProfile(fit, H, y => (y < 0.02 ? flare : Math.max(0.05, flare * Math.pow(1 - (y - 0.02) / (H - 0.02), 1.2))));
+  profile.push(new Vector2(0, H + 0.004));
+  const cone = new LatheGeometry(profile, 30);
+  const hat = new Mesh(cone, cloth(0xb80f1a));
+  const rest = Float32Array.from(cone.attributes.position.array);
+  const band = new Mesh(fluff(new TorusGeometry(fit.r * 1.06, 0.027, 12, 44).rotateX(Math.PI / 2), 0.012, 3), cloth(0xf6f1e7, { roughness: 1 }));
+  band.position.y = 0.012;
+  const pom = new Mesh(fluff(new IcosahedronGeometry(0.04, 3), 0.014, 5), cloth(0xf6f1e7, { roughness: 1 }));
+  g.add(hat, band, pom);
+  // The top flops over to the wearer's right (so it shows from the front, where the page first looks from) and swings
+  // when the head moves.
+  const y0 = Math.max(fit.rise + 0.012, H * 0.3), droop = new Vector2(-0.98, 0.2).multiplyScalar(2.75), sway = swing(g, { stiff: 11, damp: 0.2, give: 0.12, most: 0.7 });
+  const lay = () => {
+    const a = droop.clone().add(sway.lag), angle = a.length(), tip = bend(cone.attributes.position, rest, y0, H, angle, a.divideScalar(angle || 1), 0.9);
+    cone.computeVertexNormals();
+    pom.position.copy(tip.at).addScaledVector(tip.way, 0.022);
+  };
+  lay();
+  return { object: g, update(dt) { sway.update(dt); if (sway.lag.lengthSq() > 1e-7 || dt === 0) lay(); } };
+}
+
+function bunny(fit, tailOn) {
+  const g = new Group(), parts = [], white = cloth(0xf7f4ee, { roughness: 1 }), pink = cloth(0xf3a6ba, { roughness: 0.85 });
+  // The band goes over the helmet from one side to the other, following the helmet.
+  const levels = [];
+  for (let y = fit.band + 0.012; y < fit.top - 0.004; y += 0.012) levels.push(y);
+  const path = [...levels.map(y => new Vector3(fit.side(y, 1) + 0.006, y, fit.cz)), new Vector3(fit.cx, fit.top + 0.005, fit.cz), ...levels.reverse().map(y => new Vector3(fit.side(y, -1) - 0.006, y, fit.cz))];
+  for (let i = 0; i + 1 < path.length; i++) {
+    const a = path[i], b = path[i + 1], piece = new Mesh(new CylinderGeometry(0.008, 0.008, a.distanceTo(b) + 0.006, 8), white);
+    piece.position.copy(a).add(b).multiplyScalar(0.5);
+    piece.quaternion.setFromUnitVectors(UP, b.clone().sub(a).normalize());
+    g.add(piece);
+  }
+  // Two ears, the right one with its top folded forward.
+  for (const s of [1, -1]) {
+    const y = fit.band + fit.rise * 0.62, root = new Vector3(fit.side(y, s) * 0.62 + fit.cx * 0.38, y + (fit.top - y) * 0.45, fit.cz);
+    const ear = new Group(), L = 0.215;
+    ear.position.copy(root);
+    const outer = new SphereGeometry(1, 22, 16).scale(0.034, L / 2, 0.013).translate(0, L / 2 - 0.012, 0);
+    const inner = new SphereGeometry(1, 18, 12).scale(0.02, L * 0.39, 0.006).translate(0, L / 2 - 0.004, 0.0095);
+    if (s < 0) for (const geo of [outer, inner]) { bend(geo.attributes.position, Float32Array.from(geo.attributes.position.array), L * 0.48, L, 2.0, new Vector2(-0.8, 0.6), 1.1); geo.computeVertexNormals(); }
+    ear.add(new Mesh(fluff(outer, 0.004, 11 + s), white), new Mesh(inner, pink));
+    ear.rotation.z = -s * 0.2;
+    g.add(ear);
+    const sway = swing(ear, { stiff: 15, damp: 0.16, give: 0.09, most: 0.45 }), lean = -s * 0.2;
+    parts.push(dt => { sway.update(dt); ear.rotation.set(-sway.lag.y, 0, lean + sway.lag.x); });
+  }
+  // A pink nose, two cheeks and three whiskers a side on the front of the helmet.
+  const yN = clamp(0.078, fit.low + 0.05, fit.band - 0.03), zN = fit.front(yN);
+  const nose = new Mesh(new SphereGeometry(0.017, 16, 12).scale(1.15, 0.85, 0.8), pink);
+  nose.position.set(fit.cx, yN + 0.012, zN + 0.008);
+  g.add(nose);
+  const hair = new MeshBasicMaterial({ color: 0xfffaf0 });
+  for (const s of [1, -1]) {
+    const x = fit.cx + s * 0.03, z = fit.front(yN - 0.012, x), cheek = new Mesh(fluff(new IcosahedronGeometry(0.024, 2).scale(1.1, 0.9, 0.7), 0.004, 20 + s), white);
+    cheek.position.set(x, yN - 0.014, z + 0.004);
+    g.add(cheek);
+    for (const tilt of [0.34, 0.02, -0.3]) {
+      const way = new Vector3(s * Math.cos(tilt) * 0.93, Math.sin(tilt), 0.36).normalize(), len = 0.125;
+      const w = new Mesh(new CylinderGeometry(0.0016, 0.0034, len, 6), hair);
+      w.position.copy(cheek.position).addScaledVector(way, len / 2 + 0.012);
+      w.quaternion.setFromUnitVectors(UP, way);
+      g.add(w);
+    }
+  }
+  let tail = null;
+  if (fit.tail && tailOn) {
+    tail = tailOn(fit.tail.origin);
+    const puff = new Mesh(fluff(new IcosahedronGeometry(0.062, 3), 0.02, 31), white);
+    puff.position.set(0, -0.02, fit.tail.z - 0.03);
+    tail.add(puff);
+  }
+  return { object: g, extra: tail, update(dt) { for (const p of parts) p(dt); } };
+}
+
+const WEAR = { christmas: santaHat, easter: bunny };
+
+/**
+ * Puts a look on a fighter. Call it while the fighter stands in its rest pose; `forward` is the way it faces and `unit`
+ * how many of the scene's units make a metre. Returns null when the fighter has no head bone or the look has nothing to wear.
+ */
+export function dress(model, look, { unit = 1, forward = new Vector3(0, 0, 1) } = {}) {
+  const make = look && WEAR[look.id], head = model.getObjectByName("Head");
+  if (!make || !head) return null;
+  const hip = model.getObjectByName("Pelvis") || model.getObjectByName("Hip") || null;
+  const fit = measure(model, head, hip, unit, forward);
+  if (!fit) return null;
+  const holder = holderOn(head, fit, fit.origin);
+  const worn = make(fit, origin => holderOn(hip, fit, origin));
+  holder.add(worn.object);
+  const roots = [holder, worn.extra].filter(Boolean);
+  for (const r of roots) r.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+  return {
+    info: fit,
+    update(dt) { if (holder.visible && worn.update) worn.update(dt); },
+    show(yes) { for (const r of roots) r.visible = yes; },
+    dispose() { for (const r of roots) { r.removeFromParent(); r.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); } }
+  };
+}
+
+// ---------- In the air and on the floor ----------
+
+function softDot() {
+  const c = document.createElement("canvas"); c.width = c.height = 64;
+  const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.45, "rgba(255,255,255,0.85)"); g.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  return new CanvasTexture(c);
+}
+
+/** Snow: flakes drifting down round the fighter, and a dusting on the floor. Lengths in metres, `unit` scene units to a metre. */
+function snow(scene, { unit, radius, height, lite, still, camera }) {
+  const root = new Group(), dot = softDot(), rnd = stream(2412), layers = [];
+  root.scale.setScalar(unit);
+  // A point's size is its width on screen from one unit away with a right-angle lens: a narrow lens needs it larger.
+  const lens = 1 / Math.tan(((camera ? camera.fov : 32) * Math.PI) / 360);
+  for (const [share, size, fall] of still ? [] : [[0.5, 0.02, 0.42], [0.35, 0.032, 0.55], [0.15, 0.046, 0.7]]) {
+    const count = Math.round((lite ? 300 : 560) * share * (radius / 2.4) ** 2), at = new Float32Array(count * 3), how = [];
+    for (let i = 0; i < count; i++) {
+      const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * radius;
+      at[i * 3] = Math.cos(a) * r; at[i * 3 + 1] = rnd() * height; at[i * 3 + 2] = Math.sin(a) * r;
+      how.push({ fall: fall * (0.75 + rnd() * 0.5), drift: 0.06 + rnd() * 0.14, pace: 0.5 + rnd() * 0.9, phase: rnd() * 6.28 });
+    }
+    const geo = new BufferGeometry();
+    geo.setAttribute("position", new BufferAttribute(at, 3));
+    const flakes = new Points(geo, new PointsMaterial({ map: dot, size: size * lens * unit, sizeAttenuation: true, transparent: true, depthWrite: false, opacity: 0.92, color: 0xffffff, toneMapped: false }));
+    flakes.frustumCulled = false;
+    root.add(flakes);
+    layers.push({ geo, at, how });
+  }
+  const patch = document.createElement("canvas"); patch.width = patch.height = 128;
+  {
+    const x = patch.getContext("2d"), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, "rgba(255,255,255,0.9)"); g.addColorStop(0.55, "rgba(246,249,255,0.6)"); g.addColorStop(1, "rgba(240,246,255,0)");
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  }
+  const ground = new Mesh(new CircleGeometry(radius * 0.8, 48), new MeshBasicMaterial({ map: new CanvasTexture(patch), transparent: true, depthWrite: false, toneMapped: false, opacity: 0.55 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.004; ground.renderOrder = -1;
+  root.add(ground);
+  scene.add(root);
+  let t = 0;
+  return {
+    object: root,
+    update(dt) {
+      if (still) return;
+      t += dt;
+      for (const { geo, at, how } of layers) {
+        for (let i = 0; i < how.length; i++) {
+          const h = how[i], j = i * 3;
+          at[j] += Math.sin(t * h.pace + h.phase) * h.drift * dt; at[j + 2] += Math.cos(t * h.pace * 0.8 + h.phase) * h.drift * dt;
+          at[j + 1] -= h.fall * dt;
+          if (at[j + 1] < 0) at[j + 1] += height;
+        }
+        geo.attributes.position.needsUpdate = true;
+      }
+    }
+  };
+}
+
+/** Painted eggs on the floor in a ring round the fighter, clear of the feet. */
+function eggs(scene, { unit, ring }) {
+  const root = new Group(), rnd = stream(328);
+  root.scale.setScalar(unit);
+  const paints = [[0xf08fb4, 0xfff3d6], [0x6fc3ea, 0xffe066], [0x8fd67f, 0xf47fa6], [0xffd24d, 0x62b8e8], [0xb693e6, 0xfff3d6], [0xff9d5c, 0x8fd67f]].map(pair => pair.map(c => new Color(c)));
+  const count = Math.max(6, Math.round(ring[0] * 9));
+  for (let i = 0; i < count; i++) {
+    const [base, stripe] = paints[i % paints.length], tall = 0.13 + rnd() * 0.04;
+    // An egg: a ball drawn out at the top.
+    const geo = new SphereGeometry(1, 20, 16), pos = geo.attributes.position, tint = new Float32Array(pos.count * 3);
+    for (let v = 0; v < pos.count; v++) {
+      const y = pos.getY(v), slim = 1 - 0.2 * Math.max(0, y), band = Math.abs(y - 0.1) < 0.16 || Math.abs(y + 0.45) < 0.07 || Math.abs(y - 0.62) < 0.06;
+      pos.setXYZ(v, pos.getX(v) * slim * 0.38 * tall, (y * 0.5 + 0.5) * tall, pos.getZ(v) * slim * 0.38 * tall);
+      const c = band ? stripe : base;
+      tint[v * 3] = c.r; tint[v * 3 + 1] = c.g; tint[v * 3 + 2] = c.b;
+    }
+    geo.setAttribute("color", new BufferAttribute(tint, 3));
+    geo.computeVertexNormals();
+    const egg = new Mesh(geo, new MeshStandardMaterial({ vertexColors: true, roughness: 0.55 }));
+    const a = (i + 0.2 + rnd() * 0.6) * ((Math.PI * 2) / count), r = ring[0] + rnd() * (ring[1] - ring[0]);
+    egg.position.set(Math.sin(a) * r, 0, Math.cos(a) * r);
+    // Lying a little over on its side, any way round.
+    egg.rotation.set((rnd() - 0.5) * 0.5, rnd() * 6.28, (rnd() - 0.5) * 0.5);
+    egg.castShadow = true; egg.receiveShadow = true;
+    root.add(egg);
+  }
+  scene.add(root);
+  return { object: root, update() {} };
+}
+
+const AIR = { christmas: [snow], easter: [eggs] };
+
+/**
+ * Adds what a look puts in the scene. `opts`: unit (scene units to a metre), radius and height (metres: how far out and
+ * how high the air is filled), ring ([nearest, furthest] metres from the middle for things that lie on the floor),
+ * lite (fewer pieces, for phones), still (nothing moves), camera (for the size of the flakes).
+ */
+export function weather(scene, look, opts = {}) {
+  const makes = look && AIR[look.id];
+  if (!makes) return null;
+  const o = { unit: 1, radius: 2.4, height: 3.2, ring: [0.85, 1.15], lite: false, still: false, camera: null, ...opts };
+  const all = makes.map(make => make(scene, o));
+  return {
+    update(dt) { for (const a of all) if (a.object.visible) a.update(dt); },
+    show(yes) { for (const a of all) a.object.visible = yes; },
+    dispose() {
+      for (const a of all) {
+        a.object.removeFromParent();
+        a.object.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) { if (x.material.map) x.material.map.dispose(); x.material.dispose(); } });
+      }
+    }
+  };
+}

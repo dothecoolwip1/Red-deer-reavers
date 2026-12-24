@@ -29,6 +29,7 @@ export default () => `${head({
       <canvas aria-label="3D model of the fighter. Drag to turn, pinch or scroll to zoom."></canvas>
       <div class="f3d-status" data-stage-status role="status"><strong>Loading the 3D model…</strong><span class="bar"><i style="width:3%"></i></span></div>
       <p class="f3d-hint" aria-hidden="true">Drag to turn · pinch to zoom</p>
+      <button class="chip-btn f3d-festive" type="button" data-festive hidden></button>
     </div>
     <div class="shell f3d-controls">
       <div class="f3d-group"><h2>Fighter</h2><div class="chip-row" data-fighters></div></div>
