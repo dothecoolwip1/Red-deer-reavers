@@ -130,3 +130,25 @@ The moves were made empty-handed, so everything a hand holds is laid on top of e
 `window.__fighter3d` exposes the scene, the mixer and a `frame(dt)` step for tests. The checks used for this pass: render
 every move at several moments for each loadout and look at them; and cast each weapon's centre line against the shield's
 triangles at 30 moments of every move (24 weapon and shield pairs, both fighters: no crossings).
+
+## Holiday looks (Dec 24 2026)
+
+On some days the fighters dress up: a Santa hat and falling snow through December, bunny ears, whiskers, a cotton tail
+and painted eggs over Easter. It is all in `scripts/viewer/festive.src.js` and nothing is downloaded for it: the hats,
+ears and eggs are built in code and fitted to each fighter's own helmet, which is measured when the fighter loads (its
+top, the level a hat band sits at, how wide it is there and how it narrows above). A new fighter needs nothing done.
+
+- **Which day gets what** is the `LOOKS` list at the top of the file: each look has a name (the words on its button)
+  and the days it is on. The first look in the list that is on wins. Dates use the visitor's own calendar day.
+  Christmas is December 1 to 30; Easter is the week before Easter Sunday through Easter Monday.
+- **Quiet days.** Remembrance Day (November 11) and the National Day for Truth and Reconciliation (September 30) get
+  no look, on purpose. The poppy is the Royal Canadian Legion's registered mark and needs its written permission on a
+  website, so it is not used.
+- **Trying a look on any day:** add `look=` to the link, for example `/3d?f=keston&look=easter`. `look=off` shows none.
+- **Turning it off.** The button in the corner of the picture ("Plain armour") takes the look off; the phone or
+  computer remembers that for the look, and the same button puts it back.
+- **Adding a look:** add it to `LOOKS`, a function that builds what is worn to `WEAR` and what is in the air or on
+  the floor to `AIR`. Things that sit on the head are built in metres from the head bone (x to the fighter's left, y
+  up, z forward) using the measurements in `fit`. Run `node scripts/viewer/festive.test.mjs` (the calendar), then look
+  at both fighters from the front, the side and behind, and through a few moves.
+- Visitors who ask their device for less motion get the hat and the snowy floor but no falling snow.
