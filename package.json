@@ -15,7 +15,8 @@
     "pages": "node scripts/build-pages.mjs",
     "build:app": "npm --prefix app ci --no-audit --no-fund && npm --prefix app test && npm --prefix app run build",
     "build:site": "node scripts/build-site.mjs",
-    "verify": "npm run check:js && npm run build && npm run check"
+    "verify": "npm run check:js && npm run build && npm run check",
+    "viewer": "esbuild scripts/viewer/fighter3d.src.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=assets/js/fighter3d.js"
   },
   "dependencies": {
     "@fontsource-variable/cinzel": "5.3.0",
@@ -24,10 +25,12 @@
     "add-to-calendar-button": "3.1.1",
     "photoswipe": "5.4.4",
     "qrcode": "1.5.4",
-    "sharp": "0.35.4"
+    "sharp": "0.35.4",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@lhci/cli": "0.15.1",
+    "esbuild": "^0.28.2",
     "pa11y-ci": "4.1.1"
   }
 }

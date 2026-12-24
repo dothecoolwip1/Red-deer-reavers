@@ -192,3 +192,7 @@ tiers in page access|Member 00000000|finance
 tiers in page access|Member 00000000|finance
 tiers in page access|Mem Ber|member
 tiers in page access|Member 00000000|officer
+ERROR:  new row violates row-level security policy for table "objects"
+ERROR:  new row violates row-level security policy for table "objects"
+ERROR:  new row for relation "reavers_app_fighter_profiles" violates check constraint "reavers_app_fighter_profiles_model_url_check"
+visitor reads model|https://example.com/kolby.glb|https://example.com/kolby-phone.glb
