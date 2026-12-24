@@ -525,19 +525,3 @@ select 'after probation role', reavers_app_my_role();
 insert into reavers_app_reimbursements(submitter_name,description,amount_cents) values ('New','Tape',500);
 select set_config('test.uid', :'u1', false);
 select 'tiers in page access', name, role from reavers_app_access_people() order by role, name;
--- Fighter 3D models: own folder or the Team page, .glb/.gltf only; links must be https or a site path; visitors read them
-reset role;
-set role authenticated;
-select set_config('test.uid', :'u4', false);
-insert into storage.objects(bucket_id, name) values ('reavers-fighter-models', 'fighters/11111111-1111-1111-1111-111111111111/kolby.glb');
-\set ON_ERROR_STOP 0
-insert into storage.objects(bucket_id, name) values ('reavers-fighter-models', 'fighters/22222222-2222-2222-2222-222222222222/other.glb');
-insert into storage.objects(bucket_id, name) values ('reavers-fighter-models', 'fighters/11111111-1111-1111-1111-111111111111/page.html');
-update reavers_app_fighter_profiles set model_url = 'javascript:alert(1)' where fighter_id = '11111111-1111-1111-1111-111111111111';
-\set ON_ERROR_STOP 1
-update reavers_app_fighter_profiles set model_url = 'https://example.com/kolby.glb', model_lite_url = 'https://example.com/kolby-phone.glb' where fighter_id = '11111111-1111-1111-1111-111111111111';
-select set_config('test.uid', :'u3', false);
-insert into storage.objects(bucket_id, name) values ('reavers-fighter-models', 'fighters/22222222-2222-2222-2222-222222222222/other.glb');
-reset role;
-set role anon;
-select 'visitor reads model', model_url, model_lite_url from reavers_app_fighter_profiles where model_url is not null;

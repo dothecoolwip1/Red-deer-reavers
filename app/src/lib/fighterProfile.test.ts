@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blankProfile, cleanProfile, missing, modelAddress, sponsorList, webAddress } from "./fighterProfile";
+import { blankProfile, cleanProfile, missing, sponsorList, webAddress } from "./fighterProfile";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 
@@ -46,28 +46,5 @@ describe("helpers", () => {
   it("sponsorList splits on commas and semicolons", () => {
     expect(sponsorList("Iron Works, Gaetz Gym; Red Deer Tattoo")).toEqual(["Iron Works", "Gaetz Gym", "Red Deer Tattoo"]);
     expect(sponsorList(null)).toEqual([]);
-  });
-});
-
-describe("3D models", () => {
-  it("modelAddress takes links straight to .glb/.gltf files only", () => {
-    expect(modelAddress("")).toBeNull();
-    expect(modelAddress("https://x.supabase.co/storage/v1/object/public/reavers-fighter-models/fighters/a/kolby.glb")).toMatch(/kolby\.glb$/);
-    expect(modelAddress("https://cdn.example.com/m/model.GLB?Expires=1&Signature=abc")).toMatch(/Signature=abc$/);
-    expect(modelAddress("/assets/models/kolby.gltf")).toBe("/assets/models/kolby.gltf");
-    expect(modelAddress("example.com/kolby.glb")).toBe("https://example.com/kolby.glb");
-    expect(modelAddress("https://sketchfab.com/3d-models/knight-123")).toBeUndefined();
-    expect(modelAddress("javascript:alert(1)//a.glb")).toBeUndefined();
-    expect(modelAddress("//evil.example/a.glb")).toBeUndefined();
-    expect(modelAddress("blob:https://app/123")).toBeUndefined();
-    expect(modelAddress("blob:https://app/123", true)).toBe("blob:https://app/123");
-  });
-  it("cleanProfile checks both model links and needs the full model for a phone copy", () => {
-    const ok = cleanProfile({ fighter_id: ID, model_url: "https://e.com/a.glb", model_lite_url: "https://e.com/a-phone.glb" });
-    expect("profile" in ok && ok.profile.model_lite_url).toBe("https://e.com/a-phone.glb");
-    const page = cleanProfile({ fighter_id: ID, model_url: "https://tripo3d.ai/share/abc" });
-    expect("errors" in page && page.errors[0]).toMatch(/\.glb/);
-    const liteOnly = cleanProfile({ fighter_id: ID, model_lite_url: "https://e.com/a-phone.glb" });
-    expect("errors" in liteOnly && liteOnly.errors[0]).toMatch(/full 3D model/);
   });
 });

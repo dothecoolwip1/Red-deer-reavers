@@ -15,17 +15,11 @@ export interface FighterProfilesApi {
   save(profile: FighterProfile): Promise<void>;
   /** Uploads an action photo for this fighter and returns its public address. */
   uploadPhoto(fighterId: string, file: File): Promise<string>;
-  /** Uploads a 3D model (.glb) for this fighter and returns its public address. */
-  uploadModel(fighterId: string, file: File): Promise<string>;
   /** True in sample mode, where uploaded pictures stay in the browser. */
   sample: boolean;
 }
 
-const COLUMNS = "fighter_id,show_on_site,nickname,weight_class,team_role,tagline,about,photo_url,video_url,sponsors,open_to_sponsors,model_url,model_lite_url,updated_at";
-/** Public bucket for fighter 3D models (migration 20261224000000). */
-export const MODEL_BUCKET = "reavers-fighter-models";
-/** The bucket allows 100 MB; the server's own upload limit may be lower, so the app warns above this. */
-export const MODEL_WARN_BYTES = 50 * 1024 * 1024;
+const COLUMNS = "fighter_id,show_on_site,nickname,weight_class,team_role,tagline,about,photo_url,video_url,sponsors,open_to_sponsors,updated_at";
 
 function check<T>(r: { data: T; error: { message: string; code?: string } | null }): T {
   if (r.error) throw Object.assign(new Error(r.error.message), { code: r.error.code });
@@ -48,19 +42,6 @@ export function liveFighterProfiles(sb: () => SupabaseClient): FighterProfilesAp
       const { error } = await sb().storage.from(SITE_MEDIA_BUCKET).upload(path, file, { contentType: file.type });
       if (error) throw new Error(error.message);
       return sb().storage.from(SITE_MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
-    },
-    async uploadModel(fighterId, file) {
-      const gltf = /\.gltf$/i.test(file.name);
-      const safe = file.name.replace(/[^\w.-]+/g, "-").replace(/\.(glb|gltf)$/i, "").slice(-50) || "model";
-      const path = `fighters/${fighterId.toLowerCase()}/${Date.now()}-${safe}.${gltf ? "gltf" : "glb"}`;
-      const { error } = await sb().storage.from(MODEL_BUCKET).upload(path, file, {
-        contentType: gltf ? "model/gltf+json" : "model/gltf-binary", cacheControl: "31536000"
-      });
-      if (error) {
-        if (/payload too large|exceeded the maximum|413/i.test(error.message)) throw new Error("That model is too big for the server. Ask for a lighter copy (2K textures) or paste a link to the file instead.");
-        throw new Error(error.message);
-      }
-      return sb().storage.from(MODEL_BUCKET).getPublicUrl(path).data.publicUrl;
     }
   };
 }
@@ -98,7 +79,6 @@ export function demoFighterProfiles(): FighterProfilesApi {
         reader.onerror = () => reject(new Error("Could not read the image"));
         reader.readAsDataURL(file);
       });
-    },
-    async uploadModel(_id, file) { return URL.createObjectURL(file); }
+    }
   };
 }

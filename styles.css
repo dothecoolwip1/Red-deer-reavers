@@ -867,7 +867,7 @@ add-to-calendar-button{--btn-background:var(--iron-700);--btn-text:var(--bone);-
 .feed-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
 .chip-btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 16px;border:1px solid rgba(214,168,76,.32);border-radius:2px;background:rgba(214,168,76,.05);color:var(--bone-dim);cursor:pointer;font-family:var(--font-caps);font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 .chip-btn .icon{width:16px;height:16px}
-.chip-btn[aria-pressed="true"]{border-color:var(--gilt);background:linear-gradient(180deg,var(--gilt-hi),var(--gilt-lo));color:var(--iron-950)}
+.chip-btn[aria-pressed="true"],.chip-btn[aria-current="page"]{border-color:var(--gilt);background:linear-gradient(180deg,var(--gilt-hi),var(--gilt-lo));color:var(--iron-950)}
 .feed-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
 .post-card{display:flex;flex-direction:column;padding:0;overflow:hidden;color:var(--bone);text-decoration:none;transition:transform var(--dur-2) var(--ease),border-color var(--dur-2) var(--ease),box-shadow var(--dur-2) var(--ease)}
 .post-card:active{transform:scale(.99);transition-duration:60ms}
@@ -1170,3 +1170,4 @@ body{font-size:1.125rem}
 .f3d .btn-row{margin-top:4px;gap:8px}
 .f3d .btn-row>.btn{width:auto;flex:1 1 auto}
 @media (max-width:640px){.f3d-stage{height:58vh;margin-left:-0px;margin-right:-0px}.f3d-group .chip-btn{padding:8px 12px;font-size:.68rem}}
+a.chip-btn{text-decoration:none}

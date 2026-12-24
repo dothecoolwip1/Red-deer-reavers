@@ -13,19 +13,14 @@ export type FighterProfile = {
   video_url: string | null;
   sponsors: string | null;
   open_to_sponsors: boolean;
-  /** Full-quality 3D model (.glb), used on computers. */
-  model_url?: string | null;
-  /** Optional lighter copy of the model, used on phones. */
-  model_lite_url?: string | null;
   updated_at?: string;
 };
 
 export const LIMITS = { nickname: 40, weight_class: 40, team_role: 60, tagline: 140, about: 1500, sponsors: 300 } as const;
 type TextKey = keyof typeof LIMITS;
-const LABELS: Record<TextKey | "photo_url" | "video_url" | "model_url" | "model_lite_url", string> = {
+const LABELS: Record<TextKey | "photo_url" | "video_url", string> = {
   nickname: "Nickname", weight_class: "Weight class", team_role: "Team role", tagline: "Motto", about: "About",
-  sponsors: "Sponsors", photo_url: "Action photo", video_url: "Highlight video", model_url: "3D model",
-  model_lite_url: "Phone copy of the 3D model"
+  sponsors: "Sponsors", photo_url: "Action photo", video_url: "Highlight video"
 };
 
 /** Suggestions only: people can type anything. */
@@ -34,7 +29,7 @@ export const TEAM_ROLES = ["Captain", "Line fighter", "Polearm", "Grappler", "Du
 
 export const blankProfile = (fighterId: string): FighterProfile => ({
   fighter_id: fighterId, show_on_site: false, nickname: null, weight_class: null, team_role: null, tagline: null, about: null,
-  photo_url: null, video_url: null, sponsors: null, open_to_sponsors: false, model_url: null, model_lite_url: null
+  photo_url: null, video_url: null, sponsors: null, open_to_sponsors: false
 });
 
 const text = (v: unknown) => {
@@ -54,20 +49,6 @@ export function webAddress(v: unknown): string | null | undefined {
   if (/^http:\/\//i.test(s)) s = s.replace(/^http:/i, "https:");
   if (!/^https:\/\/[^\s/]+\.[^\s]+$/i.test(s) || s.length > 2000) return undefined;
   return s;
-}
-
-/**
- * A link to a 3D model file: https or a site path, ending in .glb or .gltf (a ?query after it is fine). Returns undefined
- * when it isn't one, so a page link (Sketchfab, a Tripo share page) is caught before it's saved. allowBlob: sample mode
- * keeps uploaded models in the browser as blob: addresses.
- */
-export function modelAddress(v: unknown, allowBlob = false): string | null | undefined {
-  const s = String(v ?? "").trim();
-  if (!s) return null;
-  if (allowBlob && /^blob:/.test(s)) return s;
-  const url = /^\/(?!\/)\S*$/.test(s) ? s : webAddress(s);
-  if (!url) return undefined;
-  return /\.(glb|gltf)(\?[^\s#]*)?(#\S*)?$/i.test(url) ? url : undefined;
 }
 
 /**
@@ -95,12 +76,6 @@ export function cleanProfile(input: Partial<FighterProfile> & { fighter_id: stri
   const video = webAddress(input.video_url);
   if (video === undefined) errors.push(`${LABELS.video_url} must be a web address, like a YouTube or Instagram link.`);
   else out.video_url = video;
-  for (const key of ["model_url", "model_lite_url"] as const) {
-    const r = modelAddress(input[key], allowDataPhoto);
-    if (r === undefined) errors.push(`${LABELS[key]} must be a link straight to a .glb or .gltf file (https://…/fighter.glb).`);
-    else out[key] = r;
-  }
-  if (!out.model_url && out.model_lite_url) errors.push(`Add the full 3D model too. The phone copy is only used alongside it.`);
   out.show_on_site = Boolean(input.show_on_site);
   out.open_to_sponsors = Boolean(input.open_to_sponsors);
   return errors.length ? { errors } : { profile: out };

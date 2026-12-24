@@ -89,7 +89,6 @@
         ${metaBits ? `<p class="meta">${metaBits}</p>` : ""}
         ${disciplines ? `<div class="chip-row">${disciplines}</div>` : ""}
         <div class="btn-row no-print">
-          ${x && x.model ? `<a class="btn btn-gilt" href="fighter3d.html?id=${encodeURIComponent(id.toLowerCase())}">${icon("helm")} See ${first} in 3D</a>` : ""}
           ${x && x.video ? `<a class="btn btn-gilt" href="${escapeHtml(x.video)}" target="_blank" rel="noopener nofollow">${icon("youtube")} Watch highlights</a>` : ""}
           <a class="btn btn-ember" href="${escapeHtml(f.buhurtosUrl)}" target="_blank" rel="noopener">Full record on BuhurtOS ${icon("external")}</a>
           <a class="btn" href="team.html">${icon("shield")} The company</a>
@@ -134,7 +133,7 @@
           ${socials ? `<div class="plate" data-reveal><p class="eyebrow">Follow</p><div class="socials">${socials}</div></div>` : ""}
           <div class="plate plate-royal no-print" data-reveal>
             <p class="eyebrow">Is this you?</p>
-            <p class="muted" style="margin-bottom:14px">Your photo, disciplines, bio and socials live on BuhurtOS. Your weight class, role, action photo, highlight video, 3D model and sponsors are in the Reavers app. Changes show here automatically.</p>
+            <p class="muted" style="margin-bottom:14px">Your photo, disciplines, bio and socials live on BuhurtOS. Your weight class, role, action photo, highlight video and sponsors are in the Reavers app. Changes show here automatically.</p>
             <a class="btn btn-gilt btn-block" href="${escapeHtml(BOS.links.account)}" target="_blank" rel="noopener">Update on BuhurtOS ${icon("external")}</a>
             <a class="btn btn-block" style="margin-top:8px" href="https://app.reddeerreavers.com/#/fighters">Reavers details in the app</a>
           </div>

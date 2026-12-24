@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { SITE_URL } from "../data/config";
 import { BOS_APP, type BosFighter } from "../data/website";
-import { MODEL_WARN_BYTES, type MyFighter } from "../data/fighterProfiles";
+import type { MyFighter } from "../data/fighterProfiles";
 import { LIMITS, TEAM_ROLES, WEIGHT_CLASSES, blankProfile, cleanProfile, missing, sponsorList, type FighterProfile } from "../lib/fighterProfile";
 import { Empty, Loading, Modal, Page, Pill, errorText, usePage, useStore, useToast } from "../ui";
 
 const profileUrl = (id: string) => `${SITE_URL}fighter.html?id=${encodeURIComponent(id)}`;
-const model3dUrl = (id: string) => `${SITE_URL}fighter3d.html?id=${encodeURIComponent(id)}`;
-const mb = (bytes: number) => `${Math.round(bytes / 1024 / 1024)} MB`;
 
 export function FighterProfiles() {
   const store = useStore();
@@ -72,7 +70,6 @@ export function FighterProfiles() {
                           <span className="tags">
                             {p?.show_on_site ? <Pill tone="done">on the website</Pill> : p ? <Pill>not turned on</Pill> : <Pill tone="soon">not started</Pill>}{" "}
                             {p?.open_to_sponsors && <Pill tone="later">open to sponsors</Pill>}{" "}
-                            {p?.model_url && <Pill tone="done">3D model</Pill>}{" "}
                             {todo.length > 0 && todo.length < 4 && <small className="muted">missing {todo.join(", ")}</small>}
                           </span>
                         </div>
@@ -93,11 +90,10 @@ export function FighterProfiles() {
   );
 }
 
-type Draft = Record<Exclude<keyof FighterProfile, "fighter_id" | "updated_at" | "show_on_site" | "open_to_sponsors">, string> & { show_on_site: boolean; open_to_sponsors: boolean };
+type Draft = Record<keyof Omit<FighterProfile, "fighter_id" | "updated_at" | "show_on_site" | "open_to_sponsors">, string> & { show_on_site: boolean; open_to_sponsors: boolean };
 const toDraft = (p: FighterProfile): Draft => ({
   nickname: p.nickname || "", weight_class: p.weight_class || "", team_role: p.team_role || "", tagline: p.tagline || "",
   about: p.about || "", photo_url: p.photo_url || "", video_url: p.video_url || "", sponsors: p.sponsors || "",
-  model_url: p.model_url || "", model_lite_url: p.model_lite_url || "",
   show_on_site: p.show_on_site, open_to_sponsors: p.open_to_sponsors
 });
 
@@ -110,7 +106,6 @@ function ProfileEditor({ fighterId, name, initial, self, onSaved }: {
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [modelBusy, setModelBusy] = useState<"model_url" | "model_lite_url" | null>(null);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD(prev => ({ ...prev, [k]: v }));
   const field = (k: keyof typeof LIMITS) => ({ value: d[k], maxLength: LIMITS[k], onChange: (e: { target: { value: string } }) => set(k, e.target.value) });
   const ids = { weight: `wc-${fighterId}`, role: `role-${fighterId}` };
@@ -124,16 +119,6 @@ function ProfileEditor({ fighterId, name, initial, self, onSaved }: {
     try { set("photo_url", await store.fighterProfiles.uploadPhoto(fighterId, file)); toast("Photo uploaded. Save to keep it."); }
     catch (e) { toast(errorText(e), true); }
     finally { setUploading(false); }
-  }
-
-  async function uploadModel(file: File | undefined, key: "model_url" | "model_lite_url") {
-    if (!file) return;
-    if (!/\.(glb|gltf)$/i.test(file.name)) return toast("Choose a .glb file (export the model as GLB).", true);
-    if (file.size > MODEL_WARN_BYTES) toast(`That model is ${mb(file.size)}. Uploading; if the server refuses it, use a 2K copy or paste a link instead.`);
-    setModelBusy(key);
-    try { set(key, await store.fighterProfiles.uploadModel(fighterId, file)); toast("3D model uploaded. Save to keep it."); }
-    catch (e) { toast(errorText(e), true); }
-    finally { setModelBusy(null); }
   }
 
   async function submit(e: React.FormEvent) {
@@ -181,32 +166,11 @@ function ProfileEditor({ fighterId, name, initial, self, onSaved }: {
           </div>
           <label className="wide"><span>Highlight video</span><input type="url" value={d.video_url} onChange={e => set("video_url", e.target.value)} placeholder="https://www.youtube.com/watch?v=…" />
             <small>A YouTube, Instagram, Facebook or TikTok link.</small></label>
-          <div className="wide photo-field">
-            <span>3D model</span>
-            <div className="photo-actions">
-              <label className="button">{modelBusy === "model_url" ? "Uploading…" : d.model_url ? "Replace 3D model" : "Upload a 3D model (.glb)"}
-                <input type="file" accept=".glb,.gltf,model/gltf-binary" hidden disabled={modelBusy !== null} onChange={e => { void uploadModel(e.target.files?.[0], "model_url"); e.target.value = ""; }} /></label>
-              {d.model_url && !store.fighterProfiles.sample && <a className="button ghost" href={model3dUrl(fighterId)} target="_blank" rel="noopener">Open the 3D page</a>}
-              {d.model_url && <button type="button" className="ghost" onClick={() => { set("model_url", ""); set("model_lite_url", ""); }}>Remove</button>}
-            </div>
-            <input type="url" aria-label="3D model link" value={d.model_url} onChange={e => set("model_url", e.target.value)} placeholder="Or paste a link to the .glb file" />
-            <small>GLB with 4K textures, standing with arms out from the body and empty hands. On the website people can spin it, play its moves and pick weapons from the club armoury. Share the 3D page link in Discord.</small>
-            <details>
-              <summary className="small">Phone copy (optional)</summary>
-              <div className="photo-actions">
-                <label className="button">{modelBusy === "model_lite_url" ? "Uploading…" : d.model_lite_url ? "Replace phone copy" : "Upload a phone copy"}
-                  <input type="file" accept=".glb,.gltf,model/gltf-binary" hidden disabled={modelBusy !== null || !d.model_url} onChange={e => { void uploadModel(e.target.files?.[0], "model_lite_url"); e.target.value = ""; }} /></label>
-                {d.model_lite_url && <button type="button" className="ghost" onClick={() => set("model_lite_url", "")}>Remove</button>}
-              </div>
-              <input type="url" aria-label="Phone copy link" value={d.model_lite_url} onChange={e => set("model_lite_url", e.target.value)} placeholder="Or paste a link to the lighter .glb" />
-              <small>The same model with 1K or 2K textures. Phones load this one so the page opens fast; computers get the full 4K model.</small>
-            </details>
-          </div>
           <label className="wide"><span>Sponsored by</span><input {...field("sponsors")} placeholder="Prairie Iron Works, Gaetz Ave Gym" /><small>Separate names with commas.</small></label>
           <label className="check wide"><input type="checkbox" checked={d.open_to_sponsors} onChange={e => set("open_to_sponsors", e.target.checked)} /> Open to new sponsors (adds a “Sponsor {self ? "me" : "this fighter"}” button)</label>
         </div>
         {errors.length > 0 && <div className="error" role="alert">{errors.map(x => <p key={x}>{x}</p>)}</div>}
-        <div className="form-actions"><button type="submit" className="primary" disabled={busy || uploading || modelBusy !== null}>{busy ? "Saving…" : "Save profile"}</button></div>
+        <div className="form-actions"><button type="submit" className="primary" disabled={busy || uploading}>{busy ? "Saving…" : "Save profile"}</button></div>
       </form>
       <aside className="profile-preview" aria-label="Preview">
         <p className="kicker">Preview</p>

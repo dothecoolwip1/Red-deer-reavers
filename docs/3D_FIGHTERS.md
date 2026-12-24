@@ -1,25 +1,30 @@
 # 3D fighters
 
-Each fighter can have a 3D model. Their profile gets a "See in 3D" button that opens `fighter3d.html?id=<fighter id>`,
-where people spin the model, play its moves and put weapons from the club armoury in its hands. Discord can't show
-a 3D model inline, so share the 3D page link there instead.
+The 3D fighters have a page of their own: **reddeerreavers.com/3d** (`fighter3d.html`; `_redirects` maps `/3d`). People pick a
+fighter, spin them, play their moves and put weapons from the club armoury in their hands. It is **not** linked from fighter
+profiles and nothing is stored in the database (Garrett, Dec 24 2026). Discord can't show a 3D model inline, so share the
+page link there; the Share button copies `/3d?f=<fighter>`.
 
-## Adding a fighter's model
+## Adding a fighter
 
-1. Export the model as **GLB with 4K textures**. The fighter should stand straight with arms out from the body (a T or A pose) and empty hands.
-2. Rig it so it has a skeleton and moves. Tripo (rig, then add preset moves, then export GLB with the moves baked in) or Meshy both work.
-   Without a skeleton the model still spins and zooms, but it can't move or hold weapons.
-3. In the Reavers app go to **Fighter profiles**, then upload the GLB under "3D model" (or paste a link straight to the `.glb` file) and save.
-4. Optional phone copy: the same model with lighter textures, so phones load it quickly and don't run out of memory:
+1. Get the model as **GLB with 4K textures**. Best is a fighter standing straight with arms out from the body (T or A pose)
+   and empty hands. Arms hanging against the body confuse automatic rigs (see Kolby below).
+2. Cut it to about 200k triangles and remove tangents (they render black after simplifying), upload it to Tripo
+   (upload grant, PUT, import), rig it (biped), add preset moves (retarget) and export GLB 4096 with the moves baked in.
+3. Check the rig: `scripts/models/fix-hands.mjs in.glb x dry` prints how far each hand's skin is from the end of its forearm.
+   If a hand is misplaced, run it for real (`ONLY=R` or `ONLY=L`): it moves the hand bone into the fist, gives the fist's skin
+   to it, and takes arm weights off the legs and body.
+4. Make the phone copy:
 
    ```sh
    npx @gltf-transform/cli optimize kolby.glb kolby-phone.glb --texture-size 2048 --texture-compress webp --compress meshopt --simplify false
    ```
 
-   Upload it under "Phone copy". Phones use it by default; computers get the full 4K model. The page has a button to switch.
+5. Put both in `assets/models/fighters/` and add the fighter to `assets/models/fighters/fighters.json`
+   (`id` for the link, `name`, `model`, `modelLite`). Phones get the lighter copy; the page has a button to switch.
 
-Files go in the public `reavers-fighter-models` storage bucket (migration `20261224000000_reavers_app_fighter_models.sql`).
-The bucket takes files up to 100 MB, but the server's own upload limit may be lower (50 MB by default on self-hosted Supabase).
+Look at every move on the page with a sword and a shield before shipping: moves that lift the arms high can drag scanned
+armour that was modelled touching the arms.
 
 ## The armoury
 
@@ -44,10 +49,18 @@ The files must stand upright with the grip at the bottom. "Turn grip" on the pag
 
 `scripts/viewer/fighter3d.src.js` (three.js), bundled into `assets/js/fighter3d.js` with `npm run viewer`. Commit both.
 
+## How weapons are held
+
+The viewer measures each fist from the arm's own skin in the rest pose (the end of the forearm), not from finger bones, so it
+copes with rigs whose finger bones are bunched up. The handle runs across the fist, a blade comes out of the thumb side (a real
+thumb bone decides that when there is one), a polearm's head out of the little-finger side, and shields strap to the forearm
+with the face out from the back of the hand. Hands with real finger bones close into a fist round the handle. Walks and runs
+are kept on the spot.
+
 ## Fighters done so far
 
 | Fighter | Files | How it was made |
 | --- | --- | --- |
-| Kolby Verkirk | `assets/models/fighters/kolby.glb` (4K, 9 MB), `kolby-phone.glb` (2K, 2.6 MB) | His 191 MB scan cut to 200k triangles (tangents removed), imported into Tripo, rigged (biped), nine preset moves (Idle, Walk, Run, Slash, Chop, Kick, Take a hit, Victory, Bow) baked into a 4K GLB export. His profile row points at these paths (home ops file `ops/reavers_fighter_models_kolby_2026-12-24.sql` in BuhurtOS). |
+| Kolby Verkirk (`?f=kolby`) | `assets/models/fighters/kolby.glb` (4K JPEG, 8.5 MB), `kolby-phone.glb` (2K WebP, 2.5 MB) | His 191 MB scan cut to 200k triangles, imported into Tripo, rigged (biped). Tripo put his right hand bone at his hip (his arms were modelled against his body), so `fix-hands.mjs` (ONLY=R) moved it. Seven moves: Idle, Walk, Run, Slash, Chop, Kick, Bow. Victory and Take a hit were dropped because they stretched his leg armour. |
 
-Model files over about 20 MB belong in the `reavers-fighter-models` bucket instead of the repo.
+Model files over about 20 MB are too big for the repo; host them elsewhere and link the `model` field to an https address.

@@ -1,8 +1,8 @@
 // The 3D fighter page (fighter3d.html). Bundled into assets/js/fighter3d.js by `npm run viewer`; edit this file, not the bundle.
 //
-// Loads the fighter's model from their Reavers profile (model_url, or model_lite_url on phones), plays the moves baked into
-// it, and puts the club's buhurt weapons and shields (assets/models/gear/gear.json) in its hands. A model without a skeleton
-// still spins and zooms; weapons need the hand bones a rig adds.
+// A page of its own (not linked from fighter profiles): pick a fighter from assets/models/fighters/fighters.json, spin them,
+// play the moves baked into their model and put the club's buhurt weapons and shields (assets/models/gear/gear.json) in their
+// hands. Phones get each fighter's lighter copy. A model without a skeleton still spins and zooms.
 import {
   ACESFilmicToneMapping, AnimationMixer, Box3, CircleGeometry, DirectionalLight, Group, HemisphereLight, LoopRepeat,
   Matrix4, Mesh, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Quaternion, Scene, ShadowMaterial, SRGBColorSpace, Timer, Vector3, WebGLRenderer
@@ -13,9 +13,8 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
 const root = document.querySelector("[data-fighter3d]");
-const BOS = window.BUHURTOS;
 const params = new URLSearchParams(location.search);
-const id = String(params.get("id") || "").toLowerCase();
+const wanted = String(params.get("f") || "").toLowerCase();
 const $ = sel => root.querySelector(sel);
 const escapeHtml = v => String(v ?? "").replace(/[&<>'"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
 
@@ -71,6 +70,127 @@ function findHands(model, forward) {
   return right && left && right !== left ? { right, left } : null;
 }
 
+// ---------- Grip ----------
+
+const FINGER_NAMES = { index: /index/i, middle: /mid/i, ring: /ring/i, pinky: /pinky|little/i, thumb: /thumb/i };
+const ARM = /fore ?arm|lower ?arm|elbow/i;
+
+/** The finger chains under a hand bone (index, middle, ring, pinky, thumb), each from knuckle to tip. */
+function fingerChains(hand) {
+  const chains = {};
+  const firstBones = [];
+  hand.traverse(o => { if (o.isBone && o !== hand && o.parent && (o.parent === hand || !o.parent.isBone || !FINGER.test(o.parent.name))) firstBones.push(o); });
+  for (const [key, re] of Object.entries(FINGER_NAMES)) {
+    const start = firstBones.find(b => re.test(b.name)) || null;
+    if (!start) continue;
+    const chain = [start];
+    let b = start;
+    while (chain.length < 4) { const next = b.children.find(c => c.isBone); if (!next) break; chain.push(next); b = next; }
+    chains[key] = chain;
+  }
+  return chains;
+}
+
+/** Skinned vertices (world space, current pose) whose strongest bone is in `set`, each with that bone. */
+function skinOf(model, set) {
+  const out = [];
+  model.traverse(mesh => {
+    if (!mesh.isSkinnedMesh) return;
+    const bones = mesh.skeleton.bones;
+    const { skinIndex, skinWeight, position } = mesh.geometry.attributes;
+    const step = Math.max(1, Math.floor(position.count / 60000));
+    for (let v = 0; v < position.count; v += step) {
+      let best = 0, bi = -1;
+      for (let k = 0; k < 4; k++) { const wgt = skinWeight.getComponent(v, k); if (wgt > best) { best = wgt; bi = skinIndex.getComponent(v, k); } }
+      const bone = bones[bi];
+      if (bone && set.has(bone)) out.push({ p: mesh.getVertexPosition(v, new Vector3()).applyMatrix4(mesh.matrixWorld), bone });
+    }
+  });
+  return out;
+}
+
+/**
+ * Where a hand holds things, measured in the rest pose from the arm's own skin, so it still works when an automatic rig puts
+ * the hand bone in the wrong place or leaves the fingers unbent: grip = the middle of the end of the arm (the fist),
+ * bone = the bone that fist really follows, fingers = from the wrist into the fist, across = through the fist to the thumb
+ * side, palm = out of the palm toward the body, toElbow = up the forearm.
+ */
+function gripFrame(hand, model, m) {
+  model.updateMatrixWorld(true);
+  const w = o => o.getWorldPosition(new Vector3());
+  const chains = fingerChains(hand);
+  let forearm = null;
+  for (let p = hand.parent; p && p.isBone; p = p.parent) { if (ARM.test(p.name) && !/twist|share/i.test(p.name)) { forearm = p; break; } }
+  if (!forearm) forearm = hand.parent && hand.parent.isBone ? hand.parent : hand;
+  const elbow = w(forearm);
+  const set = new Set();
+  forearm.traverse(o => { if (o.isBone) set.add(o); });
+  const skin = skinOf(model, set).map(s => ({ ...s, d: s.p.distanceTo(elbow) }));
+  let grip, wrist, bone = hand;
+  if (skin.length >= 40) {
+    const far = Math.max(...skin.map(s => s.d));
+    const fist = skin.filter(s => s.d > far - 0.09 * m);
+    const back = skin.filter(s => s.d > far - 0.2 * m && s.d < far - 0.11 * m);
+    grip = fist.reduce((a, s) => a.add(s.p), new Vector3()).multiplyScalar(1 / fist.length);
+    wrist = back.length ? back.reduce((a, s) => a.add(s.p), new Vector3()).multiplyScalar(1 / back.length) : w(hand);
+    const votes = new Map();
+    for (const s of fist) votes.set(s.bone, (votes.get(s.bone) || 0) + 1);
+    // Hang it on the deepest bone that a fair share of the fist follows (the hand when the rig is right).
+    const ranked = [...votes].sort((x, y) => y[1] - x[1]);
+    bone = ranked[0][0];
+    for (const [b, n] of ranked) { if (n >= fist.length * 0.25 && b !== bone && bone.getObjectById(b.id)) bone = b; }
+  } else {
+    wrist = w(hand);
+    const knuckle = chains.middle || chains.index || chains.ring;
+    const dir = knuckle && w(knuckle[0]).distanceTo(wrist) > 0.02 * m ? w(knuckle[0]).sub(wrist).normalize() : wrist.clone().sub(elbow).normalize();
+    grip = wrist.clone().addScaledVector(dir, 0.07 * m);
+  }
+  const toElbow = elbow.clone().sub(wrist).normalize();
+  let fingers = grip.clone().sub(wrist);
+  fingers = fingers.length() < 0.01 * m ? toElbow.clone().negate() : fingers.normalize();
+  // The thumb side of a closed fist: the most upward-and-forward direction at right angles to the fingers. On a hanging arm that
+  // is forward, on a fist held out in front it is up, which is how a relaxed fighter holds a weapon.
+  const front = new Vector3(0, 1, 0).addScaledVector(new Vector3(0, 0, 1).applyQuaternion(model.getWorldQuaternion(new Quaternion())), 0.6);
+  let across = front.addScaledVector(fingers, -front.dot(fingers)).normalize();
+  // A real thumb says which side it is on (in a T pose the thumb points forward, not up).
+  if (chains.thumb && chains.thumb.length > 1) {
+    const t0 = w(chains.thumb[0]), t1 = w(chains.thumb[chains.thumb.length - 1]);
+    const side = t1.clone().add(t0).multiplyScalar(0.5).sub(w(hand));
+    side.addScaledVector(fingers, -side.dot(fingers));
+    if (t0.distanceTo(t1) > 0.025 * m && side.length() > 0.01 * m) across = side.normalize();
+  }
+  const palm = new Vector3().crossVectors(fingers, across).normalize();
+  const middle = model.getWorldPosition(new Vector3());
+  if (palm.dot(new Vector3(middle.x - wrist.x, 0, middle.z - wrist.z)) < 0) palm.negate();
+  return { wrist, fingers, across, palm, toElbow, grip, chains, bone };
+}
+
+/** Quaternions that close a hand's fingers into a fist around a handle, per bone, in each bone's own frame. */
+function fistCurl(hand, model, m) {
+  const g = gripFrame(hand, model, m);
+  const out = new Map();
+  const angles = { index: [72, 88, 55], middle: [76, 90, 55], ring: [80, 92, 55], pinky: [84, 92, 55], thumb: [18, 35, 40] };
+  for (const [key, chain] of Object.entries(g.chains)) {
+    // Rigs that bunch the finger bones up in the palm (no real fingers to bend) are left alone.
+    const reach = chain[chain.length - 1].getWorldPosition(new Vector3()).distanceTo(chain[0].getWorldPosition(new Vector3()));
+    if (reach < 0.025 * m) continue;
+    chain.forEach((bone, i) => {
+      const deg = angles[key][Math.min(i, 2)];
+      const next = chain[i + 1];
+      if (!next && i >= 3) return;
+      const a = bone.getWorldPosition(new Vector3());
+      const b = next ? next.getWorldPosition(new Vector3()) : a.clone().add(g.fingers);
+      const dir = b.sub(a).normalize();
+      const axisWorld = new Vector3().crossVectors(dir, g.palm).normalize();
+      if (axisWorld.lengthSq() < 1e-8) return;
+      const inv = bone.getWorldQuaternion(new Quaternion()).invert();
+      const axisLocal = axisWorld.applyQuaternion(inv).normalize();
+      out.set(bone, new Quaternion().setFromAxisAngle(axisLocal, deg * Math.PI / 180));
+    });
+  }
+  return out;
+}
+
 // ---------- Weapons ----------
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -96,6 +216,7 @@ function attach(state, side, item) {
   const slot = state.slots[side];
   if (slot.object) { slot.object.removeFromParent(); slot.object = null; }
   slot.item = item || null;
+  if (!item && state.curl) state.curl(side, false);
   if (!item || !state.hands) return Promise.resolve();
   const token = (slot.token = Symbol(item.id));
   return loadGear(item).then(obj => {
@@ -121,29 +242,39 @@ function attach(state, side, item) {
     obj.position.set(-centre.x * scale, -gripY * scale, -centre.z * scale);
     holder.add(obj);
 
-    // Pose the skeleton at rest, place the holder in world space, then hang it on the hand.
+    // Pose the skeleton at rest, place the holder in world space against the hand's own bones, then hang it on the hand.
     rest.apply();
     const bone = hands[side];
-    bone.updateWorldMatrix(true, false);
-    const at = bone.getWorldPosition(new Vector3());
-    const out = new Vector3().crossVectors(new Vector3(0, 1, 0), forward).normalize().multiplyScalar(side === "left" ? 1 : -1);
-    const fwd = forward.clone();
-    const up = new Vector3(0, 1, 0);
-    // Basis for the holder: its +Y (the weapon's length) and +Z (a shield's face, an axe's front) in world space.
-    let y, z;
-    if (item.kind === "buckler") { y = fwd; z = out.clone(); }  // gripped in the fist, face out past the knuckles
-    else if (item.kind === "shield") { y = out.clone().negate(); z = up; } // strapped along the forearm, top at the elbow, face up while the palm faces down
-    else if (item.kind === "polearm") { y = fwd; z = up.clone().negate(); }
-    else { y = fwd.clone().multiplyScalar(0.8).addScaledVector(up, 0.6).normalize(); z = out.clone(); } // blade forward and up, edge toward the knuckles
+    const g = gripFrame(bone, state.model, unitsPerMetre);
+    const m = unitsPerMetre;
+    // Basis for the holder: its +Y (the weapon's length) and +Z (a shield's face, an axe's front, a blade's edge) in world space.
+    let y, z, at;
+    if (item.kind === "shield") {
+      // Strapped on the forearm: top toward the elbow, face out from the back of the forearm, the grip in the fist.
+      y = g.toElbow.clone(); z = g.palm.clone().negate();
+      const depth = size.z * scale;
+      at = g.grip.clone().addScaledVector(z, 0.05 * m + depth / 2);
+    } else if (item.kind === "buckler") {
+      // Fist on the centre grip, face out past the knuckles.
+      y = g.across.clone(); z = g.fingers.clone();
+      at = g.grip.clone().addScaledVector(g.fingers, 0.03 * m);
+    } else if (item.kind === "polearm") {
+      // A haft through the fist with the head out past the little finger, so it stands head up when the arm hangs.
+      y = g.across.clone().negate(); z = g.fingers.clone();
+      at = g.grip.clone();
+    } else {
+      // The handle runs across the palm, the blade out past the thumb, the edge toward the knuckles.
+      y = g.across.clone(); z = g.fingers.clone();
+      at = g.grip.clone();
+    }
     const x = new Vector3().crossVectors(y, z).normalize();
     z = new Vector3().crossVectors(x, y).normalize();
     holder.quaternion.copy(new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z)));
-    // A shield sits on the forearm a little back from the wrist; a polearm is held with the hand partway up the haft.
-    const offset = item.kind === "shield" ? out.clone().multiplyScalar(-0.12 * unitsPerMetre).add(up.clone().multiplyScalar(0.06 * unitsPerMetre)) : new Vector3();
-    holder.position.copy(at).add(offset);
+    holder.position.copy(at);
     holder.rotateY((slot.turn || 0) * Math.PI / 2);
+    state.curl(side, true);
     state.scene.add(holder);
-    bone.attach(holder);
+    g.bone.attach(holder);
     slot.object = holder;
     state.resume();
   });
@@ -155,20 +286,20 @@ function attach(state, side, item) {
 async function main() {
   if (!root) return;
 
-  if (!BOS || !BOS.isId(id)) return fail("Fighter not found", `That link does not point at a fighter. <a href="team.html">Meet the fighters</a>.`);
-  const [extras, fighter, gear] = await Promise.all([
-    BOS.reaversProfiles ? BOS.reaversProfiles([id]).catch(() => new Map()) : new Map(),
-    BOS.fighter(id).catch(() => null),
+  const [fighters, gear] = await Promise.all([
+    fetch("assets/models/fighters/fighters.json", { cache: "no-cache" }).then(r => (r.ok ? r.json() : [])).catch(() => []),
     fetch("assets/models/gear/gear.json", { cache: "no-cache" }).then(r => (r.ok ? r.json() : [])).catch(() => [])
   ]);
-  const x = extras.get(id) || null;
-  const name = fighter ? fighter.name : "Reavers fighter";
+  const x = fighters.find(f => f.id === wanted) || fighters[0] || null;
+  const picker = $("[data-fighters]");
+  picker.innerHTML = fighters.map(f => `<a class="chip-btn" href="?f=${encodeURIComponent(f.id)}" ${f === x ? " aria-current=\"page\"" : ""}>${escapeHtml(f.name)}</a>`).join("");
+  if (!x) return fail("No 3D fighters yet", "Check back soon.");
+  const id = x.id;
+  const name = x.name;
   const first = name.split(" ")[0];
   document.title = `${name} in 3D | Red Deer Reavers`;
   $("[data-name]").textContent = name;
-  $("[data-nickname]").textContent = x && x.nickname ? `“${x.nickname}”` : "";
-  $("[data-profile-link]").href = `fighter.html?id=${encodeURIComponent(id)}`;
-  if (!x || !x.model) return fail(`No 3D model for ${first} yet`, `<a href="fighter.html?id=${encodeURIComponent(id)}">Back to ${escapeHtml(first)}'s profile</a>.`);
+  $("[data-nickname]").textContent = x.nickname ? `“${x.nickname}”` : "";
 
   // ?q=full or ?q=lite overrides the automatic choice.
   const q = params.get("q");
@@ -221,7 +352,7 @@ async function main() {
     });
   } catch (error) {
     console.warn("3D model failed to load.", error);
-    return fail("The 3D model could not be loaded", `Try again shortly, or <a href="fighter.html?id=${encodeURIComponent(id)}">go back to the profile</a>.`);
+    return fail("The 3D model could not be loaded", "Try again shortly.");
   }
   const model = gltf.scene;
   model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
@@ -267,14 +398,56 @@ async function main() {
 
   const mixer = new AnimationMixer(model);
   const clips = gltf.animations || [];
+  // Moves play on the spot: a walk or run that carries the fighter off across the floor keeps only its up-and-down sway.
+  for (const clip of clips) {
+    for (const track of clip.tracks) {
+      if (!track.name.endsWith(".position")) continue;
+      const node = model.getObjectByName(track.name.slice(0, -".position".length));
+      if (!node || !node.isBone || (node.parent && node.parent.isBone && node.parent.parent && node.parent.parent.isBone)) continue;
+      // Keep only the movement along "up" as the parent bone sees it (rigs from Z-up tools turn their axes round).
+      model.updateMatrixWorld(true);
+      const up = new Vector3(0, 1, 0).applyQuaternion(node.parent.getWorldQuaternion(new Quaternion()).invert()).normalize();
+      const v = track.values, d = new Vector3(), r = node.position;
+      for (let i = 0; i < v.length; i += 3) {
+        d.set(v[i] - r.x, v[i + 1] - r.y, v[i + 2] - r.z);
+        const h = d.dot(up);
+        v[i] = r.x + up.x * h; v[i + 1] = r.y + up.y * h; v[i + 2] = r.z + up.z * h;
+      }
+    }
+  }
   let action = null;
   const state = {
     scene, model, unitsPerMetre, facingYaw: 0,
     hands: findHands(model, forward),
     slots: { right: { object: null, item: null, turn: 0 }, left: { object: null, item: null, turn: 0 } },
-    rest: { apply: () => { mixer.stopAllAction(); for (const [b, p, q, s] of restPose) { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); } model.updateMatrixWorld(true); } },
-    resume: () => { if (current) play(current, false); }
+    rest: { apply: () => { curled.clear(); mixer.stopAllAction(); for (const [b, p, q, s] of restPose) { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); } model.updateMatrixWorld(true); } },
+    resume: () => { if (current) play(current, false); },
+    curl: () => {}
   };
+
+  // Fists: a hand holding something closes its fingers round the handle. The curl is laid on top of whatever the move
+  // does to the fingers each frame, and taken off again before the next frame.
+  const fists = { right: null, left: null };
+  const curled = new Map(); // bone -> quaternion before the curl
+  if (state.hands) {
+    for (const side of ["right", "left"]) {
+      const saved = bones.map(b => b.quaternion.clone());
+      for (const [b, , q] of restPose) b.quaternion.copy(q);
+      model.updateMatrixWorld(true);
+      fists[side] = { on: false, curl: fistCurl(state.hands[side], model, unitsPerMetre) };
+      bones.forEach((b, i) => b.quaternion.copy(saved[i]));
+    }
+  }
+  state.curl = (side, on) => { if (fists[side]) fists[side].on = on; };
+  const uncurl = () => { for (const [b, q] of curled) b.quaternion.copy(q); curled.clear(); };
+  const curl = () => {
+    for (const side of ["right", "left"]) {
+      const f = fists[side];
+      if (!f || !f.on) continue;
+      for (const [b, q] of f.curl) { curled.set(b, b.quaternion.clone()); b.quaternion.multiply(q); }
+    }
+  };
+  state.uncurl = uncurl;
 
   // Moves
   let current = null;
@@ -343,7 +516,7 @@ async function main() {
 
   // Share
   $("[data-share]").addEventListener("click", async () => {
-    const link = `${location.origin}${location.pathname}?id=${encodeURIComponent(id)}`;
+    const link = `${location.origin}/3d?f=${encodeURIComponent(id)}`;
     try {
       if (navigator.share) await navigator.share({ title: `${name} in 3D`, text: `${name} of the Red Deer Reavers, in 3D`, url: link });
       else { await navigator.clipboard.writeText(link); $("[data-share]").textContent = "Link copied"; setTimeout(() => { $("[data-share]").textContent = "Share"; }, 2000); }
@@ -371,7 +544,9 @@ async function main() {
     if (document.hidden) return;
     resize();
     timer.update();
+    uncurl();
     mixer.update(Math.min(timer.getDelta(), 0.1));
+    curl();
     controls.update();
     renderer.render(scene, camera);
   });
