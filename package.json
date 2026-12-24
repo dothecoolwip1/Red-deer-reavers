@@ -16,7 +16,7 @@
     "build:app": "npm --prefix app ci --no-audit --no-fund && npm --prefix app test && npm --prefix app run build",
     "build:site": "node scripts/build-site.mjs",
     "verify": "npm run check:js && npm run build && npm run check",
-    "viewer": "esbuild scripts/viewer/fighter3d.src.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=assets/js/fighter3d.js"
+    "viewer": "rm -f assets/js/f3d-*.js && esbuild fighter3d=scripts/viewer/fighter3d.src.js fight3d=scripts/viewer/fight3d.src.js --bundle --splitting --minify --format=esm --target=es2020 --legal-comments=eof --chunk-names=f3d-[hash] --outdir=assets/js"
   },
   "dependencies": {
     "@fontsource-variable/cinzel": "5.3.0",
