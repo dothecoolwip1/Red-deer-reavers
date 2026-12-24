@@ -215,12 +215,14 @@
   /** One fighter's public profile, career numbers and placings. Null when the id is unknown. */
   async function fighter(id) {
     if (!UUID.test(String(id || ""))) return null;
-    const [profileRows, detailRows, careerRows, history, synthetic] = await Promise.all([
+    const [profileRows, detailRows, careerRows, history, synthetic, claimRows] = await Promise.all([
       rpc("fighter_profile", { p_fighter: id }),
       rest(`fighters?select=${FIGHTER_COLUMNS}&id=eq.${id}&limit=1`),
       rest(`fighter_career_stats?select=events_attended,matches,wins,losses,draws,win_pct,golds,silvers,bronzes,podiums,tournament_victories,points&fighter_id=eq.${id}&limit=1`).catch(() => []),
       rest(`fighter_results_all?select=${RESULT_COLUMNS}&fighter_id=eq.${id}&order=event_ends_on.desc&limit=40`).catch(() => []),
-      syntheticIds("fighter", [id])
+      syntheticIds("fighter", [id]),
+      // Only a yes/no: has someone already linked their account to this profile. Unknown (null) when it cannot be read.
+      rpc("fighter_claim_states", { p_ids: [id] }).catch(() => null)
     ]);
     const p = profileRows[0];
     const d = detailRows[0];
@@ -233,6 +235,7 @@
       team: p?.team_slug ? { name: p.team_name, slug: p.team_slug, isReavers: p.team_slug === CONFIG.teamSlug } : null,
       organization: p?.team_organization_name || "",
       synthetic: synthetic.has(id),
+      claimed: Array.isArray(claimRows) && claimRows[0] ? Boolean(claimRows[0].claimed) : null,
       career: {
         events: n(c.events_attended), matches: n(c.matches), wins: n(c.wins), losses: n(c.losses), draws: n(c.draws),
         golds: n(c.golds), silvers: n(c.silvers), bronzes: n(c.bronzes), podiums: n(c.podiums),
