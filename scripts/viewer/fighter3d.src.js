@@ -455,7 +455,7 @@ async function main() {
   const restPose = bones.map(b => [b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]);
 
   const mixer = new AnimationMixer(model);
-  const ORDER = ["Idle", "Walk", "Run", "Slash", "Chop", "Kick", "Bow", "Victory", "Take a hit"];
+  const ORDER = ["Masculine idle", "Feminine idle", "Idle", "Walk", "Run", "Slash", "Chop", "Kick", "Bow", "Victory", "Take a hit"];
   const rank = c => { const i = ORDER.indexOf(c.name); return i < 0 ? ORDER.length : i; };
   const clips = (gltf.animations || []).slice().sort((a, b) => rank(a) - rank(b));
   // Moves play on the spot: a walk or run that carries the fighter off across the floor keeps only its up-and-down sway.
@@ -531,7 +531,8 @@ async function main() {
       if (!clip) { state.rest.apply(); }
       play(clip);
     });
-    const idle = clips.find(c => /idle|stand|breath/i.test(c.name)) || clips[0];
+    // fighters.json can name the idle a fighter starts in ("idle": "Feminine idle").
+    const idle = (x.idle && clips.find(c => c.name === x.idle)) || clips.find(c => /idle|stand|breath/i.test(c.name)) || clips[0];
     play(idle, false);
   } else {
     movesBox.innerHTML = `<p class="muted small">${bones.length ? `${escapeHtml(first)} has a skeleton but no moves yet.` : `Moves come once ${escapeHtml(first)}'s model is rigged.`}</p>`;

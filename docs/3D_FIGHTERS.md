@@ -72,3 +72,8 @@ Tripo's `slash` and `chop` presets turned out to be the same clip, so both moves
 `tripo_text_to_motion` (Slash: a diagonal cut down then a flat cut back; Chop: an overhead blow down onto the post),
 retargeted onto each rig and spliced into the GLBs in place of the old clips. The generated motions swung with the left
 arm, so they were mirrored left to right before splicing. The viewer orders moves by name, so spliced clips keep their place.
+
+## Idles (Dec 24 2026)
+
+Each fighter has a "Masculine idle" and a "Feminine idle" (made with `tripo_text_to_motion`, spliced in place of the old
+Idle). `"idle"` in `fighters.json` picks the one a fighter starts in: Keston masculine, Kolby feminine.
