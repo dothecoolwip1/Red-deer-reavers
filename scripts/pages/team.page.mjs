@@ -1,4 +1,9 @@
 import { head, header, footer, dock, scripts, photo, icon, BOS_SITE } from "./partials.mjs";
+import { LEADERS } from "./leaders.mjs";
+
+// Role ribbons on the team cards: "President · Team Captain", "Treasurer", ...
+const roles = JSON.stringify(LEADERS.map(p => ({ name: p.name, role: p.also ? `${p.role} · ${p.also}` : p.role })));
+const attr = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
 
 export const file = "team.html";
 export default () => `${head({
@@ -20,8 +25,8 @@ export default () => `${head({
 
   <section class="section-tight" id="fighters" aria-labelledby="fighters-title">
     <div class="shell">
-      <div class="section-head"><p class="eyebrow">The fighters</p><h2 id="fighters-title">Meet the fighters</h2></div>
-      <div class="fighter-grid" data-fighter-grid></div>
+      <div class="section-head"><h2 id="fighters-title">The team</h2></div>
+      <div class="fighter-grid" data-fighter-grid data-team-list data-roles="${attr(roles)}"></div>
       <div class="plate team-strip" id="add-profile">
         <p><strong>Fight with the Reavers?</strong> Add your fighter profile and it shows up here once the captain approves you.</p>
         <div class="btn-row">
@@ -47,13 +52,6 @@ export default () => `${head({
         <span><span class="label">Who runs the club</span><strong id="lead-title">Executive, captains &amp; officers</strong></span>
         ${icon("arrow")}
       </a>
-    </div>
-  </section>
-
-  <section class="section-tight" data-crew-section aria-labelledby="crew-title">
-    <div class="shell">
-      <div class="section-head"><p class="eyebrow">Behind the list</p><h2 id="crew-title">Crew</h2></div>
-      <div class="crew-grid" data-crew-grid></div>
     </div>
   </section>
 
