@@ -115,6 +115,19 @@ function skinOf(model, set) {
  * bone = the bone that fist really follows, fingers = from the wrist into the fist, across = through the fist to the thumb
  * side, palm = out of the palm toward the body, toElbow = up the forearm.
  */
+/** The widest direction of a cloud of points at right angles to `normal`, about `centre` (power iteration on a 2D covariance). */
+function widest(points, centre, normal) {
+  const u = new Vector3(1, 0, 0); if (Math.abs(u.dot(normal)) > 0.9) u.set(0, 1, 0);
+  u.addScaledVector(normal, -u.dot(normal)).normalize();
+  const v = new Vector3().crossVectors(normal, u);
+  let a = 0, b = 0, c = 0; const d = new Vector3();
+  for (const p of points) { d.subVectors(p, centre); const x = d.dot(u), y = d.dot(v); a += x * x; b += x * y; c += y * y; }
+  const t = 0.5 * Math.atan2(2 * b, a - c);
+  const l1 = (a + c) / 2 + Math.hypot((a - c) / 2, b), l2 = (a + c) / 2 - Math.hypot((a - c) / 2, b);
+  if (l1 < l2 * 1.15) return null; // round: no clear knuckle line
+  return u.clone().multiplyScalar(Math.cos(t)).addScaledVector(v, Math.sin(t)).normalize();
+}
+
 function gripFrame(hand, model, m) {
   model.updateMatrixWorld(true);
   const w = o => o.getWorldPosition(new Vector3());
@@ -126,12 +139,13 @@ function gripFrame(hand, model, m) {
   const set = new Set();
   forearm.traverse(o => { if (o.isBone) set.add(o); });
   const skin = skinOf(model, set).map(s => ({ ...s, d: s.p.distanceTo(elbow) }));
-  let grip, wrist, bone = hand;
+  let grip, wrist, bone = hand, fistPts = null;
   if (skin.length >= 40) {
     const far = Math.max(...skin.map(s => s.d));
     const fist = skin.filter(s => s.d > far - 0.09 * m);
     const back = skin.filter(s => s.d > far - 0.2 * m && s.d < far - 0.11 * m);
     grip = fist.reduce((a, s) => a.add(s.p), new Vector3()).multiplyScalar(1 / fist.length);
+    fistPts = fist.map(s => s.p);
     wrist = back.length ? back.reduce((a, s) => a.add(s.p), new Vector3()).multiplyScalar(1 / back.length) : w(hand);
     const votes = new Map();
     for (const s of fist) votes.set(s.bone, (votes.get(s.bone) || 0) + 1);
@@ -158,6 +172,12 @@ function gripFrame(hand, model, m) {
     const side = t1.clone().add(t0).multiplyScalar(0.5).sub(w(hand));
     side.addScaledVector(fingers, -side.dot(fingers));
     if (t0.distanceTo(t1) > 0.025 * m && side.length() > 0.01 * m) across = side.normalize();
+  }
+  // A scanned gauntlet is already a closed fist: the handle goes along its knuckle line, which is the fist's widest
+  // direction at right angles to the forearm. Keep the thumb-side sign chosen above.
+  if (fistPts && fistPts.length >= 40) {
+    const axis = widest(fistPts, grip, fingers);
+    if (axis) across = axis.dot(across) < 0 ? axis.negate() : axis;
   }
   const palm = new Vector3().crossVectors(fingers, across).normalize();
   const middle = model.getWorldPosition(new Vector3());
@@ -235,10 +255,24 @@ function attach(state, side, item) {
     // Size it: the longest side of the file becomes the weapon's real length.
     const size = box.getSize(new Vector3());
     const scale = (item.length * unitsPerMetre) / Math.max(size.x, size.y, size.z, 1e-6);
-    obj.scale.multiplyScalar(scale);
     // Move the grip to the holder's origin: grip is measured up from the bottom of the file.
     const gripY = box.min.y + size.y * (item.grip ?? 0.1);
     const centre = box.getCenter(new Vector3());
+    // A weapon's handle is not always in the middle of its box (a guard or a blade that leans): centre on the handle itself.
+    if (item.kind === "blade" || item.kind === "polearm") {
+      const slice = Math.max(size.y * 0.02, 1e-4), sum = new Vector3(), p = new Vector3(); let n = 0;
+      obj.updateMatrixWorld(true);
+      obj.traverse(o => {
+        if (!o.isMesh) return;
+        const pos = o.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+          if (Math.abs(p.y - gripY) < slice) { sum.add(p); n++; }
+        }
+      });
+      if (n >= 6) { centre.x = sum.x / n; centre.z = sum.z / n; }
+    }
+    obj.scale.multiplyScalar(scale);
     obj.position.set(-centre.x * scale, -gripY * scale, -centre.z * scale);
     holder.add(obj);
 
@@ -251,9 +285,12 @@ function attach(state, side, item) {
     let y, z, at;
     if (item.kind === "shield") {
       // Strapped on the forearm: top toward the elbow, face out from the back of the forearm, the grip in the fist.
-      y = g.toElbow.clone(); z = g.palm.clone().negate();
+      // Turned mostly to the front, the way a fighter carries a lowered shield, so it clears the thigh.
+      y = g.toElbow.clone();
+      z = g.palm.clone().negate().multiplyScalar(0.5).addScaledVector(forward, 0.87);
+      z.addScaledVector(y, -z.dot(y)).normalize();
       const depth = size.z * scale;
-      at = g.grip.clone().addScaledVector(z, 0.05 * m + depth / 2);
+      at = g.grip.clone().addScaledVector(z, 0.1 * m + depth / 2);
     } else if (item.kind === "buckler") {
       // Fist on the centre grip, face out past the knuckles.
       y = g.across.clone(); z = g.fingers.clone();
