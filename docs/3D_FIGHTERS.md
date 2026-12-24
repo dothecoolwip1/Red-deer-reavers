@@ -61,6 +61,6 @@ are kept on the spot.
 
 | Fighter | Files | How it was made |
 | --- | --- | --- |
-| Kolby Verkirk (`?f=kolby`) | `assets/models/fighters/kolby.glb` (4K JPEG, 8.5 MB), `kolby-phone.glb` (2K WebP, 2.5 MB) | His 191 MB scan cut to 200k triangles, imported into Tripo, rigged (biped). Tripo put his right hand bone at his hip (his arms were modelled against his body), so `fix-hands.mjs` (ONLY=R) moved it. Seven moves: Idle, Walk, Run, Slash, Chop, Kick, Bow. Victory and Take a hit were dropped because they stretched his leg armour. |
+| Kolby Verkirk (`?f=kolby`) | `assets/models/fighters/kolby.glb` (4K JPEG, 8.5 MB), `kolby-phone.glb` (2K WebP, 2.5 MB) | Her 191 MB scan cut to 200k triangles, imported into Tripo, rigged (biped). Tripo put her right hand bone at her hip (her arms were modelled against her body), so `fix-hands.mjs` (ONLY=R) moved it. Seven moves: Idle, Walk, Run, Slash, Chop, Kick, Bow. Victory and Take a hit were dropped because they stretched her leg armour. |
 
 Model files over about 20 MB are too big for the repo; host them elsewhere and link the `model` field to an https address.
