@@ -398,7 +398,7 @@
     const role = (x && x.teamRole) || (f.siteRole && norm(f.siteRole) !== "fighter" ? f.siteRole : "");
     const roleLine = [x && x.weightClass, role, f.where].filter(Boolean).join(" · ");
     return `<a class="plate fighter-card" href="${escapeHtml(f.profileUrl)}" data-reveal data-delay="${i % 4}">
-      ${f.captain ? `<span class="pennant ember">Captain</span>` : f.mercenary ? `<span class="pennant steel">Mercenary</span>` : ""}
+      ${f.clubRole ? `<span class="pennant ember">${escapeHtml(f.clubRole)}</span>` : f.mercenary ? `<span class="pennant steel">Mercenary</span>` : ""}
       ${shieldHtml(f.name, f.avatar || f.sitePhoto)}
       <h3>${escapeHtml(f.name)}</h3>
       ${x && x.nickname ? `<p class="nickname">“${escapeHtml(x.nickname)}”</p>` : ""}
@@ -406,6 +406,16 @@
       ${disciplines ? `<div class="chip-row">${disciplines}</div>` : ""}
       <span class="text-link go">View profile ${icon("arrow")}</span>
     </a>`;
+  }
+  // Someone on the team list who has no BuhurtOS fighter profile: same card, no profile link.
+  function memberCard(m, i) {
+    const roleLine = [m.role && norm(m.role) !== "fighter" ? m.role : "", m.discipline].filter(Boolean).join(" · ");
+    return `<article class="plate fighter-card" data-reveal data-delay="${i % 4}">
+      ${m.clubRole ? `<span class="pennant ember">${escapeHtml(m.clubRole)}</span>` : ""}
+      ${shieldHtml(m.name, m.photo)}
+      <h3>${escapeHtml(m.name)}</h3>
+      ${roleLine ? `<p class="where">${escapeHtml(roleLine)}</p>` : ""}
+    </article>`;
   }
   function crewCard(m, i) {
     const experience = m.experienceYears !== null && m.experienceYears !== undefined && m.experienceYears !== "" ? `${escapeHtml(m.experienceYears)}+ ${Number(m.experienceYears) === 1 ? "year" : "years"} experience` : "";
@@ -444,12 +454,34 @@
   const fighterNames = new Set(fighters.map(f => norm(f.name)));
   const crew = siteRoster.filter(m => !fighterNames.has(norm(m.name)));
 
+  // Club roles (President, Treasurer, Women's Captain, ...) from the Leadership list, matched on the start of the first
+  // name ("Carm" matches "Carmalee") and only when exactly one person on the team list matches.
+  const roleSource = document.querySelector("[data-roles]");
+  let clubRoles = [];
+  try { clubRoles = roleSource ? JSON.parse(roleSource.dataset.roles || "[]") : []; } catch { clubRoles = []; }
+  const everyone = [...fighters, ...crew.filter(m => !m.isExample)];
+  clubRoles.forEach(r => {
+    const first = norm(r.name);
+    const hits = first ? everyone.filter(p => norm(String(p.name).trim().split(/\s+/)[0]).startsWith(first)) : [];
+    if (hits.length === 1) hits[0].clubRole = r.role;
+  });
+
   const rosterFallback = BOS
     ? `<div class="plate empty"><strong>${bosError ? "BuhurtOS is out of reach" : "No fighter profiles yet"}</strong><p>${bosError ? "Fighter profiles could not be loaded just now. Try again shortly, or" : "Be the first: build your fighter profile on BuhurtOS and join the Red Deer Reavers, or"} <a href="${escapeHtml(BOS.links.team)}" target="_blank" rel="noopener">see the team on BuhurtOS</a>.</p></div>`
     : "";
   fighterTargets.forEach(el => {
     const limit = el.hasAttribute("data-fighter-rail") ? 8 : Infinity;
-    el.innerHTML = fighters.length ? fighters.slice(0, limit).map(fighterCard).join("") : rosterFallback;
+    // The Team page shows everyone in one list, including members without a BuhurtOS profile.
+    // Order: people with a club role first, A to Z, then everyone else, A to Z.
+    const members = el.hasAttribute("data-team-list") ? crew.filter(m => !m.isExample) : [];
+    const people = [...fighters.map(f => ({ p: f, card: fighterCard })), ...members.map(m => ({ p: m, card: memberCard }))]
+      .sort((a, b) => (a.p.clubRole ? 0 : 1) - (b.p.clubRole ? 0 : 1) || String(a.p.name).localeCompare(String(b.p.name), undefined, { numeric: true, sensitivity: "base" }))
+      .slice(0, limit);
+    // On the Team page a small break separates the people with a role from everyone else (it starts a new row).
+    const split = el.hasAttribute("data-team-list") ? people.findIndex(x => !x.p.clubRole) : -1;
+    el.innerHTML = people.length
+      ? people.map((x, i) => (i === split && i > 0 ? `<div class="team-split" aria-hidden="true"></div>` : "") + x.card(x.p, i)).join("")
+      : rosterFallback;
     el.removeAttribute("aria-busy");
     reveal(el);
   });

@@ -1,4 +1,8 @@
 import { orgJsonLd, head, header, footer, dock, scripts, marquee, photo, heroPicture, icon } from "./partials.mjs";
+import { LEADERS } from "./leaders.mjs";
+
+const roles = JSON.stringify(LEADERS.map(p => ({ name: p.name, role: p.also ? `${p.role} · ${p.also}` : p.role })));
+const attr = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
 
 export const file = "index.html";
 export default () => `${head({
@@ -89,7 +93,7 @@ export default () => `${head({
         <div><p class="eyebrow">The fighters</p><h2 id="fighters-title">Meet the fighters</h2></div>
         <p class="lede">The people who train and compete with the club. Tap a fighter for their disciplines and tournament record.</p>
       </div>
-      <div class="fighter-rail" data-fighter-rail></div>
+      <div class="fighter-rail" data-fighter-rail data-roles="${attr(roles)}"></div>
       <div class="btn-row" style="margin-top:26px">
         <a class="btn btn-royal" href="team.html">${icon("shield")} Meet the company</a>
         <a class="btn" href="team.html#add-profile">${icon("quill")} Add your fighter profile</a>

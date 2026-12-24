@@ -402,6 +402,17 @@ a.plate:active{transform:translateY(-1px);transition-duration:60ms}
 .fighter-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 18px 22px;text-align:center;color:var(--bone);text-decoration:none;transition:transform var(--dur-2) var(--ease),box-shadow var(--dur-2) var(--ease),border-color var(--dur-2) var(--ease),color var(--dur-1) var(--ease)}
 .fighter-card:hover{color:var(--bone);transform:translateY(-6px);border-color:rgba(214,168,76,.5);box-shadow:var(--shadow-deep),0 0 0 1px rgba(214,168,76,.2),0 20px 50px -20px rgba(255,123,28,.35)}
 .fighter-card .pennant{position:absolute;top:14px;left:-1px}
+/* Role ribbons (President, Women's Captain, ...) can be long: keep them clear of the crest. */
+.fighter-grid .fighter-card,.fighter-card:has(> .pennant){padding-top:48px}
+.fighter-grid .team-split{grid-column:1 / -1;height:14px}
+@media (max-width:759px){.fighter-grid .team-split{height:6px}}
+/* Team page on wider screens: a row that isn't full is centred (3 per row on tablets, 4 on desktop). */
+@media (min-width:760px){
+  .fighter-grid[data-team-list]{display:flex;flex-wrap:wrap;justify-content:center}
+  .fighter-grid[data-team-list]>*{flex:0 0 calc((100% - 32px) / 3)}
+  .fighter-grid[data-team-list]>.team-split,.fighter-grid[data-team-list]>.empty{flex-basis:100%}
+}
+@media (min-width:1100px){.fighter-grid[data-team-list]>*{flex-basis:calc((100% - 48px) / 4)}}
 .fighter-card h3{margin:4px 0 0;font-family:var(--font-display);font-size:2rem;font-weight:800;letter-spacing:0;line-height:.95}
 .fighter-card .where{margin:0;color:var(--bone-mute);font-size:.92rem}
 .fighter-card .chip-row{justify-content:center}
@@ -1091,7 +1102,9 @@ body[data-page="links"]{padding-bottom:0}
   body[data-page="team"] .fighter-card .chip-row{display:none}
   body[data-page="team"] .fighter-card .go{grid-column:4;grid-row:1 / span 2;margin:0;padding:0;font-size:0}
   body[data-page="team"] .fighter-card .go .icon{width:18px;height:18px}
-  body[data-page="team"] .fighter-card .pennant{position:static;grid-column:3;grid-row:1 / span 2;font-size:.62rem;letter-spacing:.1em;padding:.35em 1.4em .35em .7em}
+  body[data-page="team"] .fighter-card .shield,body[data-page="team"] .fighter-card .go{grid-row:1 / span 3}
+  body[data-page="team"] .fighter-card .pennant{position:static;grid-column:2;grid-row:2;justify-self:start;margin:2px 0 1px;font-size:.6rem;letter-spacing:.1em;padding:.3em 1.4em .3em .6em;white-space:nowrap}
+  body[data-page="team"] .fighter-card:has(> .pennant) .where,body[data-page="team"] .fighter-card:has(> .pennant) .nickname{grid-row:3}
   body[data-page="team"] .fighter-card:hover{transform:none}
   body[data-page="team"] .fighter-card:not(:has(.where,.nickname)) h3{grid-row:1 / span 2}
   .team-strip .btn-row{width:100%}

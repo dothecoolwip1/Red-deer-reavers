@@ -1,18 +1,7 @@
 import { head, header, footer, dock, scripts, photo, moneyNotice, EMAIL } from "./partials.mjs";
+import { EXECUTIVE, CAPTAINS_OFFICERS } from "./leaders.mjs";
 
-// The club's executive, captains and officers. First names only. When someone's first name matches exactly one fighter
-// on the BuhurtOS roster, app.js adds a "Fighter profile" link to their card ([data-leader]).
-// Roles follow the bylaws as amended at the Oct 2026 AGM (executive, plus Secretary Assistant and team captains).
-const EXECUTIVE = [
-  { name: "Keston", role: "President", also: "Team Captain", blurb: "Leads the club and its executive, and captains the team on the field." },
-  { name: "Carm", role: "Treasurer", blurb: "Keeps the club's books, dues, sponsorships and donations." },
-  { name: "Taylor", role: "Secretary", blurb: "Keeps the club's records, minutes and correspondence." }
-];
-const CAPTAINS_OFFICERS = [
-  { name: "Kolby", role: "Women's Captain", blurb: "Captains the Reavers' women fighters in training and at tournaments." },
-  { name: "Garrett", role: "Secretary Assistant", blurb: "Supports the Secretary with the club's records and communications." }
-];
-
+// app.js adds a "Fighter profile" link to a card ([data-leader]) when its first name matches exactly one fighter.
 const card = (p, i) => `<article class="plate crew-card leader-card" data-leader="${p.name}" data-reveal data-delay="${i % 3}">
           <div class="shield sm" aria-hidden="true"><div class="shield-inner"><span class="initials">${p.name[0]}</span></div></div>
           <div>
