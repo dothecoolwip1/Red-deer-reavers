@@ -1,4 +1,4 @@
 [
-  {"id": "kolby", "name": "Kolby Verkirk", "idle": "Feminine idle", "model": "assets/models/fighters/kolby.glb", "modelLite": "assets/models/fighters/kolby-phone.glb", "poster": "assets/models/fighters/kolby.webp"},
-  {"id": "keston", "name": "Keston Piche", "idle": "Masculine idle", "model": "assets/models/fighters/keston.glb", "modelLite": "assets/models/fighters/keston-phone.glb", "poster": "assets/models/fighters/keston.webp"}
+  {"id": "kolby", "name": "Kolby Verkirk", "idle": "Feminine idle", "right": "falchion", "left": "steel-heater", "model": "assets/models/fighters/kolby.glb", "modelLite": "assets/models/fighters/kolby-phone.glb", "poster": "assets/models/fighters/kolby.webp"},
+  {"id": "keston", "name": "Keston Piche", "idle": "Masculine idle", "right": "arming-sword", "left": "heater-shield", "model": "assets/models/fighters/keston.glb", "modelLite": "assets/models/fighters/keston-phone.glb", "poster": "assets/models/fighters/keston.webp"}
 ]
