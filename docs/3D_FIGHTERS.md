@@ -3,7 +3,8 @@
 The 3D fighters have a page of their own: **reddeerreavers.com/3d** (`fighter3d.html`; `_redirects` sends `/3d` there). People pick a
 fighter, spin them, play their moves and put weapons from the club armoury in their hands. It is **not** linked from fighter
 profiles and nothing is stored in the database (Garrett, Dec 24 2026). Discord can't show a 3D model inline, so share the
-page link there; the Share button copies `/3d?f=<fighter>`.
+page link there; the Share button copies `/3d?f=<fighter>` with what the fighter is holding and the move playing
+(`&r=<right hand>&l=<left hand>&m=<move>`), so the link opens the same way.
 
 ## Adding a fighter
 
@@ -22,6 +23,7 @@ page link there; the Share button copies `/3d?f=<fighter>`.
 
 5. Put both in `assets/models/fighters/` and add the fighter to `assets/models/fighters/fighters.json`
    (`id` for the link, `name`, `model`, `modelLite`). Phones get the lighter copy; the page has a button to switch.
+   `right` and `left` name the gear the fighter opens with (ids from `gear.json`); leave them out for empty hands.
 
 Look at every move on the page with a sword and a shield before shipping: moves that lift the arms high can drag scanned
 armour that was modelled touching the arms.
@@ -37,13 +39,27 @@ npx @gltf-transform/cli optimize in.glb assets/models/gear/<id>.glb --compress m
 
 Each entry in `gear.json`:
 
-- `kind`: `blade` (swords, falchion, axe), `polearm`, `shield` (strapped along the forearm) or `buckler` (held in the fist)
-- `hand`: `right`, `left` or `either`. `twoHanded: true` empties the other hand.
+- `kind`: `blade` (swords, falchion, axe), `polearm`, `shield` or `buckler`
+- `hand`: `right`, `left` or `either`. `twoHanded: true` puts the other hand on it too.
 - `length`: the real length in metres, so it's sized to the fighter whatever units the model uses
-- `grip`: where the hand holds it, as a fraction of its height from the bottom
-- `face` (shields): which way the front looks in the file (`x`, `-x`, `z` or `-z`), when the thinnest side doesn't make it obvious
+- Weapons:
+  - `grip`: where the hand holds it, as a fraction of its height from the bottom
+  - `hands` (two-handed): where the second hand sits, in metres along the shaft from the first (minus is toward the butt)
+- Shields and bucklers:
+  - `front`: the way the face looks in the file, as a direction `[x, y, z]`. Files are rarely square to their axes (the
+    steel heater sits 44° off), so measure it; don't guess from the thinnest side.
+  - `gripAt`: the point in the file `[x, y, z]` where the fist goes: the middle of the bar or strap it holds
+  - `hold`: `fist` (a centre grip: bar behind the boss, shield punched out in front) or `strap` (forearm across the back)
+  - `lie` (strapped): degrees the forearm lies off the back of a curved shield, whose edge comes back round the arm
 
-The files must stand upright with the grip at the bottom. "Turn grip" on the page turns a held item a quarter turn.
+Weapon files must stand upright with the grip at the bottom. "Turn grip" on the page turns a held weapon a quarter turn.
+
+To add a shield: render the file alone from the back, find the bar or strap, and read `front` and `gripAt` off the mesh
+(a plane fitted to the face gives `front`). If the model has a sculpted hand on its handle, flatten it into the plate
+first (the steel heater had one). Then look at it on both fighters in every move, close up from behind.
+
+Gear files and both lists are asked for with the release number (`?v=`) the page gives the script, so a file changed in
+place is picked up at the next release. Bump `V` in `scripts/pages/partials.mjs` and `CACHE` in `sw.js` together.
 
 ## The viewer code
 
@@ -91,3 +107,26 @@ Kick and Bow. Bucklers get their own guard (fist punched out in front of the che
 
 `/3d` with no `?f=` shows a card for every fighter in `fighters.json` (its `poster` picture, 480×640 WebP rendered from the
 viewer), each linking to `/3d?f=<id>`. The viewer has an "All fighters" link back.
+
+## Arms that hold something (Dec 24 2026, later)
+
+The moves were made empty-handed, so everything a hand holds is laid on top of each frame of a move:
+
+- **Shields**: the fist goes on the shield's own handle (`gripAt`). The arm takes a guard worked out against the chest
+  (`POSES.strap`, `fist`, `buckler`) and kept as turns relative to it.
+- **Two-handed weapons**: the leading arm holds the weapon at the ready (`POSES.polearm`, `blade`) in every move except
+  Slash, Chop and Victory, where it follows the move. The other hand is put on the shaft every frame (two-bone IK).
+- **A one-handed weapon beside a shield**: an arm swinging as if empty-handed drives the weapon straight through the shield.
+  So the weapon arm is held at the ready beside the shield's edge (`POSES.ward`) with a little of the move showing through.
+  For Slash, Chop and Victory the viewer reads each strike once when the gear is picked up (`readStrike`): it opens the
+  swing out round the shoulder by the least that lets it pass the shield, and where the weapon would still go through, the
+  strike lands at the shield's edge, comes back to the ready and rejoins the move as the arm comes out again.
+- Each shield's outline and each weapon's width are measured from the mesh when it is picked up; nothing about a
+  particular shield is written into the code.
+- Every move is eased into its own first pose over its last moments, so a loop has no twitch at the join.
+- The camera steps back and looks higher while a polearm or a raised sword needs the room.
+- The "Stand" (T-pose) button is gone: the page always plays a move.
+
+`window.__fighter3d` exposes the scene, the mixer and a `frame(dt)` step for tests. The checks used for this pass: render
+every move at several moments for each loadout and look at them; and cast each weapon's centre line against the shield's
+triangles at 30 moments of every move (24 weapon and shield pairs, both fighters: no crossings).
