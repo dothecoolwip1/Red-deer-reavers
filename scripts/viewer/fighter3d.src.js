@@ -202,7 +202,7 @@ function gripFrame(hand, model, m) {
   const palm = knuckles ? knuckles.p.clone() : new Vector3().crossVectors(fingers, across).normalize();
   const middle = model.getWorldPosition(new Vector3());
   if (!knuckles && palm.dot(new Vector3(middle.x - wrist.x, 0, middle.z - wrist.z)) < 0) palm.negate();
-  return { wrist, fingers, across, palm, toElbow, grip, chains, bone };
+  return { wrist, fingers, across, palm, toElbow, grip, chains, bone, open: !!knuckles };
 }
 
 /** Quaternions that close a hand's fingers into a fist around a handle, per bone, in each bone's own frame. */
@@ -316,8 +316,9 @@ function attach(state, side, item) {
       y = g.across.clone(); z = g.fingers.clone();
       at = g.grip.clone().addScaledVector(g.fingers, 0.03 * m);
     } else if (item.kind === "polearm") {
-      // A haft through the fist with the head out past the little finger, so it stands head up when the arm hangs.
-      y = g.across.clone().negate(); z = g.fingers.clone();
+      // A haft through the fist with the head up. On an open-modelled hand `across` points to the index side, which is up for
+      // nearly every move; on a fist-modelled hand it points the other way.
+      y = g.open ? g.across.clone() : g.across.clone().negate(); z = g.fingers.clone();
       at = g.grip.clone();
     } else {
       // The handle runs across the palm, the blade out past the thumb, the edge toward the knuckles.
@@ -454,7 +455,9 @@ async function main() {
   const restPose = bones.map(b => [b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]);
 
   const mixer = new AnimationMixer(model);
-  const clips = gltf.animations || [];
+  const ORDER = ["Idle", "Walk", "Run", "Slash", "Chop", "Kick", "Bow", "Victory", "Take a hit"];
+  const rank = c => { const i = ORDER.indexOf(c.name); return i < 0 ? ORDER.length : i; };
+  const clips = (gltf.animations || []).slice().sort((a, b) => rank(a) - rank(b));
   // Moves play on the spot: a walk or run that carries the fighter off across the floor keeps only its up-and-down sway.
   for (const clip of clips) {
     for (const track of clip.tracks) {

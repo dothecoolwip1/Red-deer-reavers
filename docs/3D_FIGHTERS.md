@@ -65,3 +65,10 @@ are kept on the spot.
 | Keston Piche (`?f=keston`) | `assets/models/fighters/keston.glb` (4K JPEG, 9.1 MB), `keston-phone.glb` (2K WebP, 2.5 MB) | Garrett's T-pose model (190 MB) cut to 200k triangles, rigged (biped) on Tripo. Hands came out right, no repair. All nine moves. |
 
 Model files over about 20 MB are too big for the repo; host them elsewhere and link the `model` field to an https address.
+
+## Slash and Chop (Dec 24 2026)
+
+Tripo's `slash` and `chop` presets turned out to be the same clip, so both moves were remade as pell strikes with
+`tripo_text_to_motion` (Slash: a diagonal cut down then a flat cut back; Chop: an overhead blow down onto the post),
+retargeted onto each rig and spliced into the GLBs in place of the old clips. The generated motions swung with the left
+arm, so they were mirrored left to right before splicing. The viewer orders moves by name, so spliced clips keep their place.
