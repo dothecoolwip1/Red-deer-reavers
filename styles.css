@@ -1230,6 +1230,11 @@ a.chip-btn{text-decoration:none}
 .fight-call.is-foul{border-left-color:var(--blood)}
 .fight-call.is-big{border-left-color:var(--gilt);font-family:var(--font-caps);font-weight:800;letter-spacing:.06em;text-align:center}
 .fight-call b{color:var(--gilt-hi)}
+.fight-side.is-winner .fight-name{color:var(--gilt-hi)}
+.fight-side.is-winner strong{color:var(--gilt-hi)}
+.fight-pop{position:absolute;z-index:2;transform:translate(-50%,-50%);font-family:var(--font-caps);font-size:1.7rem;font-weight:800;line-height:1;color:var(--ember-hi);text-shadow:0 2px 0 rgba(9,7,10,.9),0 0 12px rgba(9,7,10,.8);pointer-events:none;animation:fight-pop 1s var(--ease) forwards}
+.fight-pop.is-b{color:var(--gilt-hi)}
+@keyframes fight-pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}18%{opacity:1;transform:translate(-50%,-90%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-260%) scale(1)}}
 .fight-panel{display:grid;gap:12px}
 .fight-panel[hidden]{display:none}
 .fight-corners{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -1253,7 +1258,7 @@ a.chip-btn{text-decoration:none}
 .fight-log li.is-head{grid-template-columns:1fr;margin-top:6px;font-family:var(--font-caps);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gilt)}
 .fight-note{margin:0;font-size:.8rem;color:var(--bone-mute);text-align:center}
 @media (max-width:640px){
-  .fight-stage{height:calc(100svh - var(--header-h,64px) - var(--dock-h) - 318px);min-height:280px;max-height:60svh}
+  .fight-stage{height:calc(100svh - var(--header-h,64px) - var(--dock-h) - 392px);min-height:260px;max-height:60svh}
   .fight.is-live .fight-stage{height:calc(100svh - var(--header-h,64px) - var(--dock-h) - 172px);max-height:none}
   .fight-panel{gap:8px;padding-left:12px;padding-right:12px}
   .fight-panel .f3d-group{margin:0 -12px}

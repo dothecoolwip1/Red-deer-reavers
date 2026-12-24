@@ -344,7 +344,15 @@ export async function createDuellist(gltf, opts) {
     return (plan.zone === "hands" ? fist : F.S.clone().lerp(fist, 0.6)).addScaledVector(n, 0.05 * k);
   };
   /** Where this fighter's blade crosses the blow in `plan` to turn it aside. */
-  me.parryAt = (plan, fall) => { const z = me.zone(plan.zone, plan.side); return z.T.clone().addScaledVector(z.n, 0.2 * k).addScaledVector(fall, -0.05 * k); };
+  me.parryAt = (plan, fall) => {
+    // A blow at the weapon arm is met in front of the chest: the arm it is aimed at is the one doing the parrying.
+    if (plan.zone === "arms" || plan.zone === "hands") {
+      const near = me.zone("torso", plan.side).T.clone(), far = me.zone("torso", -plan.side).T;
+      return near.lerp(far, 0.35).addScaledVector(facing(), 0.22 * k).addScaledVector(fall, -0.05 * k);
+    }
+    const z = me.zone(plan.zone, plan.side);
+    return z.T.clone().addScaledVector(z.n, 0.2 * k).addScaledVector(fall, -0.05 * k);
+  };
 
   // Where the blade must be for the blow in `act` to land as planned, worked out afresh every frame from where the other
   // fighter is now. G is the fist, d the way the blade points, C the place on the blade that touches, v the way it travels.
@@ -355,7 +363,7 @@ export async function createDuellist(gltf, opts) {
     const S = F.S.clone().sub(pivot).applyAxisAngle(UP, turn).add(pivot).addScaledVector(F.f, (act.lean - me.lean) * 0.4 * k).addScaledVector(UP, me.dip - act.dip);
     const fall = dirW(F, V(...blow.fall)).normalize();
     let C, n, v, square = true, part = tempo.sweet, tipFirst = false;
-    const g = o.guard && o.guard.plan === plan ? o.guard : null;
+    const g = o.guard && o.guard.plan === plan ? o.guard : o.guardNext && o.guardNext.plan === plan ? o.guardNext : null;
     if (plan.outcome === "blocked" && o.blocks) {
       // The rim of the other fighter's shield: where it is going, then where it is as it comes across.
       C = o.meet(plan);
