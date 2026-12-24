@@ -83,3 +83,11 @@ Idle). `"idle"` in `fighters.json` picks the one a fighter starts in: Keston mas
 The moves were made empty-handed, so a strapped shield flailed with the arm. With a shield in a hand the viewer now holds
 that arm in a guard worked out against the chest (upper arm down by the side, forearm up and across the front, palm in),
 laid on top of every frame, and stands the shield upright on the forearm facing forward. Bucklers are unchanged.
+
+Later the same day: the guard keeps the full turn of the chest but only 20% of its lean, so shields stay upright through
+Kick and Bow. Bucklers get their own guard (fist punched out in front of the chest, buckler facing forward).
+
+## Homepage
+
+`/3d` with no `?f=` shows a card for every fighter in `fighters.json` (its `poster` picture, 480×640 WebP rendered from the
+viewer), each linking to `/3d?f=<id>`. The viewer has an "All fighters" link back.

@@ -10,8 +10,17 @@ export default () => `${head({
   ogImage: 16
 })}${header("team", { solid: true })}
 <main id="content">
+  <section class="f3d-home" data-f3d-home hidden>
+    <div class="shell">
+      <p class="eyebrow">Reavers in 3D</p>
+      <h1>Pick a fighter</h1>
+      <p class="lede">Spin them, play their moves and arm them with buhurt weapons and shields.</p>
+      <ul class="f3d-cards" data-f3d-list></ul>
+    </div>
+  </section>
   <section class="f3d" data-fighter3d>
     <div class="shell f3d-head">
+      <p class="f3d-back"><a href="/3d">‹ All fighters</a></p>
       <p class="eyebrow">Reavers in 3D</p>
       <h1 data-name>Loading…</h1>
       <p class="nickname" data-nickname></p>

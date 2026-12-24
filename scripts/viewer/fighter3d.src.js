@@ -305,10 +305,18 @@ function attach(state, side, item) {
     // Basis for the holder: its +Y (the weapon's length) and +Z (a shield's face, an axe's front, a blade's edge) in world space.
     let y, z, at;
     let guarded = false;
-    if (item.kind === "shield" && state.guard && state.guard.has(side)) {
+    if (item.kind === "buckler" && state.guard && state.guard.has(side)) {
+      // Punched out in front of the chest, face forward, the fist on the centre grip behind the boss.
+      const p = state.guard.pose(side, "buckler");
+      guarded = true;
+      z = forward.clone();
+      y = new Vector3(0, 1, 0);
+      const ahead = p.wrist.clone().sub(p.elbow).normalize();
+      at = p.wrist.clone().addScaledVector(ahead, 0.06 * m).addScaledVector(z, size.z * scale * 0.2);
+    } else if (item.kind === "shield" && state.guard && state.guard.has(side)) {
       // Held up in guard: the arm bent across in front of the body, the shield upright on the forearm and facing forward,
       // its top leaning a little in toward the head.
-      const p = state.guard.pose(side);
+      const p = state.guard.pose(side, "shield");
       guarded = true;
       const up = new Vector3(0, 1, 0);
       z = forward.clone();
@@ -362,6 +370,16 @@ async function main() {
     fetch("assets/models/fighters/fighters.json", { cache: "no-cache" }).then(r => (r.ok ? r.json() : [])).catch(() => []),
     fetch("assets/models/gear/gear.json", { cache: "no-cache" }).then(r => (r.ok ? r.json() : [])).catch(() => [])
   ]);
+  // No fighter asked for: show the homepage, a card for every fighter, and load nothing heavy.
+  const home = document.querySelector("[data-f3d-home]");
+  if (!wanted && home && fighters.length) {
+    root.hidden = true;
+    home.hidden = false;
+    home.querySelector("[data-f3d-list]").innerHTML = fighters.map(f => `<li><a class="f3d-card" href="/3d?f=${encodeURIComponent(f.id)}">` +
+      (f.poster ? `<img src="${escapeHtml(f.poster)}" alt="" width="480" height="640" loading="lazy" decoding="async">` : `<span class="f3d-card-blank" aria-hidden="true"></span>`) +
+      `<span class="f3d-card-name">${escapeHtml(f.name)}</span><span class="f3d-card-go">Open in 3D</span></a></li>`).join("");
+    return;
+  }
   const x = fighters.find(f => f.id === wanted) || fighters[0] || null;
   const picker = $("[data-fighters]");
   picker.innerHTML = fighters.map(f => `<a class="chip-btn" href="?f=${encodeURIComponent(f.id)}" ${f === x ? " aria-current=\"page\"" : ""}>${escapeHtml(f.name)}</a>`).join("");
@@ -543,12 +561,20 @@ async function main() {
     }
   }
   // Work out the guard against the rest pose (arms out). Body axes: up, forward (+Z) and out to this side.
-  const guardPose = side => {
+  const guardPose = (side, kind) => {
     const G = guards[side];
+    G.kind = kind;
+    G.chestRest = wq(G.chest);
     const up = new Vector3(0, 1, 0), fwd = new Vector3(0, 0, 1);
     const out = wp(G.hand).sub(wp(G.chest)); out.y = 0; out.addScaledVector(fwd, -out.dot(fwd)).normalize();
-    const upperDir = up.clone().multiplyScalar(-0.9).addScaledVector(fwd, 0.3).addScaledVector(out, 0.28).normalize();
-    const foreDir = up.clone().multiplyScalar(0.5).addScaledVector(fwd, 0.78).addScaledVector(out, -0.38).normalize();
+    // A shield: elbow down by the side, forearm up and across the front. A buckler: fist punched out in front of the chest.
+    const buckler = kind === "buckler";
+    const upperDir = buckler
+      ? up.clone().multiplyScalar(-0.55).addScaledVector(fwd, 0.75).addScaledVector(out, 0.2).normalize()
+      : up.clone().multiplyScalar(-0.9).addScaledVector(fwd, 0.3).addScaledVector(out, 0.28).normalize();
+    const foreDir = buckler
+      ? up.clone().multiplyScalar(0.15).addScaledVector(fwd, 0.95).addScaledVector(out, -0.2).normalize()
+      : up.clone().multiplyScalar(0.5).addScaledVector(fwd, 0.78).addScaledVector(out, -0.38).normalize();
     const qa = new Quaternion().setFromUnitVectors(wp(G.fore).sub(wp(G.upper)).normalize(), upperDir);
     const f1 = wp(G.hand).sub(wp(G.fore)).normalize().applyQuaternion(qa);
     const qb = new Quaternion().setFromUnitVectors(f1, foreDir);
@@ -568,9 +594,19 @@ async function main() {
     };
     G.out = out;
   };
+  // The chest as the guard sees it: its turn about the vertical in full, but only a little of its lean, so a shield stays
+  // upright when the body pitches back for a kick or forward for a bow.
+  const chestFrame = G => {
+    const actual = wq(G.chest);
+    const delta = actual.clone().multiply(G.chestRest.clone().invert());
+    const f = new Vector3(0, 0, 1).applyQuaternion(delta); f.y = 0;
+    if (f.lengthSq() < 1e-6) return actual;
+    const yaw = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.atan2(f.x, f.z));
+    return yaw.multiply(G.chestRest).slerp(actual, 0.2);
+  };
   const applyGuard = side => {
     const G = guards[side];
-    const c = wq(G.chest);
+    const c = chestFrame(G);
     setWorld(G.upper, c.clone().multiply(G.rel.upper));
     setWorld(G.fore, c.clone().multiply(G.rel.fore));
     for (const b of G.extras) b.quaternion.copy(restLocal.get(b));
@@ -579,7 +615,7 @@ async function main() {
   state.guard = {
     has: side => !!guards[side],
     // With the skeleton at rest: put the arm in its guard and say where the shield goes.
-    pose: side => { const G = guards[side]; if (!G.rel) guardPose(side); applyGuard(side); model.updateMatrixWorld(true);
+    pose: (side, kind) => { const G = guards[side]; if (!G.rel || G.kind !== kind) guardPose(side, kind); applyGuard(side); model.updateMatrixWorld(true);
       return { fore: G.fore, hand: G.hand, elbow: wp(G.fore), wrist: wp(G.hand), out: G.out.clone() }; },
     set: (side, on) => { if (guards[side]) guards[side].on = on; }
   };
