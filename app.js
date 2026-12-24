@@ -471,11 +471,13 @@
     : "";
   fighterTargets.forEach(el => {
     const limit = el.hasAttribute("data-fighter-rail") ? 8 : Infinity;
-    // The Team page shows everyone in one list: fighters first, then members without a BuhurtOS profile.
+    // The Team page shows everyone in one list, including members without a BuhurtOS profile.
+    // Order: people with a club role first, A to Z, then everyone else, A to Z.
     const members = el.hasAttribute("data-team-list") ? crew.filter(m => !m.isExample) : [];
-    el.innerHTML = fighters.length || members.length
-      ? fighters.slice(0, limit).map(fighterCard).join("") + members.map((m, i) => memberCard(m, fighters.length + i)).join("")
-      : rosterFallback;
+    const people = [...fighters.map(f => ({ p: f, card: fighterCard })), ...members.map(m => ({ p: m, card: memberCard }))]
+      .sort((a, b) => (a.p.clubRole ? 0 : 1) - (b.p.clubRole ? 0 : 1) || String(a.p.name).localeCompare(String(b.p.name), undefined, { numeric: true, sensitivity: "base" }))
+      .slice(0, limit);
+    el.innerHTML = people.length ? people.map((x, i) => x.card(x.p, i)).join("") : rosterFallback;
     el.removeAttribute("aria-busy");
     reveal(el);
   });
