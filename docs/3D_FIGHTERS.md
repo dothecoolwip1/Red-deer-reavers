@@ -1,6 +1,6 @@
 # 3D fighters
 
-The 3D fighters have a page of their own: **reddeerreavers.com/3d** (`fighter3d.html`; `_redirects` maps `/3d`). People pick a
+The 3D fighters have a page of their own: **reddeerreavers.com/3d** (`fighter3d.html`; `_redirects` sends `/3d` there). People pick a
 fighter, spin them, play their moves and put weapons from the club armoury in their hands. It is **not** linked from fighter
 profiles and nothing is stored in the database (Garrett, Dec 24 2026). Discord can't show a 3D model inline, so share the
 page link there; the Share button copies `/3d?f=<fighter>`.
