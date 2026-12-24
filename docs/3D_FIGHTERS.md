@@ -8,7 +8,7 @@ page link there; the Share button copies `/3d?f=<fighter>`.
 ## Adding a fighter
 
 1. Get the model as **GLB with 4K textures**. Best is a fighter standing straight with arms out from the body (T or A pose)
-   and empty hands. Arms hanging against the body confuse automatic rigs (see Kolby below).
+   and empty hands. Arms hanging against the body confuse automatic rigs (the first Kolby model had this problem).
 2. Cut it to about 200k triangles and remove tangents (they render black after simplifying), upload it to Tripo
    (upload grant, PUT, import), rig it (biped), add preset moves (retarget) and export GLB 4096 with the moves baked in.
 3. Check the rig: `scripts/models/fix-hands.mjs in.glb x dry` prints how far each hand's skin is from the end of its forearm.
@@ -61,6 +61,7 @@ are kept on the spot.
 
 | Fighter | Files | How it was made |
 | --- | --- | --- |
-| Kolby Verkirk (`?f=kolby`) | `assets/models/fighters/kolby.glb` (4K JPEG, 8.5 MB), `kolby-phone.glb` (2K WebP, 2.5 MB) | Her 191 MB scan cut to 200k triangles, imported into Tripo, rigged (biped). Tripo put her right hand bone at her hip (her arms were modelled against her body), so `fix-hands.mjs` (ONLY=R) moved it. Seven moves: Idle, Walk, Run, Slash, Chop, Kick, Bow. Victory and Take a hit were dropped because they stretched her leg armour. |
+| Kolby Verkirk (`?f=kolby`) | `assets/models/fighters/kolby.glb` (4K JPEG, 10.6 MB), `kolby-phone.glb` (2K WebP, 2.9 MB) | Rebuilt Dec 24 2026 from Garrett's new T-pose model (52 MB, faced +X so turned -90°), cut to 200k triangles, rigged (biped) on Tripo. Hands came out right, no repair. All nine moves: Idle, Walk, Run, Slash, Chop, Kick, Bow, Victory, Take a hit. |
+| Keston Piche (`?f=keston`) | `assets/models/fighters/keston.glb` (4K JPEG, 9.1 MB), `keston-phone.glb` (2K WebP, 2.5 MB) | Garrett's T-pose model (190 MB) cut to 200k triangles, rigged (biped) on Tripo. Hands came out right, no repair. All nine moves. |
 
 Model files over about 20 MB are too big for the repo; host them elsewhere and link the `model` field to an https address.

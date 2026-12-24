@@ -1,3 +1,4 @@
 [
-  {"id": "kolby", "name": "Kolby Verkirk", "model": "assets/models/fighters/kolby.glb", "modelLite": "assets/models/fighters/kolby-phone.glb"}
+  {"id": "kolby", "name": "Kolby Verkirk", "model": "assets/models/fighters/kolby.glb", "modelLite": "assets/models/fighters/kolby-phone.glb"},
+  {"id": "keston", "name": "Keston Piche", "model": "assets/models/fighters/keston.glb", "modelLite": "assets/models/fighters/keston-phone.glb"}
 ]

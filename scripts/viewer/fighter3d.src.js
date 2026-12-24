@@ -159,6 +159,23 @@ function gripFrame(hand, model, m) {
     const dir = knuckle && w(knuckle[0]).distanceTo(wrist) > 0.02 * m ? w(knuckle[0]).sub(wrist).normalize() : wrist.clone().sub(elbow).normalize();
     grip = wrist.clone().addScaledVector(dir, 0.07 * m);
   }
+  // A rig with real finger bones (a hand modelled open) shows exactly where the palm is: the knuckles run from the index to the
+  // little finger, and the handle lies across the palm just short of them, where the curled fingers close round it.
+  const ix = chains.index && chains.index[0], lf = (chains.pinky || chains.ring || [])[0];
+  let knuckles = null;
+  if (ix && lf && w(ix).distanceTo(w(lf)) > 0.02 * m) {
+    wrist = w(hand); bone = hand;
+    const k = w(ix).add(w(lf)).multiplyScalar(0.5);
+    const f = k.clone().sub(wrist).normalize();
+    const a = w(ix).sub(w(lf)); a.addScaledVector(f, -a.dot(f)).normalize();
+    // The palm faces the way the finger tips bend.
+    const tip = chains.index[chains.index.length - 1], mid = chains.index[Math.max(0, chains.index.length - 2)];
+    let p = new Vector3().crossVectors(f, a).normalize();
+    const bend = w(tip).sub(w(mid));
+    if (bend.lengthSq() > 0 && bend.dot(p) < 0) p.negate();
+    knuckles = { f, a, p, grip: wrist.clone().lerp(k, 0.8).addScaledVector(p, 0.025 * m) };
+    grip = knuckles.grip;
+  }
   const toElbow = elbow.clone().sub(wrist).normalize();
   let fingers = grip.clone().sub(wrist);
   fingers = fingers.length() < 0.01 * m ? toElbow.clone().negate() : fingers.normalize();
@@ -175,13 +192,16 @@ function gripFrame(hand, model, m) {
   }
   // A scanned gauntlet is already a closed fist: the handle goes along its knuckle line, which is the fist's widest
   // direction at right angles to the forearm. Keep the thumb-side sign chosen above.
-  if (fistPts && fistPts.length >= 40) {
+  if (knuckles) {
+    fingers = knuckles.f;
+    across = knuckles.a; // index side: the blade leaves past the thumb
+  } else if (fistPts && fistPts.length >= 40) {
     const axis = widest(fistPts, grip, fingers);
     if (axis) across = axis.dot(across) < 0 ? axis.negate() : axis;
   }
-  const palm = new Vector3().crossVectors(fingers, across).normalize();
+  const palm = knuckles ? knuckles.p.clone() : new Vector3().crossVectors(fingers, across).normalize();
   const middle = model.getWorldPosition(new Vector3());
-  if (palm.dot(new Vector3(middle.x - wrist.x, 0, middle.z - wrist.z)) < 0) palm.negate();
+  if (!knuckles && palm.dot(new Vector3(middle.x - wrist.x, 0, middle.z - wrist.z)) < 0) palm.negate();
   return { wrist, fingers, across, palm, toElbow, grip, chains, bone };
 }
 
