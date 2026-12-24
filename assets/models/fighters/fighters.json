@@ -1,0 +1,4 @@
+[
+  {"id": "kolby", "name": "Kolby Verkirk", "idle": "Feminine idle", "model": "assets/models/fighters/kolby.glb", "modelLite": "assets/models/fighters/kolby-phone.glb"},
+  {"id": "keston", "name": "Keston Piche", "idle": "Masculine idle", "model": "assets/models/fighters/keston.glb", "modelLite": "assets/models/fighters/keston-phone.glb"}
+]
