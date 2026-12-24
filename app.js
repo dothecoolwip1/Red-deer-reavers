@@ -477,7 +477,11 @@
     const people = [...fighters.map(f => ({ p: f, card: fighterCard })), ...members.map(m => ({ p: m, card: memberCard }))]
       .sort((a, b) => (a.p.clubRole ? 0 : 1) - (b.p.clubRole ? 0 : 1) || String(a.p.name).localeCompare(String(b.p.name), undefined, { numeric: true, sensitivity: "base" }))
       .slice(0, limit);
-    el.innerHTML = people.length ? people.map((x, i) => x.card(x.p, i)).join("") : rosterFallback;
+    // On the Team page a small break separates the people with a role from everyone else (it starts a new row).
+    const split = el.hasAttribute("data-team-list") ? people.findIndex(x => !x.p.clubRole) : -1;
+    el.innerHTML = people.length
+      ? people.map((x, i) => (i === split && i > 0 ? `<div class="team-split" aria-hidden="true"></div>` : "") + x.card(x.p, i)).join("")
+      : rosterFallback;
     el.removeAttribute("aria-busy");
     reveal(el);
   });

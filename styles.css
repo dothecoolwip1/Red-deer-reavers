@@ -404,6 +404,8 @@ a.plate:active{transform:translateY(-1px);transition-duration:60ms}
 .fighter-card .pennant{position:absolute;top:14px;left:-1px}
 /* Role ribbons (President, Women's Captain, ...) can be long: keep them clear of the crest. */
 .fighter-grid .fighter-card,.fighter-card:has(> .pennant){padding-top:48px}
+.fighter-grid .team-split{grid-column:1 / -1;height:14px}
+@media (max-width:759px){.fighter-grid .team-split{height:6px}}
 .fighter-card h3{margin:4px 0 0;font-family:var(--font-display);font-size:2rem;font-weight:800;letter-spacing:0;line-height:.95}
 .fighter-card .where{margin:0;color:var(--bone-mute);font-size:.92rem}
 .fighter-card .chip-row{justify-content:center}
