@@ -1169,6 +1169,26 @@ body{font-size:1.125rem}
 .f3d-group .chip-btn.ghost{border-style:dashed}
 .f3d .btn-row{margin-top:4px;gap:8px}
 .f3d .btn-row>.btn{width:auto;flex:1 1 auto}
+.f3d-home{padding:calc(var(--header-h,76px) + 24px) 0 40px;text-align:center}
+.f3d-home h1{margin:0 0 6px;font-size:clamp(2rem,7vw,3.2rem)}
+.f3d-home .lede{margin:0 auto 22px;max-width:36ch}
+.f3d-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.f3d-card{display:flex;flex-direction:column;gap:4px;padding:0 0 14px;background:linear-gradient(180deg,var(--iron-900),var(--iron-950));border:1px solid rgba(214,168,76,.28);color:var(--bone);text-decoration:none;transition:border-color var(--dur-1) var(--ease),transform var(--dur-2) var(--ease)}
+.f3d-card:hover,.f3d-card:focus-visible{border-color:var(--gilt);transform:translateY(-2px)}
+.f3d-card img,.f3d-card-blank{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
+.f3d-card-name{margin-top:8px;font-family:var(--font-caps);font-size:.95rem;letter-spacing:.08em;text-transform:uppercase}
+.f3d-card-go{font-size:.78rem;color:var(--gilt)}
+.f3d-back{margin:0 0 4px;font-size:.85rem}
+.f3d-back a{color:var(--bone-dim);text-decoration:none}
+.f3d-back a:hover{color:var(--gilt)}
+@media (max-width:640px){
+  .f3d-home{padding:calc(var(--header-h,64px) + 12px) 0 20px}
+  .f3d-home .lede{font-size:.95rem;margin-bottom:14px}
+  .f3d-cards{grid-template-columns:1fr 1fr;gap:10px}
+  .f3d-card-name{font-size:.78rem}
+  .f3d-back{position:absolute;left:12px;margin:0;font-size:.78rem;line-height:1.9}
+  .f3d-head{position:relative}
+}
 /* Phones: everything on one screen. Short title, the fighter big in the middle, and each set of choices on one line that
    scrolls sideways, so tapping a move or a weapon never pushes the fighter off screen. */
 @media (max-width:640px){
