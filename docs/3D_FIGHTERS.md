@@ -43,3 +43,11 @@ The files must stand upright with the grip at the bottom. "Turn grip" on the pag
 ## The viewer code
 
 `scripts/viewer/fighter3d.src.js` (three.js), bundled into `assets/js/fighter3d.js` with `npm run viewer`. Commit both.
+
+## Fighters done so far
+
+| Fighter | Files | How it was made |
+| --- | --- | --- |
+| Kolby Verkirk | `assets/models/fighters/kolby.glb` (4K, 9 MB), `kolby-phone.glb` (2K, 2.6 MB) | His 191 MB scan cut to 200k triangles (tangents removed), imported into Tripo, rigged (biped), nine preset moves (Idle, Walk, Run, Slash, Chop, Kick, Take a hit, Victory, Bow) baked into a 4K GLB export. His profile row points at these paths (home ops file `ops/reavers_fighter_models_kolby_2026-12-24.sql` in BuhurtOS). |
+
+Model files over about 20 MB belong in the `reavers-fighter-models` bucket instead of the repo.
