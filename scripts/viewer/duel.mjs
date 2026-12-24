@@ -56,7 +56,9 @@ export const reprimandPoints = category => (category === "buckler" ? 1 : 3);
 
 /** 1.2: where a strike never counts and earns a penalty instead. */
 export const PROHIBITED = ["neck", "base of the skull", "back of the knee", "groin", "foot"];
-const REPRIMANDS = ["dropped", "fell", "stepped out"];
+// What the simulator's fighters can be reprimanded for. The regulations also list a fall and stepping out of the list
+// ("fell", "stepped out", which describe() can already call); they join this list once the 3D fighters can show them.
+const REPRIMANDS = ["dropped"];
 
 /** A repeatable stream of numbers from 0 to 1 for a seed (mulberry32). */
 export function rng(seed) {
@@ -185,8 +187,10 @@ export function simulate({ category, fighters, seed = 1, tuning, sizeMatters = t
   if (!cat) throw new Error(`Unknown duel category: ${category}`);
   const fmt = FORMAT[cat.format], tune = (tuning && tuning[category]) || ASSUMED[category], r = rng(seed);
   // The day: how busy this fight is, and who has the better of it. Nobody is favoured by name or corner.
-  const pace = clamp(normal(r) * tune.pace, -1.2, 1.2);
-  const edge = normal(r) * tune.form + (sizeMatters ? sizeEdge(fighters[0], fighters[1]) : 0);
+  // Never busier, quieter or more one-sided than the real fights it learned from: one and a half times their spread
+  // either way, which is about where the busiest real round sits.
+  const pace = clamp(normal(r), -1.5, 1.5) * tune.pace;
+  const edge = clamp(normal(r), -1.5, 1.5) * tune.form + (sizeMatters ? sizeEdge(fighters[0], fighters[1]) : 0);
   const worth = Object.entries(cat.zones).reduce((s, [z, w]) => s + w * cat.points(z, 2), 0) * (1 - (cat.oneHanded || 0)) + (cat.oneHanded || 0);
   const side = [0, 1].map(i => {
     const rate = tune.rate * Math.exp(pace + (i === 0 ? edge : -edge) / 2);
@@ -206,7 +210,7 @@ export function simulate({ category, fighters, seed = 1, tuning, sizeMatters = t
     // sides never land in the same instant.
     const next = side.map(s => 0.9 + r() * s.gap);
     let last = -1, t = 0, ended = "time";
-    // Something a marshal would reprimand (a dropped weapon, a fall, a step out of the list) is rare.
+    // Something a marshal would reprimand (a dropped weapon) is rare.
     const slip = r() < 0.035 * seconds / 60 ? { t: 3 + r() * (seconds - 6), who: r() < 0.5 ? 0 : 1, why: REPRIMANDS[Math.floor(r() * REPRIMANDS.length)] } : null;
     let slipped = false;
     for (;;) {

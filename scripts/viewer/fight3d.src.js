@@ -87,7 +87,8 @@ async function main() {
   controls.enableDamping = true; controls.enablePan = false;
   controls.minDistance = 2.2; controls.maxDistance = 14; controls.maxPolarAngle = Math.PI * 0.495;
   controls.target.set(0, 0.95, 0);
-  camera.position.set(1.6, 1.55, 7.2);
+  // A tall, narrow picture looks along the pair at more of an angle, so both fit and neither is tiny.
+  if (canvas.clientWidth < canvas.clientHeight * 1.1) camera.position.set(4.3, 1.9, 6.1); else camera.position.set(1.6, 1.55, 7.2);
   scene.add(new HemisphereLight(0xfff2e0, 0x1a0f0a, 0.55));
   const key = new DirectionalLight(0xffe8cc, 2.2);
   key.position.set(2.5, 6, 4.5); key.castShadow = true;
@@ -210,6 +211,7 @@ async function main() {
     if (kind === "head") { li.className = "is-head"; li.textContent = text; }
     else { li.className = kind ? `is-${kind}` : ""; li.innerHTML = `<time>${when === undefined ? "" : mmss(when)}</time><span>${escapeHtml(text)}</span>`; }
     logBox.append(li);
+    logBox.scrollTop = logBox.scrollHeight;
   };
   const showScore = (score, quiet) => score.forEach((v, i) => {
     if (scoreEl[i].textContent === String(v)) return;
@@ -257,7 +259,7 @@ async function main() {
         });
       } else if (e.type === "reprimand") {
         const at = start + e.t, held = [...base];
-        put(at, () => { if (pair[e.who].slip) pair[e.who].slip(e.why, play.t0 + at); }, true);
+        if (e.why === "dropped") put(at, () => pair[e.who].drop(play.t0 + at, play.t0 + at + 2), true);
         put(at, quiet => { showScore(byRounds ? e.score : [held[0] + e.score[0], held[1] + e.score[1]], quiet); log(text, "foul", e.t); say(text, "foul", quiet); });
       } else if (e.type === "end") {
         const at = start + e.t;
@@ -298,6 +300,11 @@ async function main() {
     $("[data-setup]").hidden = true; $("[data-live]").hidden = false; board.hidden = false;
     $("[data-during]").hidden = false; $("[data-after]").hidden = true;
     $("[data-pause]").textContent = "Pause";
+    // Beside the fight on a wide screen there is room for every call as it is made.
+    if (matchMedia("(min-width: 1000px)").matches) $(".fight-log").open = true;
+    // The fight starts where it can be seen.
+    const seen = stage.getBoundingClientRect();
+    if (seen.top < 0 || seen.bottom > innerHeight) stage.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     const learned = tuning[choice.category].duels;
     $("[data-note]").textContent = `Scored by the Buhurt International duel rules (${RULES_VERSION}).` + (learned ? ` Pace and scores learned from ${learned} real duels.` : "");
     runCues();
@@ -407,12 +414,17 @@ async function main() {
     // The camera looks at the middle of the two and stands far enough back to see both, weapons and all.
     const a = pair[0].pawn.position, b = pair[1].pawn.position, mid = a.clone().add(b).multiplyScalar(0.5);
     marks.forEach((m, i) => m.position.set(pair[i].pawn.position.x, 0.006, pair[i].pawn.position.z));
-    const half = a.distanceTo(b) / 2 + (STYLE[choice.category] === "polearm" ? 1.7 : 1.1), tall = (Math.max(choice.height[0], choice.height[1]) / 100) * 0.62 + 0.25;
-    const fov = camera.fov * Math.PI / 360, need = Math.max(half / (Math.tan(fov) * Math.max(camera.aspect, 0.4)), tall / Math.tan(fov));
+    // How much room the pair needs depends on where they are seen from: side on they are at their widest, and from one
+    // end the nearer fighter must not fill the picture.
+    const look = controls.target.clone().sub(camera.position).setY(0).normalize(), across = new Vector3(-look.z, 0, look.x), ab = b.clone().sub(a);
+    const half = Math.abs(ab.dot(across)) / 2 + (STYLE[choice.category] === "polearm" ? 1.6 : 0.9), tall = (Math.max(choice.height[0], choice.height[1]) / 100) * 0.62 + 0.25;
+    const fov = camera.fov * Math.PI / 360, need = Math.max(half / (Math.tan(fov) * Math.max(camera.aspect, 0.4)), tall / Math.tan(fov), Math.abs(ab.dot(look)) / 2 + 2.6);
     const kk = 1 - Math.exp(-dt / 0.6);
-    if (!view.wide) view.wide = need;
+    // The camera keeps whatever zoom the visitor has pinched or scrolled to, on top of the room the pair needs.
+    const off = camera.position.clone().sub(controls.target);
+    if (!view.wide) { view.wide = need; off.setLength(need); }
     const next = view.wide + (need - view.wide) * kk;
-    const off = camera.position.clone().sub(controls.target).multiplyScalar(next / view.wide);
+    off.multiplyScalar(next / view.wide);
     view.wide = next;
     controls.target.lerp(new Vector3(mid.x, tall * 0.78, mid.z), kk);
     camera.position.copy(controls.target).add(off);

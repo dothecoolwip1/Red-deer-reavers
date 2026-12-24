@@ -152,3 +152,29 @@ top, the level a hat band sits at, how wide it is there and how it narrows above
   up, z forward) using the measurements in `fit`. Run `node scripts/viewer/festive.test.mjs` (the calendar), then look
   at both fighters from the front, the side and behind, and through a few moves.
 - Visitors who ask their device for less motion get the hat and the snowy floor but no falling snow.
+
+## Fight simulator (Dec 24 2026)
+
+`/3d/fight` (forwards to `fight3d.html`): pick two fighters, set each one's height and weight, and watch a duel in 3D with
+a scoreboard and a line that says why each blow did or did not count. Both fighters always carry the same weapons (the
+duel category's kit). Who wins is random; height and weight give a small edge (`sizeMatters` in `duel.mjs`, Garrett's
+choice).
+
+- `scripts/viewer/duel.mjs`: the rules and the dice, with no 3D in it. `simulate()` rolls a whole duel from a seed by the
+  Buhurt International duel rules (version in `RULES_VERSION`): points by zone, round lengths, extra rounds, sword and
+  buckler's race to 5, warnings and cards for prohibited zones and thrusts, reprimands. `describe()` writes each call.
+  Checks: `node scripts/viewer/duel.test.mjs`.
+- `assets/models/fight/real-duels.json`: round-by-round scores of real duels, with no names. `learn()` reads it when the
+  page opens and sets how busy fights are and how far apart the scores end up, so the simulator improves whenever duels
+  are added to the file. Sim fights are never busier or more one-sided than one and a half times the real spread.
+- `scripts/viewer/duellist.src.js`: how a fighter moves in a duel (stance, feet, each blow solved onto the place it lands,
+  shield blocks, parries, misses, a dropped weapon). `scripts/viewer/rig.src.js` is the fighter itself, shared with the
+  viewer.
+- `scripts/viewer/fight3d.src.js` and `scripts/pages/fight3d.page.mjs`: the page. The duel is laid out on a clock; each
+  blow is handed to the fighters a moment before it lands. The link keeps the choices and, after a fight, its seed
+  (`s=`), so a shared link shows the same fight.
+- `READY` in `fight3d.src.js` lists the categories that are finished and shown. A link can open any category with `c=`
+  (`sword_shield`, `buckler`, `longsword`, `polearm`) for testing.
+- Holiday looks apply here too (and `?look=`), unless the visitor chose "Plain armour" on a fighter's page.
+- Reprimands: only a dropped weapon is simulated. A fall and stepping out of the list are in the regulations and in
+  `describe()`, and wait until the fighters can show them.

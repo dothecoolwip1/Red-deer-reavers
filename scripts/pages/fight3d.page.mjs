@@ -11,7 +11,7 @@ const corner = (i, label) => `<fieldset class="fight-corner ${i ? "is-b" : "is-a
         </fieldset>`;
 export default () => `${head({
   title: "Fight simulator | Red Deer Reavers",
-  description: "Pick two Red Deer Reavers fighters, choose sword and shield, buckler, longsword or polearm, and watch a 3D duel scored by the real rules.",
+  description: "Pick two Red Deer Reavers fighters, set their height and weight, and watch a 3D duel scored by the real rules, with every call explained.",
   page: "fight3d",
   ogImage: 16
 })}${header("team", { solid: true })}

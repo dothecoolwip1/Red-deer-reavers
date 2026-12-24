@@ -1178,7 +1178,8 @@ body{font-size:1.125rem}
 .f3d-snow i{position:absolute;top:-3%;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.75;animation:f3d-snow var(--t) linear var(--d) infinite}
 @keyframes f3d-snow{from{top:-3%;transform:translateX(0)}to{top:103%;transform:translateX(var(--w))}}
 @media (prefers-reduced-motion:reduce){.f3d-snow{display:none}}
-.f3d-home .lede{margin:0 auto 22px;max-width:36ch}
+.f3d-home .lede{margin:0 auto 14px;max-width:36ch}
+.f3d-cta{margin:0 0 22px}
 .f3d-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .f3d-card{display:flex;flex-direction:column;gap:4px;padding:0 0 14px;background:linear-gradient(180deg,var(--iron-900),var(--iron-950));border:1px solid rgba(214,168,76,.28);color:var(--bone);text-decoration:none;transition:border-color var(--dur-1) var(--ease),transform var(--dur-2) var(--ease)}
 .f3d-card:hover,.f3d-card:focus-visible{border-color:var(--gilt);transform:translateY(-2px)}
@@ -1265,6 +1266,22 @@ a.chip-btn{text-decoration:none}
 .fight-log li.is-score{color:var(--bone)}
 .fight-log li.is-head{grid-template-columns:1fr;margin-top:6px;font-family:var(--font-caps);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gilt)}
 .fight-note{margin:0;font-size:.8rem;color:var(--bone-mute);text-align:center}
+.fight-stage{scroll-margin-top:calc(var(--header-h,76px) + 8px)}
+/* Wide screens: the fight on the left, the choices (then the buttons and every call) beside it. */
+@media (min-width:1000px){
+  .fight{display:grid;grid-template-columns:minmax(0,1fr) 360px;column-gap:22px;align-items:start;padding-left:22px;padding-right:22px;max-width:1500px;margin-inline:auto}
+  .fight .f3d-head{grid-column:1/-1;width:auto}
+  .fight .f3d-head h1{font-size:clamp(1.8rem,3.2vw,2.6rem)}
+  .fight .f3d-head .eyebrow{display:none}
+  .fight .fight-stage{grid-column:1;grid-row:2;height:min(calc(100vh - var(--header-h,76px) - 170px),760px);min-height:420px;margin:10px 0 0}
+  .fight .fight-panel{grid-column:2;grid-row:2;width:auto;margin:10px 0 0}
+  .fight .fight-corners{grid-template-columns:1fr}
+  .fight .fight-rule{text-align:left}
+  .fight .fight-panel .btn-row>.btn{flex:1 1 40%}
+  .fight .fight-panel .btn[data-fight]{flex-basis:100%}
+  .fight-log ol{max-height:min(calc(100vh - var(--header-h,76px) - 420px),520px)}
+  .fight-note{text-align:left}
+}
 @media (max-width:640px){
   .fight-stage{height:calc(100svh - var(--header-h,64px) - var(--dock-h) - 392px);min-height:260px;max-height:60svh}
   .fight.is-live .fight-stage{height:calc(100svh - var(--header-h,64px) - var(--dock-h) - 172px);max-height:none}

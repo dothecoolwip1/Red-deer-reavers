@@ -15,6 +15,7 @@ export default () => `${head({
       <p class="eyebrow">Reavers in 3D</p>
       <h1>Pick a fighter</h1>
       <p class="lede">Spin them, play their moves and arm them with buhurt weapons and shields.</p>
+      <p class="f3d-cta"><a class="btn btn-ember" href="/3d/fight">Fight simulator</a></p>
       <ul class="f3d-cards" data-f3d-list></ul>
     </div>
   </section>

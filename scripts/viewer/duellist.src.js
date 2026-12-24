@@ -60,7 +60,7 @@ const BLOWS = {
     back: { high: { cock: [-0.6, 0.4, 0.1], hand: [-0.4, 0.05, 0.9], fall: [0.45, -0.8, 0.35], arc: 105 }, mid: { cock: [-0.7, 0.15, 0.15], hand: [-0.45, -0.15, 0.9], fall: [0.9, -0.2, 0.35], arc: 95 }, low: { cock: [-0.65, 0.25, 0.15], hand: [-0.4, -0.7, 0.6], fall: [0.7, -0.6, 0.35], arc: 100 } }
   }
 };
-const LEVEL = { head: "high", torso: "high", arms: "mid", hands: "mid", legs: "low", neck: "high", knee: "low", groin: "low", foot: "low", thrust: "mid" };
+const LEVEL = { head: "high", torso: "mid", arms: "mid", hands: "mid", legs: "low", neck: "high", knee: "low", groin: "low", foot: "low", thrust: "mid" };
 // The fighting stance: how far the body is turned (the weapon shoulder back), where the feet stand as [forward, to the
 // shield side] in leg lengths, and how far the knees are bent (of the fighter's height).
 const STANCE = {
@@ -71,7 +71,7 @@ const STANCE = {
 // Where a blow lands, measured once on the armour itself: the middle of the part, and the way the armour faces there as
 // [up, toward the side the blow comes from, toward the other fighter].
 const ZONES = {
-  head: [0.62, 0.72, 0.12], torso: [0.9, 0.3, 0.2], arms: [0.7, 0.45, 0.35], legs: [0.55, 0.7, 0.3], hands: [0.8, 0.35, 0.3],
+  head: [0.62, 0.72, 0.12], torso: [0.2, 0.8, 0.55], arms: [0.7, 0.45, 0.35], legs: [0.55, 0.7, 0.3], hands: [0.8, 0.35, 0.3],
   neck: [0.15, 0.9, 0.35], knee: [0.1, 0.9, -0.3], groin: [-0.1, 0.15, 0.98], foot: [0.9, 0.2, 0.35], thrust: [0, 0.1, 1]
 };
 
@@ -268,7 +268,8 @@ export async function createDuellist(gltf, opts) {
       const A = armOf(s), sh = s > 0 ? arms.left : arms.right, i = s > 0 ? 0 : 1;
       const want = {
         head: [B.head, wp(B.head).addScaledVector(up, 0.105 * k)],
-        torso: [B.clav[i] || B.spine2, wp(sh.upper).lerp(V(0, wp(sh.upper).y, wp(B.spine2).z), 0.45).addScaledVector(up, -0.03 * k)],
+        // The body: the ribs under the arm, well below the chin, so a blow there cannot be mistaken for one to the helmet.
+        torso: [B.spine2, wp(sh.upper).lerp(V(0, wp(sh.upper).y, wp(B.spine2).z), 0.4).addScaledVector(up, -0.2 * k)],
         arms: [A.upper, mid(A.upper, A.fore, 0.55)],
         legs: [B.thigh[0], mid(B.thigh[0], B.calf[0], 0.62)],
         hands: [lead.hand, wp(lead.hand)],
@@ -380,7 +381,7 @@ export async function createDuellist(gltf, opts) {
       C = g && g.offer ? o.offered(plan).lerp(z.T, g.up || 0) : z.T;
       C = me.from(o, C); n = z.n; v = n.clone().negate();
       if (Math.abs(n.dot(F.f)) > 0.75) { tipFirst = true; square = false; part = 0.97; }
-      if (plan.outcome === "missed") C.addScaledVector(F.f, -0.26 * k).addScaledVector(n, 0.05 * k);
+      if (plan.outcome === "missed") C.addScaledVector(F.f, -0.36 * k).addScaledVector(n, 0.05 * k);
     }
     // The fist likes to be at `hand` from the shoulder when the blow lands. How far off the body stands is not the arm's
     // business (the feet see to that, `step` below), so the blade is pointed from where the fist likes to be, as seen from
@@ -409,7 +410,14 @@ export async function createDuellist(gltf, opts) {
       C.addScaledVector(F.f, -0.07 * k);
     }
     let axis = V().crossVectors(d, v);
-    const thrust = tipFirst || axis.lengthSq() < 0.02;
+    // Only the foul is a thrust. Armour that faces the attacker is cut across, the end of the blade drawn over it the way
+    // the blow is travelling: never pushed into point first.
+    const thrust = plan.zone === "thrust" || (!tipFirst && axis.lengthSq() < 0.02);
+    if (tipFirst && !thrust) {
+      const across = fall.clone().addScaledVector(d, -fall.dot(d));
+      if (across.lengthSq() < 0.02) across.crossVectors(UP, d);
+      v = across.normalize(); axis.crossVectors(d, v);
+    }
     if (thrust) axis.crossVectors(d, UP);
     axis.normalize();
     // `step`: how far the body should come forward (or go back, when minus) for the arm to reach the fist's place.
@@ -498,8 +506,9 @@ export async function createDuellist(gltf, opts) {
       const W = hand0.clone().add(want).sub(was);
       for (let i = 0; i < 3; i++) {
         reach(off, W, pole);
-        // The shield half follows the forearm and half keeps facing the way it did.
-        setWorld(off.hand, wq(off.fore).multiply(rel).slerp(turn0, 0.55));
+        // The shield half follows the forearm and half keeps facing the way it did. One lifted or dropped out of the way
+        // of a blow stays upright: a guard in the wrong place, not a shield waved about.
+        setWorld(off.hand, wq(off.fore).multiply(rel).slerp(turn0, g.rim ? 0.55 : 0.92));
         W.add(want).sub(me.shieldPoint(spot));
       }
     }
@@ -598,16 +607,41 @@ export async function createDuellist(gltf, opts) {
       else { const u = 1 - smooth((now - act.tc - tempo.rebound) / tempo.recover); twist = act.land * u; lean = act.lean * u; dip = act.dip * u; }
     }
     if (g && g.open) twist += g.open * smooth((now - g.tc + 0.32) / 0.24) * (1 - smooth((now - g.tc - 0.15) / 0.4));
-    if (g && g.plan.outcome === "missed") { const u = smooth((now - g.tc + 0.3) / 0.22) * (1 - smooth((now - g.tc - 0.1) / 0.4)); lean -= 0.16 * u; }
+    if (g && g.plan.outcome === "missed") { const u = smooth((now - g.tc + 0.3) / 0.22) * (1 - smooth((now - g.tc - 0.1) / 0.4)); lean -= 0.22 * u; }
     if (g && g.plan.zone === "legs" && g.plan.outcome === "blocked") { const u = smooth((now - g.tc + 0.3) / 0.22) * (1 - smooth((now - g.tc - 0.1) / 0.4)); dip += 0.06 * k * u; lean += 0.12 * u; }
     // A target the arm cannot quite reach: the weight goes onto the front foot and the body leans in after it.
     if (act && act.kind === "strike" && now < act.tc + tempo.rebound) me.push = clamp(me.push + clamp((act.step || 0) - Math.max(0, me.room || 0), -0.3, 0.3) * dt * 14, 0, 0.14 * k);
     else me.push *= Math.exp(-dt / 0.15);
+    // Bending to pick a dropped weapon up again.
+    if (me.lost) { const u = smooth((now - me.lost.back + 0.6) / 0.35) * (1 - smooth((now - me.lost.back) / 0.3)); lean += 0.5 * u; dip += 0.06 * k * u; }
     const kf = 1 - Math.exp(-dt / 0.02);
     me.twist += (twist - me.twist) * kf; me.lean += (lean - me.lean) * kf; me.dip += (dip - me.dip) * kf;
     me.settle(dt);
     fighter.update(dt);
     if (outfit) outfit.update(dt);
+    if (me.lost) dropStep(now);
+  };
+  /** The weapon slips out of the hand at `at` and lies on the floor; the fighter bends and has it back at `back`. */
+  me.drop = (at, back) => { me.lost = { at, back, body: null }; };
+  const dropStep = now => {
+    const L = me.lost, h = slotW.object;
+    if (!h || now < L.at) return;
+    if (!L.body) {
+      // A copy takes the weapon's place in the scene and falls; the one in the hand is hidden until it is picked up.
+      h.updateWorldMatrix(true, true);
+      L.body = h.clone(true);
+      opts.scene.add(L.body);
+      h.matrixWorld.decompose(L.body.position, L.body.quaternion, L.body.scale);
+      L.p0 = L.body.position.clone(); L.q0 = L.body.quaternion.clone();
+      const d = V(0, 1, 0).applyQuaternion(L.q0).setY(0); if (d.lengthSq() < 1e-4) d.copy(facing()); d.normalize();
+      L.q1 = new Quaternion().setFromUnitVectors(V(0, 1, 0), d);
+      L.p1 = L.p0.clone().addScaledVector(facing(), 0.22 * k).setY(0.03 * k);
+      h.visible = false;
+    }
+    const u = clamp((now - L.at) / 0.4, 0, 1);
+    L.body.position.lerpVectors(L.p0, L.p1, u); L.body.position.y = L.p0.y + (L.p1.y - L.p0.y) * u * u;
+    L.body.quaternion.slerpQuaternions(L.q0, L.q1, Math.min(1, u * 1.25));
+    if (now >= L.back) { opts.scene.remove(L.body); h.visible = true; me.lost = null; }
   };
   /** Draw-time only: the body as wide as its weight makes it. */
   me.wide = on => { pawn.scale.set(on ? me.girth : 1, 1, on ? me.girth : 1); };
