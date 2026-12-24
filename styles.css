@@ -406,6 +406,13 @@ a.plate:active{transform:translateY(-1px);transition-duration:60ms}
 .fighter-grid .fighter-card,.fighter-card:has(> .pennant){padding-top:48px}
 .fighter-grid .team-split{grid-column:1 / -1;height:14px}
 @media (max-width:759px){.fighter-grid .team-split{height:6px}}
+/* Team page on wider screens: a row that isn't full is centred (3 per row on tablets, 4 on desktop). */
+@media (min-width:760px){
+  .fighter-grid[data-team-list]{display:flex;flex-wrap:wrap;justify-content:center}
+  .fighter-grid[data-team-list]>*{flex:0 0 calc((100% - 32px) / 3)}
+  .fighter-grid[data-team-list]>.team-split,.fighter-grid[data-team-list]>.empty{flex-basis:100%}
+}
+@media (min-width:1100px){.fighter-grid[data-team-list]>*{flex-basis:calc((100% - 48px) / 4)}}
 .fighter-card h3{margin:4px 0 0;font-family:var(--font-display);font-size:2rem;font-weight:800;letter-spacing:0;line-height:.95}
 .fighter-card .where{margin:0;color:var(--bone-mute);font-size:.92rem}
 .fighter-card .chip-row{justify-content:center}
