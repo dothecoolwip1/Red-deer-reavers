@@ -77,3 +77,9 @@ arm, so they were mirrored left to right before splicing. The viewer orders move
 
 Each fighter has a "Masculine idle" and a "Feminine idle" (made with `tripo_text_to_motion`, spliced in place of the old
 Idle). `"idle"` in `fighters.json` picks the one a fighter starts in: Keston masculine, Kolby feminine.
+
+## Shield guard (Dec 24 2026)
+
+The moves were made empty-handed, so a strapped shield flailed with the arm. With a shield in a hand the viewer now holds
+that arm in a guard worked out against the chest (upper arm down by the side, forearm up and across the front, palm in),
+laid on top of every frame, and stands the shield upright on the forearm facing forward. Bucklers are unchanged.

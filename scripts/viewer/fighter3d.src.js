@@ -257,6 +257,7 @@ function attach(state, side, item) {
   if (slot.object) { slot.object.removeFromParent(); slot.object = null; }
   slot.item = item || null;
   if (!item && state.curl) state.curl(side, false);
+  if (state.guard) state.guard.set(side, false);
   if (!item || !state.hands) return Promise.resolve();
   const token = (slot.token = Symbol(item.id));
   return loadGear(item).then(obj => {
@@ -303,7 +304,19 @@ function attach(state, side, item) {
     const m = unitsPerMetre;
     // Basis for the holder: its +Y (the weapon's length) and +Z (a shield's face, an axe's front, a blade's edge) in world space.
     let y, z, at;
-    if (item.kind === "shield") {
+    let guarded = false;
+    if (item.kind === "shield" && state.guard && state.guard.has(side)) {
+      // Held up in guard: the arm bent across in front of the body, the shield upright on the forearm and facing forward,
+      // its top leaning a little in toward the head.
+      const p = state.guard.pose(side);
+      guarded = true;
+      const up = new Vector3(0, 1, 0);
+      z = forward.clone();
+      y = up.clone().addScaledVector(p.out, -0.12).addScaledVector(z, 0.08);
+      y.addScaledVector(z, -y.dot(z)).normalize();
+      const depth = size.z * scale;
+      at = p.elbow.clone().lerp(p.wrist, 0.55).addScaledVector(z, 0.07 * m + depth / 2);
+    } else if (item.kind === "shield") {
       // Strapped on the forearm: top toward the elbow, face out from the back of the forearm, the grip in the fist.
       // Turned mostly to the front, the way a fighter carries a lowered shield, so it clears the thigh.
       y = g.toElbow.clone();
@@ -332,7 +345,8 @@ function attach(state, side, item) {
     holder.rotateY((slot.turn || 0) * Math.PI / 2);
     state.curl(side, true);
     state.scene.add(holder);
-    g.bone.attach(holder);
+    (guarded ? state.hands[side] : g.bone).attach(holder);
+    if (guarded) state.guard.set(side, true);
     slot.object = holder;
     state.resume();
   });
@@ -509,6 +523,68 @@ async function main() {
   };
   state.uncurl = uncurl;
 
+  // Shield guard: a fighter with a shield keeps it up in front of the body, whatever the move does with that arm (the moves
+  // were made empty-handed). The arm's pose is worked out once against the chest, then laid on top of each frame.
+  const guards = { right: null, left: null };
+  const notMain = b => /twist|share/i.test(b.name);
+  const upChain = b => { let p = b.parent; while (p && p.isBone && notMain(p)) p = p.parent; return p && p.isBone ? p : null; };
+  const wq = b => b.getWorldQuaternion(new Quaternion());
+  const wp = b => b.getWorldPosition(new Vector3());
+  const setWorld = (b, q) => { b.quaternion.copy(wq(b.parent).invert().multiply(q)); b.updateMatrixWorld(true); };
+  const restLocal = new Map(restPose.map(([b, , q]) => [b, q]));
+  if (state.hands) {
+    for (const side of ["right", "left"]) {
+      const hand = state.hands[side];
+      const fore = upChain(hand), upper = fore && upChain(fore), chest = upper && upper.parent && upper.parent.parent;
+      if (!fore || !upper || !chest || !chest.isBone) continue;
+      const extras = [];
+      for (const b of [upper, fore]) for (const c of b.children) if (c.isBone && notMain(c)) c.traverse(d => { if (d.isBone) extras.push(d); });
+      guards[side] = { hand, fore, upper, chest, extras, on: false, rel: null };
+    }
+  }
+  // Work out the guard against the rest pose (arms out). Body axes: up, forward (+Z) and out to this side.
+  const guardPose = side => {
+    const G = guards[side];
+    const up = new Vector3(0, 1, 0), fwd = new Vector3(0, 0, 1);
+    const out = wp(G.hand).sub(wp(G.chest)); out.y = 0; out.addScaledVector(fwd, -out.dot(fwd)).normalize();
+    const upperDir = up.clone().multiplyScalar(-0.9).addScaledVector(fwd, 0.3).addScaledVector(out, 0.28).normalize();
+    const foreDir = up.clone().multiplyScalar(0.5).addScaledVector(fwd, 0.78).addScaledVector(out, -0.38).normalize();
+    const qa = new Quaternion().setFromUnitVectors(wp(G.fore).sub(wp(G.upper)).normalize(), upperDir);
+    const f1 = wp(G.hand).sub(wp(G.fore)).normalize().applyQuaternion(qa);
+    const qb = new Quaternion().setFromUnitVectors(f1, foreDir);
+    // Twist the forearm so the palm faces in toward the body and the back of the forearm faces out, where the shield goes.
+    const palm = gripFrame(G.hand, model, unitsPerMetre).palm.clone().applyQuaternion(qa).applyQuaternion(qb);
+    const want = out.clone().negate();
+    palm.addScaledVector(foreDir, -palm.dot(foreDir)).normalize();
+    want.addScaledVector(foreDir, -want.dot(foreDir)).normalize();
+    const ang = Math.atan2(new Vector3().crossVectors(palm, want).dot(foreDir), palm.dot(want));
+    const qc = new Quaternion().setFromAxisAngle(foreDir, ang);
+    const turnF = qc.clone().multiply(qb).multiply(qa);
+    const c0 = wq(G.chest).invert();
+    G.rel = {
+      upper: c0.clone().multiply(qa.clone().multiply(wq(G.upper))),
+      fore: c0.clone().multiply(turnF.clone().multiply(wq(G.fore))),
+      hand: c0.clone().multiply(turnF.clone().multiply(wq(G.hand)))
+    };
+    G.out = out;
+  };
+  const applyGuard = side => {
+    const G = guards[side];
+    const c = wq(G.chest);
+    setWorld(G.upper, c.clone().multiply(G.rel.upper));
+    setWorld(G.fore, c.clone().multiply(G.rel.fore));
+    for (const b of G.extras) b.quaternion.copy(restLocal.get(b));
+    setWorld(G.hand, c.clone().multiply(G.rel.hand));
+  };
+  state.guard = {
+    has: side => !!guards[side],
+    // With the skeleton at rest: put the arm in its guard and say where the shield goes.
+    pose: side => { const G = guards[side]; if (!G.rel) guardPose(side); applyGuard(side); model.updateMatrixWorld(true);
+      return { fore: G.fore, hand: G.hand, elbow: wp(G.fore), wrist: wp(G.hand), out: G.out.clone() }; },
+    set: (side, on) => { if (guards[side]) guards[side].on = on; }
+  };
+  const guard = () => { for (const side of ["right", "left"]) if (guards[side] && guards[side].on && guards[side].rel) applyGuard(side); };
+
   // Moves
   let current = null;
   const prettyName = n => String(n || "Move").replace(/^.*[|:]/, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().replace(/^\w/, c => c.toUpperCase());
@@ -607,6 +683,7 @@ async function main() {
     timer.update();
     uncurl();
     mixer.update(Math.min(timer.getDelta(), 0.1));
+    guard();
     curl();
     controls.update();
     renderer.render(scene, camera);
