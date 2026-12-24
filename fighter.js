@@ -131,12 +131,11 @@
           ${f.highlights.length ? `<div class="plate" data-reveal><p class="eyebrow">Deeds &amp; honours</p><ul class="highlights">${f.highlights.map(h => `<li>${escapeHtml(h)}</li>`).join("")}</ul></div>` : ""}
           ${sponsorPlate}
           ${socials ? `<div class="plate" data-reveal><p class="eyebrow">Follow</p><div class="socials">${socials}</div></div>` : ""}
-          <div class="plate plate-royal no-print" data-reveal>
+          ${f.claimed === false ? `<div class="plate plate-royal no-print" data-reveal>
             <p class="eyebrow">Is this you?</p>
-            <p class="muted" style="margin-bottom:14px">Your photo, disciplines, bio and socials live on BuhurtOS. Your weight class, role, action photo, highlight video and sponsors are in the Reavers app. Changes show here automatically.</p>
-            <a class="btn btn-gilt btn-block" href="${escapeHtml(BOS.links.account)}" target="_blank" rel="noopener">Update on BuhurtOS ${icon("external")}</a>
-            <a class="btn btn-block" style="margin-top:8px" href="https://app.reddeerreavers.com/#/fighters">Reavers details in the app</a>
-          </div>
+            <p class="muted" style="margin-bottom:14px">Nobody has claimed this profile yet. If it is you, claim it on BuhurtOS to keep your record.</p>
+            <a class="btn btn-gilt btn-block" href="${escapeHtml(BOS.links.fighter(id))}" target="_blank" rel="noopener">Claim it on BuhurtOS ${icon("external")}</a>
+          </div>` : ""}
           <button class="btn btn-block no-print" type="button" data-print-profile>${icon("scroll")} Print a sponsor sheet</button>
           <div class="source-note">${icon("scroll")}<p>Record kept by <a href="${escapeHtml(BOS.links.home)}" target="_blank" rel="noopener">BuhurtOS</a>, the permanent record for buhurt fighters and events. Only finished, official tournaments count. Test events are never included.</p></div>
         </aside>
