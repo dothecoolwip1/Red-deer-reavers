@@ -32,6 +32,25 @@ assert.equal(id(day(2027, 3, 28)), "easter");
 assert.equal(id(day(2027, 3, 29)), "easter");
 assert.equal(id(day(2027, 3, 30)), null);
 
+// The week up to the day for the rest: Valentine's, St. Patrick's, Canada Day and Halloween are fixed dates.
+for (const [look, m, d] of [["valentines", 2, 14], ["stpatricks", 3, 17], ["canada", 7, 1], ["halloween", 10, 31]]) {
+  const last = new Date(2027, m - 1, d, 15, 30), at = n => new Date(2027, m - 1, d + n, 15, 30);
+  assert.equal(id(at(-7)), null, `${look}: eight days before`);
+  assert.equal(id(at(-6)), look, `${look}: first day`);
+  assert.equal(id(last), look, `${look}: the day`);
+  assert.equal(id(at(1)), null, `${look}: the day after`);
+}
+// Victoria Day is the Monday before May 25, Heritage Day the first Monday of August, Thanksgiving the second Monday of October.
+for (const [look, dates] of [["victoria", [[2026, 5, 18], [2027, 5, 24], [2028, 5, 22]]], ["heritage", [[2026, 8, 3], [2027, 8, 2], [2028, 8, 7]]], ["thanksgiving", [[2026, 10, 12], [2027, 10, 11], [2028, 10, 9]]]]) {
+  for (const [y, m, d] of dates) {
+    assert.equal(new Date(y, m - 1, d).getDay(), 1, `${look} ${y} is a Monday`);
+    assert.equal(id(day(y, m, d - 7)), null, `${look} ${y}: eight days before`);
+    assert.equal(id(day(y, m, d - 6)), look, `${look} ${y}: first day`);
+    assert.equal(id(day(y, m, d)), look, `${look} ${y}: the day`);
+    assert.equal(id(day(y, m, d + 1)), null, `${look} ${y}: the day after`);
+  }
+}
+
 // The two quiet days never get a look, in any year.
 for (let y = 2026; y <= 2040; y++) { assert.equal(id(day(y, 11, 11)), null, `Remembrance Day ${y}`); assert.equal(id(day(y, 9, 30)), null, `September 30 ${y}`); }
 

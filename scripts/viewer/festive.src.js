@@ -1,12 +1,14 @@
 // Holiday looks for the 3D fighters: something to wear and something in the air, switched on by the date. A Santa hat and
-// snow through December, a party hat and fireworks at New Year, bunny ears and whiskers over Easter. Everything here is built in code (no model files, nothing
+// snow through December, a party hat and fireworks at New Year, bunny ears and whiskers over Easter, and a look for
+// seven more days of the year (the list is just below). Everything here is built in code (no model files, nothing
 // to download) and fitted to each fighter's own helmet, which is measured when the fighter is dressed.
 //
 // `lookFor(date)` says which look is on, `dress(model, look, …)` puts it on a fighter and `weather(scene, look, …)` adds
 // what falls from the sky or lies on the floor. Each returns `{ update(dt), show(on), dispose() }`.
 import {
-  AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, Group, IcosahedronGeometry, LatheGeometry, Matrix4,
-  Mesh, MeshBasicMaterial, MeshStandardMaterial, Points, PointsMaterial, Quaternion, RepeatWrapping, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector2, Vector3
+  AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, ConeGeometry, Curve, CylinderGeometry, DoubleSide, Euler, ExtrudeGeometry,
+  Group, IcosahedronGeometry, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Points, PointsMaterial, Quaternion, RepeatWrapping,
+  Shape, ShapeGeometry, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3
 } from "three";
 
 // ---------- The calendar ----------
@@ -21,13 +23,28 @@ export function easterSunday(y) {
   return on(y, Math.floor(n / 31), (n % 31) + 1);
 }
 
-// Each look: what it is called on the page, and the days it is on (first day, last day) in a given year. The first look
-// in the list that is on wins. Remembrance Day (November 11) and the National Day for Truth and Reconciliation
-// (September 30) are left out on purpose: the fighters stay as they are on those days.
+/** The n-th Monday of a month (Thanksgiving is the second Monday of October, Heritage Day the first of August). */
+const monday = (y, m, n) => on(y, m, 1 + ((8 - on(y, m, 1).getDay()) % 7) + (n - 1) * 7);
+/** Victoria Day: the Monday before May 25. */
+const victoriaDay = y => { const d = on(y, 5, 24); return plus(d, -((d.getDay() + 6) % 7)); };
+/** The week that ends on a day. */
+const weekTo = day => [[plus(day, -6), day]];
+
+// Each look: what it is called on the page, the days it is on (first day, last day) in a given year, and for some the
+// colours of the bits that fall over the fighters' homepage (`bits`). The first look in the list that is on wins.
+// Remembrance Day (November 11) and the National Day for Truth and Reconciliation (September 30) are left out on
+// purpose: the fighters stay as they are on those days.
 export const LOOKS = [
   { id: "christmas", name: "Santa hat and snow", days: y => [[on(y, 12, 1), on(y, 12, 30)]] },
-  { id: "newyear", name: "Party hat and fireworks", days: y => [[on(y, 1, 1), on(y, 1, 1)], [on(y, 12, 31), on(y, 12, 31)]] },
-  { id: "easter", name: "Bunny ears and whiskers", days: y => { const e = easterSunday(y); return [[plus(e, -7), plus(e, 1)]]; } }
+  { id: "newyear", name: "Party hat and fireworks", bits: ["#f6c646", "#7630be", "#e84a24", "#7ad1ff", "#fff6e0"], days: y => [[on(y, 1, 1), on(y, 1, 1)], [on(y, 12, 31), on(y, 12, 31)]] },
+  { id: "easter", name: "Bunny ears and whiskers", days: y => { const e = easterSunday(y); return [[plus(e, -7), plus(e, 1)]]; } },
+  { id: "valentines", name: "Heart boppers and hearts", bits: ["#e0243c", "#ff5c8a", "#ffd1dc", "#fff6e0"], days: y => weekTo(on(y, 2, 14)) },
+  { id: "stpatricks", name: "Green hat and shamrocks", bits: ["#1f8a3c", "#57c96c", "#f6c646", "#fff6e0"], days: y => weekTo(on(y, 3, 17)) },
+  { id: "victoria", name: "Crown and fireworks", bits: ["#f6c646", "#7630be", "#c8102e", "#fff6e0"], days: y => weekTo(victoriaDay(y)) },
+  { id: "canada", name: "Plume and maple leaves", bits: ["#d8232f", "#ffffff", "#d8232f"], days: y => weekTo(on(y, 7, 1)) },
+  { id: "heritage", name: "Cowboy hat", days: y => weekTo(monday(y, 8, 1)) },
+  { id: "thanksgiving", name: "Leaf crown and pumpkins", bits: ["#e2711d", "#f2b632", "#b5341f", "#8a4b1c"], days: y => weekTo(monday(y, 10, 2)) },
+  { id: "halloween", name: "Witch hat and bats", bits: ["#f07a1c", "#8a5fd0", "#8fd14f", "#fff6e0"], days: y => weekTo(on(y, 10, 31)) }
 ];
 export const lookById = id => LOOKS.find(l => l.id === id) || null;
 /** The look that is on for a date (the visitor's own calendar day), or null. */
@@ -45,7 +62,9 @@ function stream(seed) {
   let s = seed >>> 0;
   return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
+const smooth = t => { const u = clamp(t, 0, 1); return u * u * (3 - 2 * u); };
 const cloth = (color, more = {}) => new MeshStandardMaterial({ color, roughness: 0.92, metalness: 0, ...more });
+const metal = (color, more = {}) => new MeshStandardMaterial({ color, roughness: 0.3, metalness: 0.9, ...more });
 /** Roughen a shape a little so it reads as fur or wool, not plastic. Corners that share a place move together, so no gaps open. */
 function fluff(geometry, by, seed = 7) {
   geometry.computeVertexNormals();
@@ -83,6 +102,50 @@ function bend(pos, rest, y0, top, angle, dir, power = 1.5) {
   }
   pos.needsUpdate = true;
   return { at: new Vector3(cu[N] * dir.x, y0 + cy[N], cu[N] * dir.y), way: new Vector3(Math.sin(angle) * dir.x, Math.cos(angle), Math.sin(angle) * dir.y) };
+}
+
+// ---------- Flat shapes ----------
+
+/** A heart about one across with its point at the bottom, turned by `turn`. `lift` moves it up first (half lifts the point to the middle, for a clover leaf). */
+function heartShape(turn = 0, size = 1, lift = 0) {
+  const c = Math.cos(turn), s = Math.sin(turn), shape = new Shape();
+  const P = [[0, -0.5], [-0.95, 0.1], [-0.5, 0.85], [0, 0.28], [0.5, 0.85], [0.95, 0.1], [0, -0.5]].map(([x, y]) => [(x * c - (y + lift) * s) * size, (x * s + (y + lift) * c) * size]);
+  shape.moveTo(...P[0]); shape.bezierCurveTo(...P[1], ...P[2], ...P[3]); shape.bezierCurveTo(...P[4], ...P[5], ...P[6]);
+  return shape;
+}
+/** A plump heart, `width` across. */
+function puffyHeart(width) {
+  const geo = new ExtrudeGeometry(heartShape(), { depth: 0.1, bevelEnabled: true, bevelThickness: 0.13, bevelSize: 0.1, bevelSegments: 4, curveSegments: 14 }).center(), k = width / 1.25;
+  return geo.scale(k, k, k);
+}
+/** A shamrock about one across: three heart-shaped leaves and a stalk. */
+function shamrockGeometry() {
+  const stalk = new Shape();
+  stalk.moveTo(-0.035, 0); stalk.quadraticCurveTo(0, -0.3, 0.14, -0.6); stalk.lineTo(0.2, -0.56); stalk.quadraticCurveTo(0.07, -0.3, 0.035, 0);
+  return new ShapeGeometry([0, 2.094, -2.094].map(turn => heartShape(turn, 0.5, 0.5)).concat(stalk), 10).translate(0, 0.06, 0);
+}
+/** A maple leaf as it grows on the tree, about one tall (not the eleven-point leaf of the flag, which is a protected mark). */
+function mapleShape() {
+  const half = [[0.03, -0.6], [0.03, -0.34], [0.2, -0.38], [0.4, -0.3], [0.33, -0.2], [0.62, -0.02], [0.52, 0.04], [0.74, 0.2], [0.56, 0.24], [0.6, 0.4], [0.4, 0.3], [0.22, 0.2], [0.3, 0.52], [0.17, 0.46], [0.2, 0.7], [0.09, 0.64]];
+  const shape = new Shape();
+  shape.moveTo(...half[0]);
+  for (const p of half.slice(1)) shape.lineTo(...p);
+  shape.lineTo(0, 0.9);
+  for (const [x, y] of half.slice().reverse()) shape.lineTo(-x, y);
+  return shape;
+}
+/** A plain pointed leaf, one long. */
+function leafShape() {
+  const s = new Shape();
+  s.moveTo(0, -0.5); s.quadraticCurveTo(0.42, -0.05, 0, 0.5); s.quadraticCurveTo(-0.42, -0.05, 0, -0.5);
+  return s;
+}
+/** A bat's wing, one long, out along x from where it joins the body. */
+function wingShape() {
+  const s = new Shape();
+  s.moveTo(0, 0.1); s.lineTo(0.42, 0.34); s.lineTo(1, 0.1);
+  s.quadraticCurveTo(0.8, 0.14, 0.7, -0.08); s.quadraticCurveTo(0.5, 0.1, 0.38, -0.14); s.quadraticCurveTo(0.2, 0.04, 0, -0.12);
+  return s;
 }
 
 // ---------- Measuring the helmet ----------
@@ -224,12 +287,54 @@ function swing(holder, { stiff = 13, damp = 0.22, give = 0.03, most = 0.5 } = {}
 
 /** A cap that fits the helmet at the band and goes on up over it: `shape(y)` is how wide it wants to be (1 is the band). */
 function capProfile(fit, height, shape, clear = 0.07) {
-  const pts = [], STEP = 0.0125;
-  for (let y = -0.012; y < height + 1e-6; y += STEP) {
-    const j = Math.floor(y / 0.01), helmet = y < 0 ? 1 : j < fit.dome.length ? Math.max(fit.dome[j], fit.dome[Math.min(j + 1, fit.dome.length - 1)]) + clear : 0;
-    pts.push(new Vector2(Math.max(shape(Math.max(y, 0)), helmet) * fit.r, y));
-  }
+  const pts = [], STEP = 0.0125, wide = capWidth(fit, shape, clear);
+  for (let y = -0.012; y < height + 1e-6; y += STEP) pts.push(new Vector2(wide(y), y));
   return pts;
+}
+/** How wide (metres) such a cap is at a height above the band: what it wants to be, or what clears the helmet, whichever is more. */
+function capWidth(fit, shape, clear = 0.07) {
+  return y => {
+    const j = Math.floor(y / 0.01), helmet = y < 0 ? 1 : j < fit.dome.length ? Math.max(fit.dome[j], fit.dome[Math.min(j + 1, fit.dome.length - 1)]) + clear : 0;
+    return Math.max(shape(Math.max(y, 0)), helmet) * fit.r;
+  };
+}
+/** A holder at the hat band, drawn out to the helmet's own outline there (a helmet is longer front to back than it is wide). */
+function atBand(fit) {
+  const g = new Group();
+  g.position.set(fit.cx, fit.band, fit.cz);
+  g.scale.set(fit.rx / fit.r, 1, fit.rz / fit.r);
+  return g;
+}
+/** A hat brim: a ring from `inner` to `outer` (metres). `lift(x, z, t)` raises each place on it (t is 0 at the crown, 1 at the edge). */
+function brim(inner, outer, lift, thick = 0.006) {
+  const N = 10, pts = [];
+  for (let i = 0; i <= N; i++) pts.push(new Vector2(inner + (outer - inner) * (i / N), thick / 2));
+  pts.push(new Vector2(outer + thick * 0.5, 0));
+  for (let i = N; i >= 0; i--) pts.push(new Vector2(inner + (outer - inner) * (i / N), -thick / 2));
+  // The join of the shape goes to the back, where it is not looked at.
+  const geo = new LatheGeometry(pts, 48).rotateY(Math.PI), pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i); pos.setY(i, pos.getY(i) + lift(x, z, clamp((Math.hypot(x, z) - inner) / (outer - inner), 0, 1))); }
+  geo.computeVertexNormals();
+  return geo;
+}
+/** A band round a hat from one height to another, lying on the hat (`wide(y)` is the hat's own width there). */
+function hatBand(wide, y0, y1, material, out = 0.003) {
+  const pts = [];
+  for (let i = 0; i <= 4; i++) { const y = y0 + (y1 - y0) * (i / 4); pts.push(new Vector2(wide(y) + out, y)); }
+  return new Mesh(new LatheGeometry(pts, 40), material);
+}
+/** A band over the helmet from one side to the other, following the helmet: what ears or boppers stand on. */
+function overBand(fit, material) {
+  const levels = [], pieces = [];
+  for (let y = fit.band + 0.012; y < fit.top - 0.004; y += 0.012) levels.push(y);
+  const path = [...levels.map(y => new Vector3(fit.side(y, 1) + 0.006, y, fit.cz)), new Vector3(fit.cx, fit.top + 0.005, fit.cz), ...levels.reverse().map(y => new Vector3(fit.side(y, -1) - 0.006, y, fit.cz))];
+  for (let i = 0; i + 1 < path.length; i++) {
+    const a = path[i], b = path[i + 1], piece = new Mesh(new CylinderGeometry(0.008, 0.008, a.distanceTo(b) + 0.006, 8), material);
+    piece.position.copy(a).add(b).multiplyScalar(0.5);
+    piece.quaternion.setFromUnitVectors(UP, b.clone().sub(a).normalize());
+    pieces.push(piece);
+  }
+  return pieces;
 }
 
 function santaHat(fit) {
@@ -259,16 +364,7 @@ function santaHat(fit) {
 
 function bunny(fit, tailOn) {
   const g = new Group(), parts = [], white = cloth(0xf7f4ee, { roughness: 1 }), pink = cloth(0xf3a6ba, { roughness: 0.85 });
-  // The band goes over the helmet from one side to the other, following the helmet.
-  const levels = [];
-  for (let y = fit.band + 0.012; y < fit.top - 0.004; y += 0.012) levels.push(y);
-  const path = [...levels.map(y => new Vector3(fit.side(y, 1) + 0.006, y, fit.cz)), new Vector3(fit.cx, fit.top + 0.005, fit.cz), ...levels.reverse().map(y => new Vector3(fit.side(y, -1) - 0.006, y, fit.cz))];
-  for (let i = 0; i + 1 < path.length; i++) {
-    const a = path[i], b = path[i + 1], piece = new Mesh(new CylinderGeometry(0.008, 0.008, a.distanceTo(b) + 0.006, 8), white);
-    piece.position.copy(a).add(b).multiplyScalar(0.5);
-    piece.quaternion.setFromUnitVectors(UP, b.clone().sub(a).normalize());
-    g.add(piece);
-  }
+  g.add(...overBand(fit, white));
   // Two ears, the right one with its top folded forward.
   for (const s of [1, -1]) {
     const y = fit.band + fit.rise * 0.62, root = new Vector3(fit.side(y, s) * 0.62 + fit.cx * 0.38, y + (fit.top - y) * 0.45, fit.cz);
@@ -362,7 +458,184 @@ function partyHat(fit) {
   return { object: g, update(dt) { sway.update(dt); spray.rotation.set(-sway.lag.y, 0, sway.lag.x); } };
 }
 
-const WEAR = { christmas: santaHat, newyear: partyHat, easter: bunny };
+/** A coil of wire standing up from where it is fixed. */
+class Coil extends Curve {
+  constructor(radius, height, turns) { super(); this.radius = radius; this.height = height; this.turns = turns; }
+  getPoint(t, target = new Vector3()) { const a = t * this.turns * Math.PI * 2; return target.set(Math.cos(a) * this.radius, t * this.height, Math.sin(a) * this.radius); }
+}
+
+/** Heart boppers: a band over the helmet with a heart on a spring either side, which bounce as the head moves. */
+function boppers(fit) {
+  const g = new Group(), parts = [], red = new MeshStandardMaterial({ color: 0xe0243c, roughness: 0.3, metalness: 0.15 }), wire = metal(0xdfe3ea);
+  g.add(...overBand(fit, cloth(0xe0243c)));
+  for (const s of [1, -1]) {
+    const y = fit.band + fit.rise * 0.62, root = new Vector3(fit.side(y, s) * 0.62 + fit.cx * 0.38, y + (fit.top - y) * 0.45, fit.cz);
+    const stalk = new Group(), L = 0.13;
+    stalk.position.copy(root);
+    stalk.add(new Mesh(new TubeGeometry(new Coil(0.011, L, 6), 90, 0.0028, 6), wire));
+    const heart = new Mesh(puffyHeart(0.09), red);
+    heart.position.y = L + 0.032;
+    stalk.add(heart);
+    g.add(stalk);
+    const sway = swing(stalk, { stiff: 12, damp: 0.07, give: 0.12, most: 0.55 }), lean = -s * 0.32;
+    parts.push(dt => { sway.update(dt); stalk.rotation.set(-sway.lag.y, 0, lean + sway.lag.x); });
+  }
+  return { object: g, update(dt) { for (const p of parts) p(dt); } };
+}
+
+/** A square buckle for the front of a hat band. */
+function buckle(z, y, size = 0.02) {
+  const b = new Mesh(new TorusGeometry(size, size * 0.24, 6, 4).rotateZ(Math.PI / 4), metal(0xf2c14e));
+  b.position.set(0, y, z);
+  return b;
+}
+
+/** A tall green hat with a buckle on its band and a shamrock tucked in at the side. */
+function topHat(fit) {
+  const g = atBand(fit), H = fit.rise + 0.1, wide = capWidth(fit, y => 1.045 + 0.1 * (y / H)), profile = capProfile(fit, H, y => 1.045 + 0.1 * (y / H));
+  const rTop = profile[profile.length - 1].x;
+  profile.push(new Vector2(rTop * 0.97, H + 0.006), new Vector2(0, H + 0.008));
+  g.add(new Mesh(new LatheGeometry(profile, 40), cloth(0x1f8a3c)));
+  g.add(new Mesh(brim(fit.r * 1.02, fit.r * 1.62, (x, z, t) => 0.014 * t * t), cloth(0x1b7a35)));
+  g.add(hatBand(wide, 0.008, 0.046, cloth(0x15171a)), buckle(wide(0.027) + 0.005, 0.027));
+  const leaf = new Mesh(shamrockGeometry().scale(0.075, 0.075, 0.075), new MeshStandardMaterial({ color: 0x57c96c, roughness: 0.7, side: DoubleSide }));
+  const a = 0.95, out = wide(0.075) + 0.004;
+  leaf.position.set(Math.sin(a) * out, 0.085, Math.cos(a) * out);
+  leaf.rotation.set(0.12, a, -0.3, "YXZ");
+  g.add(leaf);
+  return { object: g };
+}
+
+/** A gold crown round the helmet: tall and short points by turns, a pearl on each tall one, jewels round the band. */
+function crown(fit) {
+  const g = atBand(fit), gold = metal(0xf2c14e, { roughness: 0.25, metalness: 1 }), R = fit.r * 1.07, LOW = -0.008, HIGH = 0.036;
+  g.add(new Mesh(new LatheGeometry([new Vector2(R - 0.004, LOW), new Vector2(R, LOW), new Vector2(R, HIGH), new Vector2(R - 0.004, HIGH), new Vector2(R - 0.004, LOW)], 48), gold));
+  for (const y of [LOW + 0.003, HIGH - 0.002]) { const rim = new Mesh(new TorusGeometry(R, 0.0048, 8, 48).rotateX(Math.PI / 2), gold); rim.position.y = y; g.add(rim); }
+  const point = h => {
+    const s = new Shape();
+    s.moveTo(-0.017, 0); s.quadraticCurveTo(-0.024, h * 0.55, 0, h); s.quadraticCurveTo(0.024, h * 0.55, 0.017, 0);
+    return new ExtrudeGeometry(s, { depth: 0.005, bevelEnabled: false, curveSegments: 8 }).translate(0, 0, -0.0025);
+  };
+  const tall = point(0.075), short = point(0.04), pearl = new SphereGeometry(0.0085, 12, 10), stone = new SphereGeometry(0.008, 12, 10).scale(1, 1, 0.6);
+  const white = new MeshStandardMaterial({ color: 0xfbf7ee, roughness: 0.25, metalness: 0.1 });
+  const gems = [0xc8102e, 0x1f4fd8, 0x12a150].map(c => new MeshStandardMaterial({ color: c, roughness: 0.15, metalness: 0.2, emissive: c, emissiveIntensity: 0.3 }));
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2, high = i % 2 === 0, plate = new Mesh(high ? tall : short, gold), sx = Math.sin(a), cz = Math.cos(a);
+    plate.position.set(sx * (R - 0.002), HIGH - 0.003, cz * (R - 0.002));
+    plate.rotation.set(0.16, a, 0, "YXZ");
+    g.add(plate);
+    if (!high) continue;
+    const top = new Mesh(pearl, white);
+    top.position.set(sx * (R + 0.011), HIGH + 0.079, cz * (R + 0.011));
+    const gem = new Mesh(stone, gems[(i / 2) % 3]);
+    gem.position.set(sx * (R + 0.001), (LOW + HIGH) / 2, cz * (R + 0.001));
+    gem.rotation.y = a;
+    g.add(top, gem);
+  }
+  return { object: g };
+}
+
+/** Three tall feathers, red, white and red, in a gold holder on top of the helmet. They lean back and nod as the head moves. */
+function plume(fit) {
+  const g = new Group(), parts = [], root = new Vector3(fit.cx, fit.top - 0.014, fit.cz - fit.rz * 0.15);
+  const holder = new Mesh(new CylinderGeometry(0.013, 0.019, 0.045, 12), metal(0xf2c14e));
+  holder.position.copy(root).y += 0.012;
+  g.add(holder);
+  for (const [fan, L, color, seed, back] of [[0, 0.36, 0xf7f4ee, 41, 0], [0.44, 0.31, 0xd8232f, 42, 0.014], [-0.44, 0.31, 0xd8232f, 43, 0.014]]) {
+    const geo = new SphereGeometry(1, 20, 96), pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      // 0 at the quill end, 1 at the tip; the feather is widest about two fifths of the way up. Its edges are cut into
+      // barbs and curl back a little, the way an ostrich feather's do.
+      const u = (pos.getY(i) + 1) / 2, across = pos.getX(i), edge = Math.abs(across) ** 3, wide = 0.052 * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.75)), 0.6) + 0.004;
+      pos.setXYZ(i, across * wide * (1 + 0.13 * edge * Math.sin(u * 150 + seed)), u * L, pos.getZ(i) * 0.012 - 0.022 * across * across - back);
+    }
+    fluff(geo, 0.005, seed);
+    bend(pos, Float32Array.from(pos.array), L * 0.25, L, 1.5, new Vector2(0, -1), 1.4);
+    geo.computeVertexNormals();
+    const pivot = new Group(), lean = -0.22;
+    pivot.position.copy(root).y += 0.02;
+    pivot.add(new Mesh(geo, cloth(color, { roughness: 1, side: DoubleSide })));
+    g.add(pivot);
+    const sway = swing(pivot, { stiff: 9, damp: 0.16, give: 0.1, most: 0.5 });
+    const lay = () => pivot.rotation.set(lean - sway.lag.y, 0, fan + sway.lag.x);
+    lay();
+    parts.push(dt => { sway.update(dt); lay(); });
+  }
+  return { object: g, update(dt) { for (const p of parts) p(dt); } };
+}
+
+/** A cowboy hat: a creased crown, a wide brim rolled up at the sides, and a band with a silver buckle. */
+function cowboyHat(fit) {
+  const g = atBand(fit), H = fit.rise + 0.07, felt = cloth(0xb5895a), wide = capWidth(fit, y => 1.06 - 0.12 * (y / H)), pts = [];
+  for (let y = -0.012; y < H + 1e-6; y += 0.0125) pts.push(new Vector2(wide(y), y));
+  const rTop = pts[pts.length - 1].x;
+  for (const [k, up] of [[0.93, 0.012], [0.75, 0.02], [0.45, 0.025], [0, 0.027]]) pts.push(new Vector2(rTop * k, H + up));
+  // The join of the shape goes to the back, where it is not looked at.
+  const top = new LatheGeometry(pts, 44).rotateY(Math.PI), pos = top.attributes.position;
+  // The crease: a dip along the top from front to back, a little deeper at the front.
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), high = smooth((y - H * 0.6) / (H * 0.4));
+    if (high > 0) pos.setY(i, y - high * 0.034 * Math.exp(-((x / (rTop * 0.42)) ** 2)) * (0.75 + 0.25 * z / rTop));
+  }
+  top.computeVertexNormals();
+  const OUT = fit.r * 2;
+  g.add(new Mesh(top, felt), new Mesh(brim(fit.r * 1.03, OUT, (x, z, t) => (0.085 * Math.pow(Math.abs(x) / OUT, 2.2) - 0.02 * (z / OUT) ** 2) * t), felt));
+  g.add(hatBand(wide, 0.006, 0.03, cloth(0x4a2c17)));
+  const disc = new Mesh(new CylinderGeometry(0.012, 0.012, 0.004, 14).rotateX(Math.PI / 2), metal(0xd9dde3)), a = 0.5, out = wide(0.018) + 0.004;
+  disc.position.set(Math.sin(a) * out, 0.018, Math.cos(a) * out);
+  disc.rotation.y = a;
+  g.add(disc);
+  return { object: g };
+}
+
+const AUTUMN = [0xe2711d, 0xb5341f, 0xf2b632, 0x8a4b1c, 0xd9531e, 0xc9a227];
+
+/** A wreath of autumn leaves round the helmet, with a few red berries in it. */
+function leafCrown(fit) {
+  const g = new Group(), rnd = stream(1014), shapes = [new ShapeGeometry(leafShape(), 8), new ShapeGeometry(mapleShape())];
+  const inks = AUTUMN.map(c => new MeshStandardMaterial({ color: c, roughness: 0.8, side: DoubleSide }));
+  const twig = atBand(fit);
+  twig.add(new Mesh(new TorusGeometry(fit.r * 1.035, 0.006, 8, 48).rotateX(Math.PI / 2), cloth(0x5a3a1c)));
+  twig.position.y += 0.014;
+  g.add(twig);
+  const x = new Vector3(), y = new Vector3(), n = new Vector3(), m = new Matrix4(), N = 30;
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2 + rnd() * 0.08, out = 1.05 + rnd() * 0.03, size = 0.075 + rnd() * 0.03, up = 0.45 + rnd() * 0.75, way = i % 2 ? 1 : -1;
+    const leaf = new Mesh(shapes[i % 3 === 2 ? 1 : 0], inks[Math.floor(rnd() * inks.length)]);
+    // The leaf lies against the helmet, its length along the wreath and up, its tip standing a little clear.
+    n.set(Math.sin(a) / fit.rx, 0, Math.cos(a) / fit.rz).normalize();
+    y.set(Math.cos(a) * way * Math.cos(up), Math.sin(up), -Math.sin(a) * way * Math.cos(up)).addScaledVector(n, 0.3).normalize();
+    x.crossVectors(y, n).normalize(); n.crossVectors(x, y);
+    leaf.quaternion.setFromRotationMatrix(m.makeBasis(x, y, n));
+    leaf.scale.setScalar(size);
+    leaf.position.set(fit.cx + fit.rx * out * Math.sin(a), fit.band + 0.008 + rnd() * 0.02, fit.cz + fit.rz * out * Math.cos(a)).addScaledVector(y, size * 0.42);
+    g.add(leaf);
+  }
+  const berry = new SphereGeometry(0.0095, 10, 8), red = new MeshStandardMaterial({ color: 0xc21f2b, roughness: 0.35 });
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + rnd() * 0.5, b = new Mesh(berry, red);
+    b.position.set(fit.cx + fit.rx * 1.09 * Math.sin(a), fit.band + 0.012 + rnd() * 0.012, fit.cz + fit.rz * 1.09 * Math.cos(a));
+    g.add(b);
+  }
+  return { object: g };
+}
+
+/** A witch's hat: a wide wavy brim, a tall point that leans over, and an orange band with a buckle. It is violet, not black, so it shows against a dark page. */
+function witchHat(fit) {
+  const g = atBand(fit), H = Math.max(0.44, fit.rise + 0.32), felt = cloth(0x53308f), shape = y => Math.max(0.035, 1.06 * Math.pow(1 - y / H, 1.1)), wide = capWidth(fit, shape);
+  const profile = capProfile(fit, H, shape);
+  profile.push(new Vector2(0, H + 0.006));
+  const cone = new LatheGeometry(profile, 36), rest = Float32Array.from(cone.attributes.position.array), OUT = fit.r * 2.05;
+  g.add(new Mesh(cone, felt), new Mesh(brim(fit.r * 1.03, OUT, (x, z, t) => -0.035 * t * t + 0.014 * t * Math.sin(Math.atan2(x, z) * 3 + 0.6)), cloth(0x4a2a82)));
+  g.add(hatBand(wide, 0.008, 0.05, cloth(0xf07a1c)), buckle(wide(0.029) + 0.005, 0.029, 0.022));
+  // The point leans over to the wearer's left and back, and gives a little when the head moves.
+  const y0 = Math.max(fit.rise + 0.03, H * 0.42), lean = new Vector2(0.75, -0.66).multiplyScalar(1.15), sway = swing(g, { stiff: 14, damp: 0.25, give: 0.05, most: 0.3 });
+  const lay = () => { const a = lean.clone().add(sway.lag), angle = a.length(); bend(cone.attributes.position, rest, y0, H, angle, a.divideScalar(angle || 1), 1.3); cone.computeVertexNormals(); };
+  lay();
+  return { object: g, update(dt) { sway.update(dt); if (sway.lag.lengthSq() > 1e-7 || dt === 0) lay(); } };
+}
+
+const WEAR = { christmas: santaHat, newyear: partyHat, easter: bunny, valentines: boppers, stpatricks: topHat, victoria: crown, canada: plume, heritage: cowboyHat, thanksgiving: leafCrown, halloween: witchHat };
 
 /**
  * Puts a look on a fighter. Call it while the fighter stands in its rest pose; `forward` is the way it faces and `unit`
@@ -558,7 +831,141 @@ function fireworks(scene, { unit, radius, height, lite, still, camera }) {
   };
 }
 
-const AIR = { christmas: [snow], newyear: [fireworks], easter: [eggs] };
+/**
+ * Pieces adrift in the air round the fighter (not through it): leaves that fall and tumble, or, with `rise`, hearts
+ * that float up and sway. One shape drawn many times over, each its own size and colour. Where nothing is to move they hang still.
+ */
+function adrift(scene, { unit, radius, height, lite, still }, { geometry, material, inks, count, size, seed, rise = false, top = height }) {
+  const root = new Group(), rnd = stream(seed), n = Math.round(count * (lite ? 0.65 : 1)), NEAR = 0.5, FAR = Math.min(radius, 1.9), TOP = Math.min(top, height);
+  root.scale.setScalar(unit);
+  const mesh = new InstancedMesh(geometry, material, n), how = [], ink = new Color();
+  mesh.frustumCulled = false;
+  for (let i = 0; i < n; i++) {
+    const a = rnd() * Math.PI * 2, r = NEAR + Math.sqrt(rnd()) * (FAR - NEAR);
+    how.push({
+      x: Math.cos(a) * r, z: Math.sin(a) * r, y: rnd() * TOP, size: size[0] + rnd() * (size[1] - size[0]), speed: (rise ? 0.16 : 0.34) * (0.75 + rnd() * 0.6),
+      sway: 0.05 + rnd() * 0.1, pace: 0.6 + rnd() * 0.9, phase: rnd() * 6.28, turn: [rnd() * 6.28, rnd() * 6.28, rnd() * 6.28], spin: [(rnd() - 0.5) * 3.4, (rnd() - 0.5) * 2.4, (rnd() - 0.5) * 3.4]
+    });
+    mesh.setColorAt(i, ink.set(inks[Math.floor(rnd() * inks.length)]));
+  }
+  root.add(mesh);
+  scene.add(root);
+  const m = new Matrix4(), p = new Vector3(), q = new Quaternion(), e = new Euler(), s = new Vector3();
+  let t = 0;
+  const lay = () => {
+    for (let i = 0; i < n; i++) {
+      const h = how[i], gone = (h.y + h.speed * t) % TOP, y = rise ? gone : TOP - gone, wave = t * h.pace + h.phase;
+      p.set(h.x + Math.sin(wave) * h.sway, y, h.z + Math.cos(wave * 0.8) * h.sway);
+      // A heart stays upright, rocks a little and turns slowly; a leaf tumbles every way.
+      if (rise) e.set(Math.sin(wave * 1.3) * 0.18, h.turn[1] + t * h.spin[1] * 0.5, Math.sin(wave) * 0.22);
+      else e.set(h.turn[0] + t * h.spin[0], h.turn[1] + t * h.spin[1], h.turn[2] + t * h.spin[2]);
+      // Each grows out of nothing where it sets off and shrinks to nothing where it ends, so none pops in or out.
+      m.compose(p, q.setFromEuler(e), s.setScalar(h.size * smooth(gone / 0.3) * smooth((TOP - gone) / (rise ? 0.5 : 0.14))));
+      mesh.setMatrixAt(i, m);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  };
+  lay();
+  return { object: root, update(dt) { if (still) return; t += dt; lay(); } };
+}
+const paper = () => new MeshStandardMaterial({ roughness: 0.75, side: DoubleSide });
+const hearts = (scene, o) => adrift(scene, o, { geometry: puffyHeart(1), material: new MeshStandardMaterial({ roughness: 0.35 }), inks: [0xe0243c, 0xff5c8a, 0xff9ab5, 0xffd1dc, 0xe0243c], count: 34, size: [0.06, 0.12], seed: 214, rise: true, top: 2.7 });
+const shamrocks = (scene, o) => adrift(scene, o, { geometry: shamrockGeometry(), material: paper(), inks: [0x1f8a3c, 0x35a853, 0x57c96c, 0x2f9c4a], count: 56, size: [0.07, 0.11], seed: 317 });
+const mapleLeaves = (scene, o) => adrift(scene, o, { geometry: new ShapeGeometry(mapleShape()), material: paper(), inks: [0xd8232f, 0xd8232f, 0xf7f4ee], count: 50, size: [0.08, 0.12], seed: 701 });
+const autumnLeaves = (scene, o) => adrift(scene, o, { geometry: new ShapeGeometry(mapleShape()), material: paper(), inks: AUTUMN, count: 50, size: [0.08, 0.12], seed: 1012 });
+
+/**
+ * Bats circling overhead, wings beating. Each is a flat cut-out that always faces the picture, so it reads as a bat
+ * from wherever it is looked at (a bat built in the round shows only the edge of its wings from the side). They are
+ * violet, not black, so they show against a dark page.
+ */
+function bats(scene, { unit, lite, still, camera }) {
+  const root = new Group(), rnd = stream(1031), skin = new MeshBasicMaterial({ color: 0x8a5fd0, side: DoubleSide }), eye = new MeshBasicMaterial({ color: 0xffd84a });
+  root.scale.setScalar(unit);
+  const SPAN = 0.19, wing = new ShapeGeometry(wingShape(), 6).scale(SPAN, SPAN, SPAN), dot = new CircleGeometry(0.0045, 8).translate(0, 0, 0.002), flock = [];
+  // The body: a round belly, a head and two pointed ears, in one piece.
+  const body = new Shape();
+  body.moveTo(0, -0.05); body.quadraticCurveTo(0.034, -0.04, 0.03, 0.005); body.quadraticCurveTo(0.034, 0.02, 0.026, 0.034); body.lineTo(0.03, 0.066); body.lineTo(0.01, 0.046);
+  body.lineTo(-0.01, 0.046); body.lineTo(-0.03, 0.066); body.lineTo(-0.026, 0.034); body.quadraticCurveTo(-0.034, 0.02, -0.03, 0.005); body.quadraticCurveTo(-0.034, -0.04, 0, -0.05);
+  const trunk = new ShapeGeometry(body, 6);
+  for (let i = 0; i < (lite ? 5 : 8); i++) {
+    const bat = new Group(), wings = [1, -1].map(s => { const w = new Mesh(wing, skin); w.scale.x = s; w.position.set(s * 0.018, 0.004, 0); return w; });
+    bat.add(new Mesh(trunk, skin), ...wings);
+    for (const s of [1, -1]) { const d = new Mesh(dot, eye); d.position.set(s * 0.011, 0.03, 0); bat.add(d); }
+    root.add(bat);
+    flock.push({ bat, wings, r: 0.75 + rnd() * 0.95, y: 1.5 + rnd() * 0.95, pace: (0.7 + rnd() * 0.6) * (i % 2 ? 1 : -1), phase: rnd() * 6.28, beat: 13 + rnd() * 5 });
+  }
+  scene.add(root);
+  const tip = new Quaternion(), ALONG = new Vector3(0, 0, 1);
+  let t = 0;
+  const lay = () => {
+    for (const f of flock) {
+      const a = f.phase + f.pace * t, flap = Math.sin(t * f.beat + f.phase);
+      f.bat.position.set(Math.sin(a) * f.r, f.y + Math.sin(t * 1.7 + f.phase) * 0.1, Math.cos(a) * f.r);
+      // Facing the picture, rocking a little as it goes.
+      if (camera) f.bat.quaternion.copy(camera.quaternion);
+      f.bat.quaternion.multiply(tip.setFromAxisAngle(ALONG, Math.sin(t * 2.3 + f.phase) * 0.22));
+      // The wings beat up and down, and draw in as they come up.
+      for (const [n, w] of f.wings.entries()) { const s = n ? -1 : 1; w.rotation.z = s * (0.12 + flap * 0.5); w.scale.x = s * (0.82 + 0.18 * Math.cos(t * f.beat + f.phase)); }
+    }
+  };
+  lay();
+  return { object: root, update(dt) { if (!still) t += dt; lay(); } };
+}
+
+/** Pumpkins on the floor round the fighter, clear of the feet. With `carved` each has a lit face that looks outward. */
+function pumpkins(scene, { unit, ring }, carved) {
+  const root = new Group(), rnd = stream(carved ? 1031 : 1012), light = new MeshBasicMaterial({ color: 0xffe36e, toneMapped: false }), dark = new MeshBasicMaterial({ color: 0x3a1a06 }), count = 5;
+  root.scale.setScalar(unit);
+  for (let i = 0; i < count; i++) {
+    const w = 0.095 + rnd() * 0.05, squat = 0.72 + rnd() * 0.14, RIBS = 10, geo = new SphereGeometry(1, 40, 20), pos = geo.attributes.position;
+    for (let v = 0; v < pos.count; v++) {
+      const x = pos.getX(v), y = pos.getY(v), z = pos.getZ(v), flat = Math.hypot(x, z), rib = 0.91 + 0.09 * Math.pow(Math.abs(Math.cos((Math.atan2(z, x) * RIBS) / 2)), 0.5);
+      pos.setXYZ(v, x * rib * w, y * (1 - 0.22 * Math.exp(-((flat / 0.35) ** 2))) * squat * w, z * rib * w);
+    }
+    geo.computeVertexNormals();
+    const mid = 0.78 * squat * w, pale = !carved && i === 3, body = new Mesh(geo, new MeshStandardMaterial({ color: pale ? 0xf0e2c2 : [0xd9600f, 0xe2701a, 0xcf560c][i % 3], roughness: 0.6 }));
+    body.position.y = mid;
+    const stalk = new Mesh(new CylinderGeometry(w * 0.09, w * 0.15, w * 0.5, 7), cloth(0x5d6b2a));
+    stalk.position.y = mid * 2 + w * 0.12; stalk.rotation.set((rnd() - 0.5) * 0.5, 0, (rnd() - 0.5) * 0.5);
+    const one = new Group();
+    one.add(body, stalk);
+    if (carved) {
+      // Eyes, a nose and a mouth with teeth, laid onto the round of the pumpkin: each lit from inside, with a dark
+      // edge round it (the same shape a little larger, underneath) so it shows on a pumpkin in full light.
+      const tri = pts => { const s = new Shape(); s.moveTo(...pts[0]); for (const p of pts.slice(1)) s.lineTo(...p); return s; };
+      const grown = (pts, by) => { const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length; return pts.map(([x, y]) => { const d = Math.hypot(x - cx, y - cy) || 1; return [x + ((x - cx) / d) * by, y + ((y - cy) / d) * by]; }); };
+      const up = x => -0.17 - 0.03 * (1 - (x / 0.52) ** 2), low = x => -0.17 - 0.29 * (1 - (x / 0.52) ** 2);
+      const mouth = [
+        ...[-0.52, -0.39, -0.26].map(x => [x, up(x)]), [-0.26, up(-0.26) - 0.09], [-0.12, up(-0.12) - 0.09], [-0.12, up(-0.12)], [0, up(0)], [0.12, up(0.12)], [0.12, up(0.12) - 0.09], [0.26, up(0.26) - 0.09],
+        ...[0.26, 0.39, 0.52].map(x => [x, up(x)]), ...[0.39, 0.26, 0.13, 0.07].map(x => [x, low(x)]), [0.07, low(0.07) + 0.09], [-0.07, low(-0.07) + 0.09], ...[-0.07, -0.13, -0.26, -0.39].map(x => [x, low(x)])
+      ];
+      const holes = [[[-0.46, 0.1], [-0.14, 0.15], [-0.3, 0.4]], [[0.46, 0.1], [0.3, 0.4], [0.14, 0.15]], [[-0.08, -0.05], [0.08, -0.05], [0, 0.09]]];
+      const smile = [...[-0.56, -0.3, 0, 0.3, 0.56].map(x => [x, up(x) + 0.035]), ...[0.44, 0.22, 0, -0.22, -0.44].map(x => [x, low(x) - 0.04])];
+      for (const [shapes, ink, out] of [[[...holes.map(h => tri(grown(h, 0.035))), tri(smile)], dark, 1.012], [[...holes.map(tri), tri(mouth)], light, 1.022]]) {
+        const face = new ShapeGeometry(shapes), at = face.attributes.position;
+        for (let v = 0; v < at.count; v++) {
+          const x = at.getX(v), y = at.getY(v);
+          at.setXYZ(v, x * w * out, mid + y * w * out, Math.sqrt(Math.max(0, 1 - x * x - (y / squat) ** 2)) * w * out);
+        }
+        one.add(new Mesh(face, ink));
+      }
+    }
+    const a = (i + 0.25 + rnd() * 0.5) * ((Math.PI * 2) / count) + 0.5, r = ring[0] + 0.06 + rnd() * (ring[1] - ring[0]) * 0.7;
+    one.position.set(Math.sin(a) * r, 0, Math.cos(a) * r);
+    // The face (and the join of the shape behind it) looks out from the middle, a little to one side.
+    one.rotation.y = a + (rnd() - 0.5) * 0.7;
+    one.traverse(o => { if (o.isMesh && o.material !== light && o.material !== dark) { o.castShadow = true; o.receiveShadow = true; } });
+    root.add(one);
+  }
+  scene.add(root);
+  return { object: root, update() {} };
+}
+
+const AIR = {
+  christmas: [snow], newyear: [fireworks], easter: [eggs], valentines: [hearts], stpatricks: [shamrocks], victoria: [fireworks], canada: [mapleLeaves],
+  thanksgiving: [autumnLeaves, (scene, o) => pumpkins(scene, o, false)], halloween: [bats, (scene, o) => pumpkins(scene, o, true)]
+};
 
 /**
  * Adds what a look puts in the scene. `opts`: unit (scene units to a metre), radius and height (metres: how far out and

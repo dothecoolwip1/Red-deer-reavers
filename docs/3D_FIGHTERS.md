@@ -141,7 +141,17 @@ top, the level a hat band sits at, how wide it is there and how it narrows above
 - **Which day gets what** is the `LOOKS` list at the top of the file: each look has a name (the words on its button)
   and the days it is on. The first look in the list that is on wins. Dates use the visitor's own calendar day.
   Christmas is December 1 to 30; New Year is December 31 and January 1; Easter is the week before Easter Sunday
-  through Easter Monday.
+  through Easter Monday. Seven more (added Dec 25 2026) each run for the week that ends on the day:
+
+  | Day | Worn | Round the fighter |
+  | --- | --- | --- |
+  | Valentine's Day (Feb 14) | heart boppers on springs | hearts floating up |
+  | St. Patrick's Day (Mar 17) | green top hat with a buckle | shamrocks falling |
+  | Victoria Day (Monday before May 25) | gold crown | fireworks |
+  | Canada Day (Jul 1) | red, white and red feather plume | red and white maple leaves falling |
+  | Heritage Day (first Monday of August) | cowboy hat | nothing |
+  | Thanksgiving (second Monday of October) | wreath of autumn leaves | leaves falling, pumpkins on the floor |
+  | Halloween (Oct 31) | witch's hat | bats, carved pumpkins |
 - **Quiet days.** Remembrance Day (November 11) and the National Day for Truth and Reconciliation (September 30) get
   no look, on purpose. The poppy is the Royal Canadian Legion's registered mark and needs its written permission on a
   website, so it is not used.
@@ -158,4 +168,17 @@ top, the level a hat band sits at, how wide it is there and how it narrows above
   of the fighter and bursts a few metres beyond, so they show on a tall phone screen as well as a wide one. The first
   ones are aimed on the second frame, once the page has turned the camera to the fighter. The picture has no
   background of its own, so a spark dims by turning see-through; one drawn dark shows as a black mark on the page.
-- The fighters' homepage gets falling snow in December and confetti at New Year (`.f3d-snow`, `.f3d-confetti`).
+- The fighters' homepage gets falling snow in December and, for a look that has `bits` in the `LOOKS` list, confetti
+  in those colours (`.f3d-snow`, `.f3d-confetti`).
+- **Dark things do not show.** The page behind the picture is nearly black, so the witch's hat and the bats are
+  violet, not black.
+- **Bats** are flat cut-outs that always face the picture. A bat built in the round shows only the edge of its wings
+  from the side, which is where it is mostly seen from.
+- **Falling and floating pieces** (`adrift`) are one shape drawn many times: leaves tumble down, hearts float up. They
+  keep half a metre clear of the fighter, grow out of nothing where they start and shrink to nothing where they end.
+  With reduced motion they hang still, and so do the bats.
+- **Maple leaves** are drawn as the leaf grows on the tree, not as the 11-point leaf of the flag, and the flag is not
+  used. Canadian Heritage asks for a request before the flag or that leaf is used in public, on non-commercial pages
+  too: https://www.canada.ca/en/canadian-heritage/services/commercial-use-symbols-canada.html
+- **Trying looks without reloading (for checking):** in the browser's console, `__fighter3d.festive.wear("halloween")`
+  puts a look on the fighter that is open, and `wear(null)` takes it off.

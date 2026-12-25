@@ -412,9 +412,9 @@ async function main() {
   if (!wanted && home && fighters.length) {
     root.hidden = true;
     home.hidden = false;
-    if (look && (look.id === "christmas" || look.id === "newyear")) {
-      // Snow over the cards too (confetti at New Year). The page's own styles keep it still for anyone who asks for less motion.
-      const party = look.id === "newyear", inks = ["#f6c646", "#7630be", "#e84a24", "#7ad1ff", "#fff6e0"];
+    if (look && (look.id === "christmas" || look.bits)) {
+      // Snow over the cards too (confetti in the look's own colours on other days). The page's own styles keep it still for anyone who asks for less motion.
+      const party = !!look.bits, inks = look.bits || [];
       const flakes = Array.from({ length: 28 }, (_, i) => `<i style="--x:${(i * 37 + 11) % 100}%;--s:${3 + (i * 7) % 5}px;--t:${9 + (i * 5) % 8}s;--d:-${(i * 13) % 17}s;--w:${((i * 29) % 60) - 30}px${party ? `;--c:${inks[i % inks.length]}` : ""}"></i>`).join("");
       home.insertAdjacentHTML("afterbegin", `<div class="f3d-snow${party ? " f3d-confetti" : ""}" aria-hidden="true">${flakes}</div>`);
     }
@@ -530,29 +530,41 @@ async function main() {
   const restPose = bones.map(b => [b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]);
 
   // The holiday look: something to wear, something in the air, and a button to take it off again.
-  const festive = { look, on: false, outfit: null, sky: null };
-  if (look) {
-    model.updateMatrixWorld(true);
-    festive.outfit = dress(model, look, { unit: unitsPerMetre, forward });
-    festive.sky = weather(scene, look, { unit: unitsPerMetre, lite: smallDevice, still: matchMedia("(prefers-reduced-motion: reduce)").matches, camera });
-    const button = $("[data-festive]"), KEY = "reavers-plain-armour";
-    const set = yes => {
-      festive.on = yes;
-      if (festive.outfit) festive.outfit.show(yes);
-      if (festive.sky) festive.sky.show(yes);
-      // The button says what a tap gives you.
-      if (button) button.textContent = yes ? "Plain armour" : look.name;
-    };
-    let plain = false;
-    try { plain = !askedLook && localStorage.getItem(KEY) === look.id; } catch { /* private browsing */ }
-    set(!plain);
-    if (button && (festive.outfit || festive.sky)) {
-      button.hidden = false;
-      button.addEventListener("click", () => {
-        set(!festive.on);
-        try { if (festive.on) localStorage.removeItem(KEY); else localStorage.setItem(KEY, look.id); } catch { /* private browsing */ }
-      });
+  const festive = { look: null, on: false, outfit: null, sky: null };
+  const festiveButton = $("[data-festive]"), PLAIN = "reavers-plain-armour";
+  const showLook = yes => {
+    festive.on = yes;
+    if (festive.outfit) festive.outfit.show(yes);
+    if (festive.sky) festive.sky.show(yes);
+    // The button says what a tap gives you.
+    if (festiveButton && festive.look) festiveButton.textContent = yes ? "Plain armour" : festive.look.name;
+  };
+  /** Puts a look on (by its name in the list, or none to take it off). The fighter stands in its rest pose for the fitting. */
+  festive.wear = next => {
+    if (festive.outfit) festive.outfit.dispose();
+    if (festive.sky) festive.sky.dispose();
+    festive.look = typeof next === "string" ? lookById(next) : next || null;
+    festive.outfit = festive.sky = null;
+    if (festive.look) {
+      for (const [bone, position, quaternion, scale] of restPose) { bone.position.copy(position); bone.quaternion.copy(quaternion); bone.scale.copy(scale); }
+      model.updateMatrixWorld(true);
+      festive.outfit = dress(model, festive.look, { unit: unitsPerMetre, forward });
+      festive.sky = weather(scene, festive.look, { unit: unitsPerMetre, lite: smallDevice, still: matchMedia("(prefers-reduced-motion: reduce)").matches, camera });
     }
+    if (festiveButton) festiveButton.hidden = !(festive.outfit || festive.sky);
+    showLook(true);
+  };
+  if (look) {
+    festive.wear(look);
+    let plain = false;
+    try { plain = !askedLook && localStorage.getItem(PLAIN) === look.id; } catch { /* private browsing */ }
+    showLook(!plain);
+  }
+  if (festiveButton) {
+    festiveButton.addEventListener("click", () => {
+      showLook(!festive.on);
+      try { if (festive.on) localStorage.removeItem(PLAIN); else localStorage.setItem(PLAIN, festive.look.id); } catch { /* private browsing */ }
+    });
   }
 
   const mixer = new AnimationMixer(model);
