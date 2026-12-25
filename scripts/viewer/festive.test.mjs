@@ -17,6 +17,12 @@ assert.equal(id(day(2026, 12, 25)), "christmas");
 assert.equal(id(day(2026, 12, 30)), "christmas");
 assert.equal(id(new Date(2026, 11, 1, 0, 0, 1)), "christmas");
 assert.equal(id(new Date(2026, 11, 30, 23, 59, 59)), "christmas");
+// New Year: the last day of the year and the first of the next, and no longer.
+assert.equal(id(day(2026, 12, 31)), "newyear");
+assert.equal(id(new Date(2026, 11, 31, 0, 0, 1)), "newyear");
+assert.equal(id(day(2027, 1, 1)), "newyear");
+assert.equal(id(new Date(2027, 0, 1, 23, 59, 59)), "newyear");
+assert.equal(id(day(2027, 1, 2)), null);
 
 // Easter: the week before Easter Sunday through Easter Monday (2027: March 28).
 assert.equal(id(day(2027, 3, 20)), null);

@@ -412,10 +412,11 @@ async function main() {
   if (!wanted && home && fighters.length) {
     root.hidden = true;
     home.hidden = false;
-    if (look && look.id === "christmas") {
-      // Snow over the cards too. The page's own styles keep it still for anyone who asks for less motion.
-      const flakes = Array.from({ length: 28 }, (_, i) => `<i style="--x:${(i * 37 + 11) % 100}%;--s:${3 + (i * 7) % 5}px;--t:${9 + (i * 5) % 8}s;--d:-${(i * 13) % 17}s;--w:${((i * 29) % 60) - 30}px"></i>`).join("");
-      home.insertAdjacentHTML("afterbegin", `<div class="f3d-snow" aria-hidden="true">${flakes}</div>`);
+    if (look && (look.id === "christmas" || look.id === "newyear")) {
+      // Snow over the cards too (confetti at New Year). The page's own styles keep it still for anyone who asks for less motion.
+      const party = look.id === "newyear", inks = ["#f6c646", "#7630be", "#e84a24", "#7ad1ff", "#fff6e0"];
+      const flakes = Array.from({ length: 28 }, (_, i) => `<i style="--x:${(i * 37 + 11) % 100}%;--s:${3 + (i * 7) % 5}px;--t:${9 + (i * 5) % 8}s;--d:-${(i * 13) % 17}s;--w:${((i * 29) % 60) - 30}px${party ? `;--c:${inks[i % inks.length]}` : ""}"></i>`).join("");
+      home.insertAdjacentHTML("afterbegin", `<div class="f3d-snow${party ? " f3d-confetti" : ""}" aria-hidden="true">${flakes}</div>`);
     }
     home.querySelector("[data-f3d-list]").innerHTML = fighters.map(f => `<li><a class="f3d-card" href="/3d?f=${encodeURIComponent(f.id)}${keepLook}">` +
       (f.poster ? `<img src="${escapeHtml(f.poster)}" alt="" width="480" height="640" loading="lazy" decoding="async">` : `<span class="f3d-card-blank" aria-hidden="true"></span>`) +

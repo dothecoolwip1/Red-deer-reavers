@@ -1,12 +1,12 @@
 // Holiday looks for the 3D fighters: something to wear and something in the air, switched on by the date. A Santa hat and
-// snow through December, bunny ears and whiskers over Easter. Everything here is built in code (no model files, nothing
+// snow through December, a party hat and fireworks at New Year, bunny ears and whiskers over Easter. Everything here is built in code (no model files, nothing
 // to download) and fitted to each fighter's own helmet, which is measured when the fighter is dressed.
 //
 // `lookFor(date)` says which look is on, `dress(model, look, …)` puts it on a fighter and `weather(scene, look, …)` adds
 // what falls from the sky or lies on the floor. Each returns `{ update(dt), show(on), dispose() }`.
 import {
-  BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, Group, IcosahedronGeometry, LatheGeometry, Matrix4,
-  Mesh, MeshBasicMaterial, MeshStandardMaterial, Points, PointsMaterial, Quaternion, SphereGeometry, TorusGeometry, Vector2, Vector3
+  AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, Group, IcosahedronGeometry, LatheGeometry, Matrix4,
+  Mesh, MeshBasicMaterial, MeshStandardMaterial, Points, PointsMaterial, Quaternion, RepeatWrapping, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector2, Vector3
 } from "three";
 
 // ---------- The calendar ----------
@@ -26,6 +26,7 @@ export function easterSunday(y) {
 // (September 30) are left out on purpose: the fighters stay as they are on those days.
 export const LOOKS = [
   { id: "christmas", name: "Santa hat and snow", days: y => [[on(y, 12, 1), on(y, 12, 30)]] },
+  { id: "newyear", name: "Party hat and fireworks", days: y => [[on(y, 1, 1), on(y, 1, 1)], [on(y, 12, 31), on(y, 12, 31)]] },
   { id: "easter", name: "Bunny ears and whiskers", days: y => { const e = easterSunday(y); return [[plus(e, -7), plus(e, 1)]]; } }
 ];
 export const lookById = id => LOOKS.find(l => l.id === id) || null;
@@ -310,7 +311,58 @@ function bunny(fit, tailOn) {
   return { object: g, extra: tail, update(dt) { for (const p of parts) p(dt); } };
 }
 
-const WEAR = { christmas: santaHat, easter: bunny };
+/** Foil with bright stripes that go round and up, for a party hat. It joins up with itself round the hat. */
+function stripedFoil() {
+  const W = 256, H = 256, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"), img = x.createImageData(W, H), d = img.data;
+  const inks = [[246, 198, 70], [118, 48, 190], [246, 198, 70], [232, 74, 36]];
+  for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+    const s = ((px / W) * 4 + (py / H) * 3) % 4, k = Math.floor(s), e = s - k, ink = e < 0.07 || e > 0.93 ? [255, 246, 224] : inks[k], i = (py * W + px) * 4;
+    d[i] = ink[0]; d[i + 1] = ink[1]; d[i + 2] = ink[2]; d[i + 3] = 255;
+  }
+  x.putImageData(img, 0, 0);
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace; t.wrapS = RepeatWrapping;
+  return t;
+}
+
+/** A striped cone perched on the dome of the helmet, a tinsel frill round its rim and a spray of tinsel out of the top. */
+function partyHat(fit) {
+  const g = new Group(), WIDE = 0.64, TALL = 0.25, CLEAR = 0.06;
+  g.position.set(fit.cx, fit.band, fit.cz);
+  g.scale.set(fit.rx / fit.r, 1, fit.rz / fit.r);
+  // Its rim sits a little below where the helmet has narrowed to the width of the hat (so it is pressed on, not balanced
+  // on top), or on the very top of a helmet that never narrows that far.
+  let at = fit.dome.findIndex(v => v + CLEAR <= WIDE);
+  if (at < 0) at = fit.dome.length;
+  const y0 = Math.max(0, at * 0.01 - 0.02), top = y0 + TALL, pts = [];
+  const helmet = y => { const j = Math.max(0, Math.floor(y / 0.01)); return j < fit.dome.length ? Math.max(fit.dome[j], fit.dome[Math.min(j + 1, fit.dome.length - 1)]) + CLEAR : 0; };
+  for (let y = y0 - 0.008; y < top + 1e-6; y += 0.0125) pts.push(new Vector2(Math.max(WIDE * (1 - (Math.max(y, y0) - y0) / TALL), helmet(y), 0.03) * fit.r, y));
+  pts.push(new Vector2(0.0005, top + 0.003));
+  const foil = new MeshStandardMaterial({ map: stripedFoil(), roughness: 0.36, metalness: 0.45 });
+  const tinsel = [new MeshStandardMaterial({ color: 0xe9edf2, roughness: 0.3, metalness: 0.85 }), new MeshStandardMaterial({ color: 0xf6c646, roughness: 0.3, metalness: 0.85 })];
+  const frill = new Mesh(fluff(new TorusGeometry(pts[0].x + 0.004, 0.013, 10, 44).rotateX(Math.PI / 2), 0.009, 17), tinsel[0]);
+  frill.position.y = y0 - 0.004;
+  // A floor inside the rim, so that from below the hat is not seen to be hollow round a narrow helmet.
+  const floor = new Mesh(new CircleGeometry(pts[0].x, 36).rotateX(Math.PI / 2), cloth(0x8a6a1c));
+  floor.position.y = y0 - 0.006;
+  g.add(new Mesh(new LatheGeometry(pts, 36), foil), frill, floor);
+  // The spray: thin strands fanning out of the point, which nod when the head moves.
+  const spray = new Group(), rnd = stream(1231);
+  spray.position.y = top - 0.004;
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2 + rnd() * 0.3, out = 0.35 + rnd() * 0.75, len = 0.06 + rnd() * 0.045;
+    const way = new Vector3(Math.cos(a) * out, 1, Math.sin(a) * out).normalize(), strand = new Mesh(new CylinderGeometry(0.0022, 0.0028, len, 5), tinsel[i % 2]);
+    strand.position.copy(way).multiplyScalar(len / 2);
+    strand.quaternion.setFromUnitVectors(UP, way);
+    spray.add(strand);
+  }
+  g.add(spray);
+  const sway = swing(spray, { stiff: 16, damp: 0.14, give: 0.1, most: 0.6 });
+  return { object: g, update(dt) { sway.update(dt); spray.rotation.set(-sway.lag.y, 0, sway.lag.x); } };
+}
+
+const WEAR = { christmas: santaHat, newyear: partyHat, easter: bunny };
 
 /**
  * Puts a look on a fighter. Call it while the fighter stands in its rest pose; `forward` is the way it faces and `unit`
@@ -424,7 +476,89 @@ function eggs(scene, { unit, ring }) {
   return { object: root, update() {} };
 }
 
-const AIR = { christmas: [snow], easter: [eggs] };
+/**
+ * Fireworks: rockets go up behind the fighter and burst there. Each is aimed at a place in the picture as it is being
+ * looked at (to one side of the fighter, a few metres beyond), so they show on a tall phone screen as well as a wide
+ * one, and the fighter stays in clear view. One set of points does it all. A spark dims by becoming see-through, not
+ * by going dark: the picture has no background of its own, and a dark spark would show as a black mark on the page.
+ */
+function fireworks(scene, { unit, radius, height, lite, still, camera }) {
+  const root = new Group(), rnd = stream(3112), lens = 1 / Math.tan(((camera ? camera.fov : 32) * Math.PI) / 360);
+  root.scale.setScalar(unit);
+  // Each spark is drawn three times, the second and third a moment behind the first, so it leaves a short streak.
+  const SHELLS = lite ? 5 : 7, SPARKS = lite ? 64 : 120, STREAK = 3, TAIL = 8, EACH = SPARKS * STREAK + TAIL, N = SHELLS * EACH;
+  const at = new Float32Array(N * 3), tint = new Float32Array(N * 4), geo = new BufferGeometry();
+  geo.setAttribute("position", new BufferAttribute(at, 3));
+  geo.setAttribute("color", new BufferAttribute(tint, 4));
+  const sparks = new Points(geo, new PointsMaterial({ map: softDot(), size: 0.04 * lens * unit, sizeAttenuation: true, transparent: true, depthWrite: false, vertexColors: true, blending: AdditiveBlending, toneMapped: false }));
+  sparks.frustumCulled = false;
+  root.add(sparks);
+  scene.add(root);
+  const INKS = [0xffd27a, 0xff5a3c, 0x7ad1ff, 0xb98cff, 0x8dffb0, 0xffffff, 0xff8fd0].map(c => new Color(c)), GOLD = new Color(0xffc978);
+  const eye = new Vector3(), spot = new Vector3();
+  let side = 1;
+  const load = (s, wait) => {
+    const a = rnd() * Math.PI * 2, r = radius * (0.7 + rnd() * 0.7);
+    s.x = Math.cos(a) * r; s.z = Math.sin(a) * r; s.top = height * (0.6 + rnd() * 0.3);
+    if (camera) {
+      // A place in the picture, left and right by turns and clear of the fighter in the middle of it (who is about as
+      // wide as half the picture is high), then out along that line of sight to beyond the fighter.
+      camera.updateMatrixWorld();
+      camera.getWorldPosition(eye);
+      side = -side;
+      spot.set(side * Math.min(0.92, (0.5 + rnd() * 0.5) / (camera.aspect || 1)), 0.05 + rnd() * 0.7, 0.5).unproject(camera).sub(eye).normalize();
+      spot.multiplyScalar(eye.length() + (1.2 + rnd() * 2.6) * unit).add(eye);
+      s.x = spot.x / unit; s.z = spot.z / unit; s.top = Math.max(1.35 + rnd() * 0.4, spot.y / unit);
+    }
+    s.rise = 0.7 + rnd() * 0.35; s.life = 1.5 + rnd() * 0.7; s.size = 0.5 + rnd() * 0.35; s.age = -wait;
+    s.ink = INKS[Math.floor(rnd() * INKS.length)]; s.ink2 = rnd() < 0.4 ? INKS[Math.floor(rnd() * INKS.length)] : s.ink;
+    for (let i = 0; i < SPARKS; i++) {
+      const u = rnd() * 2 - 1, th = rnd() * Math.PI * 2, q = Math.sqrt(1 - u * u), reach = 0.78 + rnd() * 0.3;
+      s.dirs[i * 3] = q * Math.cos(th) * reach; s.dirs[i * 3 + 1] = u * reach; s.dirs[i * 3 + 2] = q * Math.sin(th) * reach;
+    }
+  };
+  const shells = Array.from({ length: SHELLS }, () => ({ dirs: new Float32Array(SPARKS * 3), age: -1, rise: 1, life: 1 }));
+  const put = (i, x, y, z, ink, b) => { at[i * 3] = x; at[i * 3 + 1] = y; at[i * 3 + 2] = z; tint[i * 4] = ink.r; tint[i * 4 + 1] = ink.g; tint[i * 4 + 2] = ink.b; tint[i * 4 + 3] = b; };
+  const hide = i => { tint[i * 4 + 3] = 0; };
+  const draw = () => {
+    shells.forEach((s, n) => {
+      const first = n * EACH, t = s.age, tau = t - s.rise;
+      // The rocket on its way up: a bright head and a tail that fades.
+      for (let i = 0; i < TAIL; i++) {
+        const u = (t - i * 0.035) / s.rise;
+        if (t < 0 || t >= s.rise || u < 0) hide(first + SPARKS * STREAK + i);
+        else put(first + SPARKS * STREAK + i, s.x, 0.15 + (s.top - 0.15) * (1 - (1 - u) * (1 - u)), s.z, GOLD, (1 - i / TAIL) * 0.7);
+      }
+      // The burst: out fast, slowing in the air, then sinking and twinkling as it dies.
+      for (let i = 0; i < SPARKS; i++) for (let k = 0; k < STREAK; k++) {
+        const j = first + i * STREAK + k, was = tau - k * 0.04;
+        if (tau < 0 || tau > s.life || was < 0) { hide(j); continue; }
+        const out = s.size * (1 - Math.exp(-3.2 * was)), fade = Math.min(1, (1 - tau / s.life) * 1.8), twinkle = tau > s.life * 0.45 ? 0.6 + 0.4 * Math.sin(tau * 38 + i * 1.7) : 1;
+        put(j, s.x + s.dirs[i * 3] * out, s.top + s.dirs[i * 3 + 1] * out - 0.16 * was * was, s.z + s.dirs[i * 3 + 2] * out, i % 3 === 0 ? s.ink2 : s.ink, fade * twinkle * (1 - k * 0.3));
+      }
+    });
+    geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
+  };
+  let steps = 0;
+  return {
+    object: root,
+    update(dt) {
+      if (steps < 2) {
+        // The first rockets are aimed on the second step, not when the look is put on: only by then has the page given
+        // the picture its shape and turned the camera to look at the fighter.
+        if (++steps < 2) return;
+        shells.forEach((s, n) => load(s, n * 0.45 + rnd() * 0.3));
+        // Where nothing is to move, three bursts hang in the sky.
+        if (still) { shells.forEach((s, n) => { s.age = n < 3 ? s.rise + s.life * 0.28 : -1; }); draw(); }
+      }
+      if (still) return;
+      for (const s of shells) { s.age += dt; if (s.age > s.rise + s.life) load(s, 0.1 + rnd() * 0.8); }
+      draw();
+    }
+  };
+}
+
+const AIR = { christmas: [snow], newyear: [fireworks], easter: [eggs] };
 
 /**
  * Adds what a look puts in the scene. `opts`: unit (scene units to a metre), radius and height (metres: how far out and

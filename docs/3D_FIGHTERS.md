@@ -133,14 +133,15 @@ triangles at 30 moments of every move (24 weapon and shield pairs, both fighters
 
 ## Holiday looks (Dec 24 2026)
 
-On some days the fighters dress up: a Santa hat and falling snow through December, bunny ears, whiskers, a cotton tail
-and painted eggs over Easter. It is all in `scripts/viewer/festive.src.js` and nothing is downloaded for it: the hats,
+On some days the fighters dress up: a Santa hat and falling snow through December, a party hat and fireworks at New
+Year (added Dec 25 2026), bunny ears, whiskers, a cotton tail and painted eggs over Easter. It is all in `scripts/viewer/festive.src.js` and nothing is downloaded for it: the hats,
 ears and eggs are built in code and fitted to each fighter's own helmet, which is measured when the fighter loads (its
 top, the level a hat band sits at, how wide it is there and how it narrows above). A new fighter needs nothing done.
 
 - **Which day gets what** is the `LOOKS` list at the top of the file: each look has a name (the words on its button)
   and the days it is on. The first look in the list that is on wins. Dates use the visitor's own calendar day.
-  Christmas is December 1 to 30; Easter is the week before Easter Sunday through Easter Monday.
+  Christmas is December 1 to 30; New Year is December 31 and January 1; Easter is the week before Easter Sunday
+  through Easter Monday.
 - **Quiet days.** Remembrance Day (November 11) and the National Day for Truth and Reconciliation (September 30) get
   no look, on purpose. The poppy is the Royal Canadian Legion's registered mark and needs its written permission on a
   website, so it is not used.
@@ -151,4 +152,10 @@ top, the level a hat band sits at, how wide it is there and how it narrows above
   the floor to `AIR`. Things that sit on the head are built in metres from the head bone (x to the fighter's left, y
   up, z forward) using the measurements in `fit`. Run `node scripts/viewer/festive.test.mjs` (the calendar), then look
   at both fighters from the front, the side and behind, and through a few moves.
-- Visitors who ask their device for less motion get the hat and the snowy floor but no falling snow.
+- Visitors who ask their device for less motion get the hat and the snowy floor but no falling snow, and at New Year
+  three bursts that hang still in the sky.
+- **Fireworks** are aimed at the picture, not at the floor plan: each rocket picks a place on the screen to one side
+  of the fighter and bursts a few metres beyond, so they show on a tall phone screen as well as a wide one. The first
+  ones are aimed on the second frame, once the page has turned the camera to the fighter. The picture has no
+  background of its own, so a spark dims by turning see-through; one drawn dark shows as a black mark on the page.
+- The fighters' homepage gets falling snow in December and confetti at New Year (`.f3d-snow`, `.f3d-confetti`).
