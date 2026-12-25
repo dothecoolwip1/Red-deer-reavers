@@ -287,6 +287,9 @@ export async function createDuellist(gltf, opts) {
   const idle = clips.find(c => c.name === opts.idle) || clips.find(c => /idle/i.test(c.name)) || clips[0];
   if (idle) fighter.play(idle, false);
   me.blocks = !!rim;
+  const small = !!(opts.kit.left && opts.kit.left.kind === "buckler");
+  /** The middle of the chest. */
+  me.chest = () => wp(B.spine2);
   me.settle = dt => {
     core.rotation.set(me.lean * 0.3, hs * (stance.yaw + me.hips * 0.3), 0);
     const base = stance.crouch * opts.metres + me.dip;
@@ -705,6 +708,15 @@ export async function createDuellist(gltf, opts) {
       const want = clamp(most + 0.07 * k, 0, 0.26 * k);
       me.aside = me.aside === undefined ? want : me.aside + (want - me.aside) * (1 - Math.exp(-dt / 0.08));
       if (me.aside > 0.002) shiftShield(F.r.clone().multiplyScalar(-me.aside));
+    }
+
+    // A buckler is held out at arm's length, but never past half way to the other fighter less a hand's breadth: as the
+    // two close it is drawn back toward the chest, so the two bucklers do not stand in one another or in the other body.
+    if (small && rim && slotS.object && o) {
+      const mid = wp(B.spine2).lerp(me.from(o, o.chest()), 0.5);
+      const want = clamp(me.shieldPoint(rim.centre).sub(mid).dot(F.f) + 0.12 * k, 0, 0.4 * k);
+      me.drawn = me.drawn === undefined ? want : me.drawn + (want - me.drawn) * (1 - Math.exp(-dt / 0.1));
+      if (me.drawn > 0.002) shiftShield(F.f.clone().multiplyScalar(-me.drawn));
     }
 
     // The shield arm: across to meet a blow that will be blocked, or out of the way of one that will land.

@@ -221,6 +221,11 @@ do it after the blow has landed or missed, as the blade comes away or home (seve
 fighter 2 to 4 cm too close). In one, Keston's forehand to the body, his weapon arm grazes the edge of his own shield
 for three hundredths of a second in the wind-up. No shield or arm enters the other fighter in any kind.
 
+Sword and buckler (Dec 24 2026) uses the same swing. A buckler is held out at arm's length, so two fighters at
+fighting distance had their bucklers standing in one another: it is now drawn back toward the chest as the two close
+(`me.drawn`: never past half way to the other fighter, less 12 cm). Measured the same way: 10 of 100 kinds brush
+something for a moment (mostly misses), and no buckler or arm enters the other fighter.
+
 Sources read for this: "A Closed Form for Sword and Heater" (Cariadoc's Miscellany) and the College of St Ursula's
 sword and shield notes (the snap, the offside blow thrown in front of the body, "the arm places the shot; the hip and
 body power it", lowering the shield as an offside leg shot comes over); for how games do it, the BetterCombat mod

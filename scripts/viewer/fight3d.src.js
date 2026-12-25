@@ -339,7 +339,7 @@ async function main() {
 
   // ---------- The choices on the page ----------
   // Categories whose fighting is finished. A link can still open any category (c=).
-  const READY = ["sword_shield"];
+  const READY = ["sword_shield", "buckler"];
   const fightBtn = $("[data-fight]");
   const paint = () => {
     $("[data-categories]").innerHTML = [...new Set([...READY, choice.category])].map(c => `<button type="button" class="chip-btn" data-category="${c}" aria-pressed="${c === choice.category}">${escapeHtml(CATEGORIES[c].name)}</button>`).join("");
