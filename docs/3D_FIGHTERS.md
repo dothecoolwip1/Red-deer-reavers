@@ -178,3 +178,51 @@ choice).
 - Holiday looks apply here too (and `?look=`), unless the visitor chose "Plain armour" on a fighter's page.
 - Reprimands: only a dropped weapon is simulated. A fall and stepping out of the list are in the regulations and in
   `describe()`, and wait until the fighters can show them.
+
+### How a blow is swung (Dec 24 2026)
+
+Garrett's note on the first preview: swings "go behind the back, through the person". Counted over all 100 kinds of
+blow (5 targets, forehand and backhand, 5 outcomes, both fighters), 78 passed through something. The cause was not one
+bad pose. The blade was wound back by turning the landing pose round a fixed line with no regard for the body, and it
+came home by blending joint angles, which took it through the fighter's own shield.
+
+A one-handed sword beside a shield is now thrown the way the sword-and-heater manuals teach it:
+
+- Between blows the sword stands cocked by the helmet, fist beside the cheek, blade up and back (`READY`).
+- A forehand goes out round the weapon side, the fist first and the blade whipping round after it. A backhand is thrown
+  in front of the face and over the top of the fighter's own shield, which drops to let it over (`BLOWS.one`, `lower`).
+- The hips start a moment before the arm; a low blow crouches into it (`trunk()` in `update`).
+- A blow that is stopped comes back the way it went. One that misses or skids off swings on, then comes back the same
+  road (`strike()`).
+- The shield does not swing with the body. It is carried over to its own side so its edge stands clear of the weapon
+  shoulder, and it stays off the fighter's own legs and helmet (`aside`, `clearShield()`).
+- Every frame the blade is steered round the fighter's own helmet, trunk, legs, shield arm and shield, and round the
+  other fighter until it lands (`fouls()`, `steer()`); the fist keeps its distance from the body (`keepOff()`).
+- A blow that misses is thrown from proper range at where the other fighter stood; they slip back out of it.
+- A fighter caught by a clean blow has carried the shield across to the wrong side, or lifted it too high for a blow
+  to the leg behind it.
+
+Two-handed weapons (longsword, polearm) still use the older wind-up (`cock`, `arc`) with the new steering and way home.
+They are not finished: check them the same way before adding them to `READY` in `fight3d.src.js`.
+
+How to check, after any change to a blow. A landing pose that looks right says nothing about the swing, so check the
+whole motion:
+
+1. Step the page's clock (`window.__fight3d.frame(dt, false)`) through every kind of blow with
+   `window.__fight3d.bout.blow({ by, zone, flank, outcome, hands: 2, points: 1 }, landsAt)`.
+2. At every step test the blade (fist to tip) against the fighter's own helmet, trunk, legs and shield arm as rounded
+   rods, against the triangles of the fighter's own shield (blade, hand and both arm bones), and against the other
+   fighter before and after the landing. Test both shields and the weapon arm against the other fighter too.
+3. Film each kind from the front, the side and above, a frame every few hundredths of a second, at a size where a
+   hand is a hand, and look at all of them.
+
+State on Dec 24 2026: 12 of 100 kinds still brush something, by 2 to 4 cm or for under a tenth of a second. Eleven
+do it after the blow has landed or missed, as the blade comes away or home (seven are misses that pass the other
+fighter 2 to 4 cm too close). In one, Keston's forehand to the body, his weapon arm grazes the edge of his own shield
+for three hundredths of a second in the wind-up. No shield or arm enters the other fighter in any kind.
+
+Sources read for this: "A Closed Form for Sword and Heater" (Cariadoc's Miscellany) and the College of St Ursula's
+sword and shield notes (the snap, the offside blow thrown in front of the body, "the arm places the shot; the hip and
+body power it", lowering the shield as an offside leg shot comes over); for how games do it, the BetterCombat mod
+(attacks as an angle and a wind-up fraction) and write-ups on laying inverse kinematics over a base swing so the blow
+reaches its target with the shoulders still attached.
