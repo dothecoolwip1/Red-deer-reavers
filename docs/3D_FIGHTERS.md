@@ -202,8 +202,31 @@ A one-handed sword beside a shield is now thrown the way the sword-and-heater ma
 - A fighter caught by a clean blow has carried the shield across to the wrong side, or lifted it too high for a blow
   to the leg behind it.
 
-Two-handed weapons (longsword, polearm) still use the older wind-up (`cock`, `arc`) with the new steering and way home.
-They are not finished: check them the same way before adding them to `READY` in `fight3d.src.js`.
+Two-handed weapons (Dec 25 2026) are thrown the same way, from guards of their own (`BLOWS.blade`, `BLOWS.polearm`):
+
+- **Longsword**: the hands start by the weapon shoulder for a forehand and by the other shoulder for a backhand, blade
+  up and back, and the cut comes down from there. The blow lands with the end of the blade. The feet go to where the
+  blow has all its room (`far`, `wide` in `solve()`); only where the other fighter stands closer than that does it land
+  nearer the middle of the blade, so the fists are never drawn back into the body.
+- **A one-handed strike** with the longsword (duel rule 2.1.4, 1 point anywhere; `plan.hands === 1`): the other hand
+  leaves the grip as the sword is thrown, is held in by the chest (down by the hip for a backhand), and takes the grip
+  again as the sword comes home (`one` in `update`).
+- **Polearm**: carried at port arms between blows (`READY.polearm`: across the body, head up past the weapon shoulder,
+  butt outside the leading hip). It is placed by its other hand (`hand` in `BLOWS.polearm` is where that hand ends up),
+  and turns the short way round, the head round one side and the butt round the other. The butt is kept out of the
+  fighter's own helmet, trunk and thighs like the blade is (`buttIn()`), and a blow that misses turns on less far.
+- A polearm parries with the shaft between the two hands, its head kept up, or laid level over the helmet (`parry()`).
+  A sword parries with the blade.
+- A stopped blow springs back off what it hit, but not into the fighter's own body (`away`).
+
+Checked the same way, with the butt of the polearm, both arms against the helmet and the two forearms against each
+other added to the tests. State on Dec 25 2026: longsword 7 of 80 kinds brush something
+(25 before), polearm 6 of 80 (76 before), a one-handed longsword 5 of 80, all by 2 to 7 cm or for a moment. What is
+left is nearly all Kolby, whose arms are short: her leading arm passes 4 to 6 cm inside the test's rounded helmet on a
+backhand to the head, her fist comes within a few cm of her own body on low backhands, and the butt of her polearm
+brushes her thigh as one missed blow comes home. Nothing enters the other fighter by more than 4 cm, and that only for
+a moment after a blow has landed or missed. On the same code sword and shield measured 14 of 100 and sword and buckler
+12 of 100: the count moves by one or two from run to run, as each blow starts from where the last one ended.
 
 How to check, after any change to a blow. A landing pose that looks right says nothing about the swing, so check the
 whole motion:

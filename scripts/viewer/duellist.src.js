@@ -68,24 +68,32 @@ const TEMPO = {
 // round the weapon side. A backhand is thrown in front of the face and comes over the top of the fighter's own shield,
 // which drops `lower` (of a 1.8 m fighter's metres) to let it over.
 //
-// Two-handed weapons still use the older form: `cock` is where the fist is drawn back to (arm lengths from the weapon
-// shoulder) and `arc` how far the blade swings round, in degrees.
+// Two-handed weapons are thrown from the shoulder guards the same way: the hands by the weapon shoulder for a forehand,
+// by the other shoulder for a backhand, the weapon up and back over that shoulder.
+//
+// A polearm is long behind the leading fist as well, and its butt has to go somewhere that is not the fighter. So a blow
+// is placed by its other hand: `hand` is where that hand ends up as the blow lands, as [to the weapon side, up] in metres
+// on a 1.8 m fighter from the middle of the chest at shoulder height. A forehand brings the head round the weapon side
+// and the butt round the other, to beside the leading hip; a backhand the other way, the butt to the weapon-side ribs,
+// above the rear thigh. Between blows it is carried across the body, head up by the weapon shoulder, butt outside the
+// leading hip.
 const BLOWS = {
   one: {
     fore: { high: { at: [0.25, -0.02, -0.06], point: [0.35, 0.62, -0.7], hand: [0.05, 0.22, 1], fall: [-0.55, -0.75, 0.35] }, mid: { at: [0.29, -0.1, -0.08], point: [0.5, 0.5, -0.7], hand: [0.2, -0.1, 1], fall: [-0.9, -0.2, 0.35] }, low: { at: [0.29, -0.1, -0.08], point: [0.5, 0.55, -0.67], hand: [0.3, -0.6, 0.75], fall: [-0.7, -0.6, 0.35] } },
     back: { high: { at: [-0.02, 0.02, 0.21], point: [-0.6, 0.75, -0.28], hand: [-0.1, 0.32, 1], fall: [0.55, -0.75, 0.35], lower: 0.1 }, mid: { at: [-0.02, 0, 0.21], point: [-0.62, 0.74, -0.25], hand: [-0.12, 0.25, 1], fall: [0.7, -0.6, 0.35], lower: 0.18 }, low: { at: [-0.02, 0, 0.21], point: [-0.62, 0.74, -0.25], hand: [-0.05, 0.02, 1], fall: [0.7, -0.6, 0.35], lower: 0.25 } }
   },
   blade: {
-    fore: { high: { cock: [0.15, 0.45, -0.05], hand: [-0.25, 0.15, 0.95], fall: [-0.55, -0.75, 0.35], arc: 125 }, mid: { cock: [0.35, 0.1, -0.05], hand: [-0.2, -0.1, 0.95], fall: [-0.9, -0.2, 0.35], arc: 115 }, low: { cock: [0.3, 0.25, -0.05], hand: [-0.1, -0.75, 0.6], fall: [-0.7, -0.6, 0.35], arc: 120 } },
-    back: { high: { cock: [-0.65, 0.45, 0.15], hand: [-0.4, 0.15, 0.95], fall: [0.55, -0.75, 0.35], arc: 125 }, mid: { cock: [-0.75, 0.1, 0.2], hand: [-0.45, -0.1, 0.95], fall: [0.9, -0.2, 0.35], arc: 115 }, low: { cock: [-0.7, 0.25, 0.2], hand: [-0.4, -0.75, 0.6], fall: [0.7, -0.6, 0.35], arc: 120 } }
+    fore: { high: { at: [0.2, -0.16, 0.06], point: [0.3, 0.82, -0.48], hand: [-0.25, 0.15, 0.95], fall: [-0.55, -0.75, 0.35] }, mid: { at: [0.22, -0.18, 0.04], point: [0.45, 0.74, -0.5], hand: [-0.2, -0.1, 0.95], fall: [-0.9, -0.2, 0.35] }, low: { at: [0.22, -0.18, 0.04], point: [0.45, 0.74, -0.5], hand: [-0.1, -0.62, 0.75], fall: [-0.7, -0.6, 0.35] } },
+    back: { high: { at: [-0.18, -0.14, 0.14], point: [-0.35, 0.82, -0.45], hand: [-0.22, -0.12, 0.95], fall: [0.55, -0.75, 0.35] }, mid: { at: [-0.2, -0.16, 0.14], point: [-0.5, 0.74, -0.45], hand: [-0.45, -0.1, 0.95], fall: [0.9, -0.2, 0.35] }, low: { at: [-0.2, -0.16, 0.14], point: [-0.5, 0.74, -0.45], hand: [-0.3, -0.62, 0.78], fall: [0.7, -0.6, 0.35] } }
   },
   polearm: {
-    fore: { high: { cock: [0.1, 0.4, -0.15], hand: [-0.2, 0.05, 0.9], fall: [-0.45, -0.8, 0.35], arc: 105 }, mid: { cock: [0.3, 0.15, -0.15], hand: [-0.15, -0.15, 0.9], fall: [-0.9, -0.2, 0.35], arc: 95 }, low: { cock: [0.25, 0.25, -0.15], hand: [-0.1, -0.7, 0.6], fall: [-0.7, -0.6, 0.35], arc: 100 } },
-    back: { high: { cock: [-0.6, 0.4, 0.1], hand: [-0.4, 0.05, 0.9], fall: [0.45, -0.8, 0.35], arc: 105 }, mid: { cock: [-0.7, 0.15, 0.15], hand: [-0.45, -0.15, 0.9], fall: [0.9, -0.2, 0.35], arc: 95 }, low: { cock: [-0.65, 0.25, 0.15], hand: [-0.4, -0.7, 0.6], fall: [0.7, -0.6, 0.35], arc: 100 } }
+    fore: { high: { at: [0.24, -0.2, 0.02], point: [0.55, 0.6, -0.58], hand: [-0.2, -0.3], fall: [-0.45, -0.8, 0.35] }, mid: { at: [0.24, -0.22, 0.02], point: [0.7, 0.45, -0.55], hand: [-0.2, -0.3], fall: [-0.9, -0.2, 0.35] }, low: { at: [0.24, -0.2, 0.02], point: [0.6, 0.6, -0.53], hand: [-0.2, -0.18], fall: [-0.7, -0.6, 0.35] } },
+    back: { high: { at: [-0.16, -0.2, 0.14], point: [-0.5, 0.65, -0.57], hand: [0.24, -0.24], fall: [0.45, -0.8, 0.35] }, mid: { at: [-0.16, -0.22, 0.14], point: [-0.68, 0.48, -0.55], hand: [0.24, -0.3], fall: [0.9, -0.2, 0.35] }, low: { at: [-0.16, -0.2, 0.14], point: [-0.55, 0.62, -0.56], hand: [0.24, -0.18], fall: [0.7, -0.6, 0.35] } }
   }
 };
-// The one-handed sword at the ready: cocked over the weapon shoulder, the fist by the cheek, the blade up and back.
-const READY = { one: { at: [0.25, -0.1, 0], point: [0.3, 0.8, -0.52] } };
+// At the ready. The one-handed sword: cocked over the weapon shoulder, the fist by the cheek, the blade up and back. The
+// polearm: carried across the body, the leading fist in front of the weapon-side chest, the head up past that shoulder.
+const READY = { one: { at: [0.25, -0.1, 0], point: [0.3, 0.8, -0.52] }, polearm: { at: [0.2, -0.34, 0.26], point: [0.7, 0.68, -0.05] } };
 const LEVEL = { head: "high", torso: "mid", arms: "mid", hands: "mid", legs: "low", neck: "high", knee: "low", groin: "low", foot: "low", thrust: "mid" };
 // The fighting stance: how far the body is turned (the weapon shoulder back), where the feet stand as [forward, to the
 // shield side] in leg lengths, and how far the knees are bent (of the fighter's height).
@@ -248,6 +256,10 @@ export async function createDuellist(gltf, opts) {
   await attach(state, "left", opts.kit.left || null);
   me.tip = slotW.box ? slotW.box.max.y : 0.8;
   const two = () => tools.two;
+  // A polearm reaches back past the leading fist: its other hand holds it `handsAt` along (minus), and the butt ends at
+  // `butt`. A sword's pommel is in the other hand, so it has no butt to look after.
+  const handsAt = two() ? two().gap : 0, butt = slotW.box ? slotW.box.min.y : 0, shaft = !!two() && butt < handsAt - 0.12;
+  const span = wp(lead.upper).distanceTo(wp(off.upper));
   // The shield's rim, measured on the shield itself: eight places round it, each a little in from the edge, and its middle.
   let rim = null;
   if (slotS.object && slotS.outline) {
@@ -456,7 +468,9 @@ export async function createDuellist(gltf, opts) {
     const pivot = wp(B.spine2), turn = hs * (act.land - me.twist * 0.7 - me.hips * 0.3) * 0.9;
     const S = F.S.clone().sub(pivot).applyAxisAngle(UP, turn).add(pivot).addScaledVector(F.f, (act.lean - me.lean) * 0.4 * k).addScaledVector(UP, me.dip - act.dip);
     const fall = dirW(F, V(...blow.fall)).normalize();
-    let C, n, v, square = true, part = tempo.sweet, tipFirst = false;
+    // A sword is laid flat on the armour it cuts. A polearm lands with the head on its end, the shaft at whatever slope
+    // the hands give it.
+    let C, n, v, square = !shaft, part = tempo.sweet, tipFirst = false;
     const g = o.guard && o.guard.plan === plan ? o.guard : o.guardNext && o.guardNext.plan === plan ? o.guardNext : null;
     if (plan.outcome === "blocked" && o.blocks) {
       // The rim of the other fighter's shield: where it is going, then where it is as it comes across.
@@ -486,12 +500,29 @@ export async function createDuellist(gltf, opts) {
     // business (the feet see to that, `step` below), so the blade is pointed from where the fist likes to be, as seen from
     // in front, at the place it lands; then laid flat on the armour where it is a cut on the armour. Where that would take
     // the fist out of reach the blow comes straighter and lands nearer the tip (`act.steep`, from 0 to 1).
-    const R = a * tempo.reach, hand = dirW(F, V(...blow.hand)).normalize().multiplyScalar(R);
-    let d, G, lie, along, off;
+    //
+    // A polearm is placed by its other hand instead (BLOWS): the shaft runs from that hand's place beside the hip to
+    // where the blow lands.
+    const R = a * tempo.reach, hand = shaft ? V().addScaledVector(F.r, blow.hand[0] * k - span / 2).addScaledVector(UP, blow.hand[1] * k) : dirW(F, V(...blow.hand)).normalize().multiplyScalar(R);
+    let d, G, lie, along, off, far, wide;
     const set = steep => {
-      const L = me.tip * (square ? part + (0.95 - part) * steep : part);
-      const w = C.clone().sub(S).sub(hand); w.addScaledVector(F.f, -w.dot(F.f)).divideScalar(L);
-      if (w.lengthSq() > 0.81) w.setLength(0.9);
+      let L = me.tip * (square ? part + (0.95 - part) * steep : part), from = shaft ? L - handsAt : L, w;
+      const lay = () => { w = C.clone().sub(S).sub(hand); w.addScaledVector(F.f, -w.dot(F.f)).divideScalar(from); if (w.lengthSq() > 0.81) w.setLength(0.9); };
+      lay();
+      const L0 = L, w0 = w.clone();
+      // Two hands on a sword need room in front of the chest. Where the other fighter stands too close for the end of
+      // the blade, the blow lands with the middle of it instead of the fists being drawn back into the body.
+      // (Room is what the blow itself asks for in front of the shoulder: a low blow, hands down, asks for less.)
+      if (two() && !shaft) for (let i = 0; i < 2; i++) {
+        const fit = (C.clone().sub(S).dot(F.f) - Math.min(0.3 * k, hand.dot(F.f) * 0.85)) / Math.sqrt(1 - w.lengthSq());
+        if (fit >= L) break;
+        L = from = Math.max(fit, me.tip * 0.45); lay();
+      }
+      // A polearm cannot be shortened: it comes in from further round instead.
+      if (shaft) {
+        const room = clamp((C.clone().sub(S).dot(F.f) - 0.3 * k) / L, 0, 1);
+        if (room * room < 1 - w.lengthSq()) { if (w.lengthSq() < 1e-6) w.copy(F.r).multiplyScalar(plan.side > 0 ? 1 : -1); w.setLength(Math.min(0.95, Math.sqrt(1 - room * room))); }
+      }
       const straight = w.clone().addScaledVector(F.f, Math.sqrt(1 - w.lengthSq()));
       d = straight.clone();
       if (square) { d.addScaledVector(n, -d.dot(n)); if (d.lengthSq() < 1e-6) d.copy(straight); d.normalize().lerp(straight, steep).normalize(); }
@@ -499,6 +530,9 @@ export async function createDuellist(gltf, opts) {
       G = C.clone().addScaledVector(lie, tipFirst ? 0 : tempo.half).addScaledVector(d, -L);
       const rel = G.clone().sub(S);
       along = rel.dot(F.f); off = Math.sqrt(Math.max(rel.lengthSq() - along * along, 0));
+      // The feet go to where the blow has all its room, whatever the blade has to make do with meanwhile.
+      far = along; wide = off;
+      if (L < L0) { const g0 = C.clone().addScaledVector(w0.clone().addScaledVector(F.f, Math.sqrt(1 - w0.lengthSq())), -L0).sub(S); far = g0.dot(F.f); wide = Math.sqrt(Math.max(g0.lengthSq() - far * far, 0)); }
       return off - R * 0.93;
     };
     // The fighter's own shield stands in the way of the weapon or of the arm behind it: that too is a blow to bring straighter.
@@ -508,7 +542,7 @@ export async function createDuellist(gltf, opts) {
       if (act.steep === undefined) { act.steep = 0; while ((set(act.steep) > 0 || snag()) && act.steep < 1) act.steep = Math.min(1, act.steep + 0.2); }
       else if ((set(act.steep) > 0.03 || snag()) && act.steep < 1 && !act.swinging) { act.steep = Math.min(1, act.steep + 0.04); set(act.steep); }
       // `step`: how far the body should come forward (or go back, when minus) for the arm to reach the fist's place.
-      if (step === null) step = along - Math.sqrt(Math.max(R * R - off * off, 0));
+      if (step === null) step = far - Math.sqrt(Math.max(R * R - wide * wide, 0));
       // A blow that misses falls short of the shield too, once it is on its way: the feet have come as close as for one that lands.
       if (!act.was || !o.blocks || !o.inShield(o.from(me, G.clone().addScaledVector(d, 0.12)), o.from(me, G.clone().addScaledVector(d, me.tip)), 0.04)) break;
       C.addScaledVector(F.f, -0.07 * k);
@@ -561,7 +595,7 @@ export async function createDuellist(gltf, opts) {
   me.defend = plan => {
     const o = me.opponent, lvl = LEVEL[plan.zone] || "mid", from = BLOWS[o.style][plan.side > 0 ? "fore" : "back"][lvl];
     // The other fighter's weapon side is this fighter's shield side.
-    const g = { plan, tc: plan.tc, fall: from.fall, rim: null, parry: false, offer: false, part: 0.38, gave: 0, way: 0, open: 0, up: 0 };
+    const g = { plan, tc: plan.tc, fall: from.fall, rim: null, parry: false, offer: false, part: shaft ? handsAt / 2 / me.tip : 0.38, gave: 0, way: 0, open: 0, up: 0 };
     if (plan.outcome === "blocked" && rim) g.rim = "pick";
     else if (plan.outcome === "parried" || (plan.outcome === "blocked" && !rim)) g.parry = true;
     else if ((plan.zone === "arms" || plan.zone === "hands") && plan.outcome !== "missed") g.parry = g.offer = true;
@@ -592,10 +626,17 @@ export async function createDuellist(gltf, opts) {
   // Whether the weapon, with the fist at G and the blade along D, would be inside something it has to stay out of: the
   // fighter's own helmet, trunk, legs, shield arm and shield always; with `them` (how much room to leave in metres, less
   // than nothing where the blade has just been on the armour) the other fighter's helmet, trunk, legs and shield as well.
+  // The butt of a polearm, from below the other hand to its end: out of the helmet, the trunk and the thighs.
+  const buttIn = (G, D) => {
+    const b0 = G.clone().addScaledVector(D, handsAt - 0.1 * k), b1 = G.clone().addScaledVector(D, butt);
+    for (const i of [0, 1, 3, 4]) { const [r0, r1, r] = me.solid[i]; if (apart(b0, b1, r0, r1) < r - (i === 1 ? 0.02 * k : 0)) return i; }
+    return null;
+  };
   const fouls = (G, D, them) => {
     const p = G.clone().addScaledVector(D, (two() ? 0.3 : 0.12) * k), q = G.clone().addScaledVector(D, me.tip);
     for (let i = 0; i < me.solid.length; i++) { const [r0, r1, r] = me.solid[i]; if (apart(p, q, r0, r1) < r + 0.012 * k) return `own ${i}`; }
     if (rim && me.inShield(G.clone().addScaledVector(D, -0.07 * k), q)) return "own shield";
+    if (shaft) { const i = buttIn(G, D); if (i !== null) return `own butt ${i}`; }
     if (them !== null) {
       const o = me.opponent;
       for (const i of [0, 1, 3, 4]) { const [r0, r1, r] = o.solid[i]; if (apart(p, q, me.from(o, r0), me.from(o, r1)) < r + them) return `their ${i}`; }
@@ -784,7 +825,18 @@ export async function createDuellist(gltf, opts) {
     if (ctrl === "parry") parry(g, F, hold, now); else if (ctrl === "strike") strike(act, F, hold, now, dt);
     if (me.next && me.want === null) me.want = solve(me.next, F).step;
     me.ctrl = ctrl;
-    if (two()) tools.followHand();
+    // A one-handed blow with a two-handed sword (duel rule 2.1.4): the other hand leaves the grip as the sword is thrown,
+    // is held in by the chest (down by the hip for a backhand, which is thrown across that side), and takes the grip
+    // again as the sword comes home.
+    const one = two() && !shaft && ctrl === "strike" && act.plan.hands === 1
+      ? smooth((now - (act.tc - tempo.swing - 0.14)) / 0.14) * (1 - smooth((now - (act.until || act.tc + tempo.rebound) - 0.06) / 0.22)) : 0;
+    if (two() && one < 1) tools.followHand();
+    if (one > 0) {
+      const on = armQ(off);
+      const at = act.plan.side < 0 ? [0.03, -0.46, -0.06] : [0.22, -0.2, 0.08];
+      tools.gripShaft(off, wp(off.upper).addScaledVector(F.f, at[0] * k).addScaledVector(UP, at[1] * k).addScaledVector(F.r, at[2] * k), V(0, 1, 0).addScaledVector(F.f, 0.25).normalize(), tools.body(off, tools.chestFrame(off), 0.6, -0.3, -1));
+      if (one < 1) blendArm(off, on, armQ(off), one);
+    }
     const w = weaponNow();
     me.lastQ = relQ(lead); me.lastW = { p: toF(F, w.G), d: dirF(F, w.d) };
   };
@@ -795,12 +847,12 @@ export async function createDuellist(gltf, opts) {
     const c = solve(act, F);
     me.aim = c; me.want = c.step; act.short = c.short; act.step = c.step;
     const K2 = toF(F, c.G), back = dirF(F, c.v).multiplyScalar(-1);
-    // The weapon drawn back for the blow: a one-handed sword by the helmet (BLOWS), a thrust beside the ribs, and the
-    // two-handed weapons the older way, the landing turned back round the line of the cut.
-    const drawn = () => c.thrust ? { p: V(0.3, -0.25, -0.05), d: c.d }
-      : blow.at ? { p: toF(F, beside(F, blow.at)), d: dirW(F, V(...blow.point)).normalize() }
-        : { p: V(...blow.cock), d: turned(c.d, c.axis, -blow.arc * Math.PI / 180) };
-    let P, D, own = 1, out = 0, them = null, free = 0, still = false;
+    // The weapon drawn back for the blow: to its guard by the helmet (BLOWS), or beside the ribs for a thrust.
+    const drawn = () => c.thrust ? { p: V(0.3, -0.25, -0.05), d: c.d } : { p: toF(F, beside(F, blow.at)), d: dirW(F, V(...blow.point)).normalize() };
+    // The way the weapon turns between the guard and the blow. A sword whips round after the fist, the last of the way
+    // in the line of the cut. A polearm turns the short way round: the head round one side, the butt round the other.
+    const via = (d0, d1) => shaft ? slerpDir(d0, d1, 0.5) : turned(d1, c.axis, -1.25);
+    let P, D, own = 1, out = 0, them = null, free = 0, still = false, away = 0;
     if (now < tw) {
       const u = smooth((now - act.t0) / Math.max(0.05, tw - act.t0)), to = drawn();
       P = act.K0.p.clone().lerp(to.p, u); D = slerpDir(dirW(F, act.K0.d).normalize(), to.d, u); own = u;
@@ -810,33 +862,38 @@ export async function createDuellist(gltf, opts) {
       // The fist goes out ahead and the blade whips round after it, the last of the way in the line of the cut.
       const u = (now - tw) / tempo.swing, K1 = act.K1.p;
       P = bend(K1, K1.clone().add(K2).multiplyScalar(0.5).addScaledVector(back, 0.28), K2, Math.pow(u, 1.3));
-      D = c.thrust ? c.d : bendDir(dirW(F, act.K1.d).normalize(), turned(c.d, c.axis, -1.25), c.d, Math.pow(u, 1.9));
+      const d1 = dirW(F, act.K1.d).normalize();
+      D = c.thrust ? c.d : bendDir(d1, via(d1, c.d), c.d, Math.pow(u, 1.9));
       them = 0.02 * k; free = smooth((u - 0.72) / 0.28);
     } else {
       const t = now - act.tc, stop = plan.outcome !== "missed" && plan.outcome !== "glanced";
       if (!act.landed) { act.landed = true; if (me.onLand) me.onLand(act, c); }
       const span = stop ? tempo.rebound : tempo.rebound * 1.9, b = easeOut(t / span);
-      if (stop) { P = K2.clone().addScaledVector(back, 0.07 * b); D = c.thrust ? c.d : turned(c.d, c.axis, -0.16 * b); still = true; }
+      if (stop) { P = K2.clone().addScaledVector(back, 0.07 * b); D = c.thrust ? c.d : turned(c.d, c.axis, -0.16 * b); still = true; away = b; }
       else {
         // A blow that misses swings on through; one that only grazes skids off the armour. The fist follows only as far
         // as it can without running into the fighter's own legs, trunk or shield.
         const on = plan.outcome === "glanced" ? dirF(F, c.v.clone().addScaledVector(c.n, 1.1).normalize()) : back.clone().negate();
-        const fist = far => fromF(F, K2.clone().addScaledVector(on, far)), room = far => { const p = fist(far); return !me.solid.some(([r0, r1, r]) => apart(p, p, r0, r1) < r + 0.09 * k) && !me.inShield(p, p, 0.08) && !me.inShield(F.S, p, 0.04); };
+        // A polearm turns on less far (its butt comes round the other way), and not at all into the fighter's own body.
+        const round = plan.outcome === "glanced" ? V().crossVectors(c.d, c.v.clone().addScaledVector(c.n, 1.1)).normalize() : c.axis, turn = shaft ? 0.4 : 0.75;
+        const fist = far => fromF(F, K2.clone().addScaledVector(on, far)), room = far => { const p = fist(far); return !me.solid.some(([r0, r1, r]) => apart(p, p, r0, r1) < r + 0.09 * k) && !me.inShield(p, p, 0.08) && !me.inShield(F.S, p, 0.04) && !(shaft && (buttIn(p, turned(c.d, round, turn)) !== null || buttIn(fist(far / 2), turned(c.d, round, turn / 2)) !== null)); };
         if (act.far === undefined) { act.far = 0.24; while (act.far > 0.01 && !room(act.far)) act.far -= 0.06; act.far = Math.max(0, act.far); }
-        P = K2.clone().addScaledVector(on, act.far * b); D = c.thrust ? c.d : turned(c.d, plan.outcome === "glanced" ? V().crossVectors(c.d, c.v.clone().addScaledVector(c.n, 1.1)).normalize() : c.axis, 0.75 * b);
+        P = K2.clone().addScaledVector(on, act.far * b); D = c.thrust ? c.d : turned(c.d, round, turn * b);
         // ... and the blade not on through the other fighter (a graze has first to leave the armour it skidded on).
-        if (plan.outcome === "missed" || t > 0.04) them = -0.04 * k;
+        // A long weapon that has missed is kept right off them.
+        if (plan.outcome === "missed" || t > 0.04) them = (two() && plan.outcome === "missed" ? 0.01 : -0.04) * k;
       }
       act.until = act.tc + span;
       if (t >= span) {
         // Back to the ready the way it came: round the weapon side or back over the shield, never through anything.
         if (!act.end) act.end = { p: P.clone(), d: dirF(F, D) };
         const home = toF(F, hold.G), E = act.end, De = dirW(F, E.d).normalize();
-        out = smooth((t - span) / tempo.recover); still = false; them = -0.04 * k;
+        out = smooth((t - span) / tempo.recover); still = false; them = (two() ? -0.01 : -0.04) * k;
         if (act.K1 && !c.thrust) {
           const s = 1 - out, K1 = act.K1.p, into = smooth((out - 0.3) / 0.7);
           P = bend(K1, K1.clone().add(E.p).multiplyScalar(0.5).addScaledVector(back, 0.28), E.p, Math.pow(s, 1.3)).lerp(home, into);
-          D = slerpDir(bendDir(dirW(F, act.K1.d).normalize(), turned(De, c.axis, -1.25), De, Math.pow(s, 1.9)), hold.d, into);
+          const d1 = dirW(F, act.K1.d).normalize();
+          D = slerpDir(bendDir(d1, via(d1, De), De, Math.pow(s, 1.9)), hold.d, into);
         } else {
           P = bend(E.p, E.p.clone().add(home).multiplyScalar(0.5).add(V(0.05, 0.12, 0.22)), home, out);
           D = bendDir(De, dirW(F, V(0.1, 0.8, 0.6)).normalize(), hold.d, out);
@@ -845,13 +902,15 @@ export async function createDuellist(gltf, opts) {
       }
     }
     const G = fromF(F, P);
-    if (!still && free < 1) G.lerp(keepOff(G), 1 - free);
+    // (A stopped blow springs back off what it hit, but not into the fighter's own body.)
+    if (!still && free < 1) G.lerp(keepOff(G), 1 - free); else if (still && away > 0) G.lerp(keepOff(G), away);
     // The blade is steered round whatever is in its way, except where it has to be exact: the last of the swing eases onto
     // the line of the cut, and a blow that has just been stopped is left where it was stopped.
     if (still || free >= 1) me.turn = null;
     else if (!c.thrust || now >= act.tc) { const kept = steer(G, D, them, dt); D = free > 0 ? slerpDir(kept, D, free) : kept; }
     const edge = V().crossVectors(c.axis, D).normalize();
-    grip(G, D, c.thrust ? null : edge, own, edge.clone().multiplyScalar(-0.7).addScaledVector(UP, -0.6).normalize().lerp(elbow(F), out).normalize());
+    // Two hands on the weapon keep the leading elbow down and out, clear of the face.
+    grip(G, D, c.thrust ? null : edge, own, two() ? elbow(F) : edge.clone().multiplyScalar(-0.7).addScaledVector(UP, -0.6).normalize().lerp(elbow(F), out).normalize());
     const mine = armQ(lead), into = smooth((now - act.tIn) / 0.12);
     if (into < 1) blendArm(lead, absQ(lead, act.from), mine, into);
     if (out > 0.8) blendArm(lead, armQ(lead), holdQ, smooth((out - 0.8) / 0.2));
@@ -870,10 +929,18 @@ export async function createDuellist(gltf, opts) {
     } else {
       const Q = me.parryAt(g.plan, fall), reachTo = me.tip * g.part, home = F.S.clone().addScaledVector(F.f, 0.5 * a).addScaledVector(UP, 0.02 * a);
       const cross = V().crossVectors(F.f.clone().negate(), fall).normalize();
-      d = cross; G = Q.clone().addScaledVector(d, -reachTo);
-      const other = Q.clone().addScaledVector(d, reachTo);
-      if (other.distanceTo(home) < G.distanceTo(home)) { d = cross.clone().negate(); G = other; }
-      if (G.distanceTo(F.S) > a * 0.95) { d = Q.clone().sub(home).normalize(); G = Q.clone().addScaledVector(d, -reachTo); }
+      if (shaft) {
+        // A polearm meets the blow with the shaft between the two hands, its head kept up (or out to the weapon side
+        // where the shaft is laid level over the helmet), and the leading hand no further out than it can reach.
+        d = cross.clone(); if (d.y + d.dot(F.r) * 0.4 < 0) d.negate();
+        G = Q.clone().addScaledVector(d, -reachTo);
+        if (G.distanceTo(F.S) > a * 0.92) G.sub(F.S).setLength(a * 0.92).add(F.S);
+      } else {
+        d = cross; G = Q.clone().addScaledVector(d, -reachTo);
+        const other = Q.clone().addScaledVector(d, reachTo);
+        if (other.distanceTo(home) < G.distanceTo(home)) { d = cross.clone().negate(); G = other; }
+        if (G.distanceTo(F.S) > a * 0.95) { d = Q.clone().sub(home).normalize(); G = Q.clone().addScaledVector(d, -reachTo); }
+      }
       if (now > g.tc) G.addScaledVector(fall, 0.04 * k * Math.exp(-(now - g.tc) / 0.08));
     }
     grip(G, d, null, 0, V().addScaledVector(F.r, 0.5).addScaledVector(UP, -0.8).normalize());
@@ -947,6 +1014,8 @@ export async function createDuellist(gltf, opts) {
 // ---------- Two fighters in the list ----------
 
 const NEUTRAL = { one: 1.5, blade: 1.95, polearm: 2.3 }, LEAST = { one: 1.02, blade: 1.3, polearm: 1.55 };
+// How fast a fighter slips back out of a blow that is going to miss, in metres a second: further from a longer weapon.
+const SLIP = { one: 0.75, blade: 0.95, polearm: 1.05 };
 const FOULS = { neck: "neck", "base of the skull": "neck", "back of the knee": "knee", groin: "groin", foot: "foot", thrust: "thrust" };
 
 /**
@@ -989,7 +1058,7 @@ export function createBout(A, B, opts = {}) {
     pair.forEach((f, i) => {
       const o = pair[1 - i];
       if (f.want !== null && f.want !== undefined) move[i] = clamp(f.want / 0.12, -1.8, 1.8);
-      else if (o.want !== null && o.want !== undefined) move[i] = f.guard && f.guard.plan.outcome === "missed" && now < f.guard.tc ? -0.75 : 0;
+      else if (o.want !== null && o.want !== undefined) move[i] = f.guard && f.guard.plan.outcome === "missed" && now < f.guard.tc ? -SLIP[A.style] : 0;
       else move[i] = clamp((gap - want) / 0.5, -0.8, 0.8) * 0.5;
     });
     ring.a += move[0] * dt; ring.b -= move[1] * dt;
