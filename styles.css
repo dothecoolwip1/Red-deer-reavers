@@ -1177,6 +1177,8 @@ body{font-size:1.125rem}
 .f3d-snow{position:absolute;inset:0;pointer-events:none}
 .f3d-snow i{position:absolute;top:-3%;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.75;animation:f3d-snow var(--t) linear var(--d) infinite}
 @keyframes f3d-snow{from{top:-3%;transform:translateX(0)}to{top:103%;transform:translateX(var(--w))}}
+.f3d-confetti i{height:calc(var(--s)*1.7);border-radius:1px;background:var(--c);opacity:.9;animation-name:f3d-confetti}
+@keyframes f3d-confetti{from{top:-3%;transform:translateX(0) rotate(0)}to{top:103%;transform:translateX(var(--w)) rotate(600deg)}}
 @media (prefers-reduced-motion:reduce){.f3d-snow{display:none}}
 .f3d-home .lede{margin:0 auto 22px;max-width:36ch}
 .f3d-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
