@@ -13,6 +13,7 @@
 // Secrets: DISCORD_BOT_TOKEN, DISCORD_PUBLIC_KEY, DISCORD_LEADERSHIP_WEBHOOK, REAVERS_CRON_SECRET (APP_URL optional).
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { postToWebhook, type WebhookResult } from "../_shared/discordWebhook.ts";
+import { sameSecret } from "../_shared/secrets.ts";
 
 const env = (k: string) => Deno.env.get(k) ?? "";
 const DISCORD = "https://discord.com/api/v10";
@@ -142,7 +143,7 @@ async function verifyDiscord(req: Request, body: string) {
 
 async function daily(req: Request) {
   const secret = env("REAVERS_CRON_SECRET");
-  if (!secret || req.headers.get("x-reavers-cron") !== secret) return json({ error: "Forbidden" }, 403);
+  if (!sameSecret(req.headers.get("x-reavers-cron"), secret)) return json({ error: "Forbidden" }, 403);
   // Admins can turn this post off on Team → Reminders (until that update is applied the table isn't there, and it stays on).
   const settings = await service.from("reavers_app_reminder_settings").select("noshow_enabled").eq("id", 1).maybeSingle();
   if (!settings.error && settings.data && settings.data.noshow_enabled === false) return json({ no_shows: 0, expired: 0, off: true });

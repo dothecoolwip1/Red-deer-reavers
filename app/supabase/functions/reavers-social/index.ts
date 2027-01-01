@@ -23,6 +23,7 @@ import {
   authorizeUrl, configured, connectWithForm, exchange, missingKeys, pkceChallenge, PlatformError, publish, randomToken, refresh, stats, CHECKABLE,
   type Config, type ConnectedAccount, type Ctx, type Token
 } from "../_shared/socialPlatforms.ts";
+import { sameSecret } from "../_shared/secrets.ts";
 
 const env = (k: string) => Deno.env.get(k) ?? "";
 const APP_URL = (env("APP_URL") || "https://app.reddeerreavers.com/").replace(/#.*$/, "");
@@ -59,7 +60,7 @@ Deno.serve(async req => {
 
     if (req.headers.get("x-reavers-cron") !== null) {
       const secret = env("REAVERS_CRON_SECRET");
-      if (!secret || req.headers.get("x-reavers-cron") !== secret) return json({ error: "Forbidden" }, 403);
+      if (!sameSecret(req.headers.get("x-reavers-cron"), secret)) return json({ error: "Forbidden" }, 403);
       return json(await run());
     }
 

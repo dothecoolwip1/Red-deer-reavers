@@ -13,6 +13,7 @@
 // RESEND_API_KEY + REMINDER_EMAIL_FROM (email; REMINDER_EMAIL_REPLY_TO optional), REAVERS_CRON_SECRET, APP_URL and SITE_URL optional.
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { duesMessage, eventMessage, practiceMessage, warningMessage, type Due, type DuesDue, type EventDue, type PracticeDue, type WarningDue } from "../_shared/reminders.ts";
+import { sameSecret } from "../_shared/secrets.ts";
 
 const env = (k: string) => Deno.env.get(k) ?? "";
 const DISCORD = "https://discord.com/api/v10";
@@ -35,7 +36,7 @@ Deno.serve(async req => {
   try {
     if (req.headers.get("x-reavers-cron") !== null) {
       const secret = env("REAVERS_CRON_SECRET");
-      if (!secret || req.headers.get("x-reavers-cron") !== secret) return json({ error: "Forbidden" }, 403);
+      if (!sameSecret(req.headers.get("x-reavers-cron"), secret)) return json({ error: "Forbidden" }, 403);
       return json(await run());
     }
     const auth = req.headers.get("Authorization") ?? "";
