@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using GLTFast;
 using GLTFast.Logging;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Reavers.Yard
 {
@@ -19,6 +21,10 @@ namespace Reavers.Yard
         public float Height;
 
         GltfImport import;
+
+        // What is in the right hand and the left: the object and the file it came from.
+        readonly GameObject[] held = new GameObject[2];
+        readonly GltfImport[] heldFrom = new GltfImport[2];
 
         /// <summary>Loads a fighter's model file and stands it on the floor at the given height in metres.</summary>
         public static async Task<Fighter> Load(string id, string url, float height, Transform parent)
@@ -96,8 +102,57 @@ namespace Reavers.Yard
 
         public Transform Bone(HumanBodyBones bone) => Bones != null && Bones.TryGetValue(bone, out var t) ? t : null;
 
+        /// <summary>Puts a weapon or shield in a hand (no id: empties it). The item is sized so its longest side is
+        /// <paramref name="length"/> metres and hung on the hand bone; how each one sits in the fist is the holding work.</summary>
+        public async Task Hold(bool right, string id, string url, float length)
+        {
+            var slot = right ? 0 : 1;
+            Drop(slot);
+            if (string.IsNullOrEmpty(id)) return;
+            var hand = Bone(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+            if (hand == null) throw new InvalidOperationException("the model has no " + (right ? "right" : "left") + " hand");
+            if (string.IsNullOrEmpty(url)) throw new InvalidOperationException("no model file was given for " + id);
+
+            var from = new GltfImport(logger: new ConsoleLogger());
+            var settings = new ImportSettings { AnimationMethod = AnimationMethod.None, GenerateMipMaps = true, AnisotropicFilterLevel = 4 };
+            if (!await from.Load(url, settings))
+            {
+                from.Dispose();
+                throw new InvalidOperationException("the file for " + id + " could not be read");
+            }
+            var item = new GameObject(id);
+            var instantiator = new GameObjectInstantiator(from, item.transform, settings: new InstantiationSettings { SceneObjectCreation = SceneObjectCreation.Never });
+            var made = await from.InstantiateMainSceneAsync(instantiator);
+            // The fighter may have left the yard, or the hand been given something else, while the file was on its way.
+            if (!made || Root == null || held[slot] != null)
+            {
+                Object.Destroy(item);
+                from.Dispose();
+                if (!made) throw new InvalidOperationException("the model of " + id + " could not be built");
+                return;
+            }
+
+            var size = Measure(item).size;
+            var longest = Mathf.Max(size.x, size.y, size.z);
+            var metres = length > 0f && longest > 1e-4f ? length / longest : 1f;
+            item.transform.SetParent(hand, false);
+            item.transform.localScale = Vector3.one * (metres / Mathf.Max(hand.lossyScale.x, 1e-6f));
+            held[slot] = item;
+            heldFrom[slot] = from;
+        }
+
+        void Drop(int slot)
+        {
+            if (held[slot] != null) Object.Destroy(held[slot]);
+            heldFrom[slot]?.Dispose();
+            held[slot] = null;
+            heldFrom[slot] = null;
+        }
+
         public void Dispose()
         {
+            Drop(0);
+            Drop(1);
             Mover?.Dispose();
             if (Root != null) Object.Destroy(Root);
             if (Avatar != null) Object.Destroy(Avatar);

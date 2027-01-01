@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -8,7 +9,8 @@ namespace Reavers.Yard.Editor
 {
     /// <summary>Builds the yard for the website. From the command line:
     /// Unity -batchmode -projectPath unity/yard -executeMethod Reavers.Yard.Editor.YardBuild.Web -quit
-    /// Add -yardOut &lt;folder&gt; for where it goes and -yardQuick for a fast, larger build while working on it.</summary>
+    /// Add -yardOut &lt;folder&gt; for where it goes, -yardQuick for a fast, larger build while working on it, and
+    /// -yardVersion &lt;text&gt; to stamp it. Beside the build it writes yard.json, which tells the page what the files are called.</summary>
     public static class YardBuild
     {
         [MenuItem("Reavers/Build for the website")]
@@ -46,7 +48,26 @@ namespace Reavers.Yard.Editor
             var summary = report.summary;
             Debug.Log($"Yard web build: {summary.result}, {summary.totalSize / 1048576f:0.0} MB, {summary.totalTime.TotalMinutes:0.0} min, " +
                       $"{summary.totalErrors} errors, {summary.totalWarnings} warnings, to {summary.outputPath}");
+            if (summary.result == BuildResult.Succeeded) WriteList(output);
             if (Application.isBatchMode) EditorApplication.Exit(summary.result == BuildResult.Succeeded ? 0 : 1);
+        }
+
+        // yard.json: the names of the build's four files, which change with how it was packed (.br, .gz or neither).
+        static void WriteList(string output)
+        {
+            string loader = "", data = "", framework = "", code = "";
+            foreach (var path in Directory.GetFiles(Path.Combine(output, "Build")))
+            {
+                var name = Path.GetFileName(path);
+                if (name.EndsWith(".loader.js")) loader = name;
+                else if (name.Contains(".framework.js")) framework = name;
+                else if (name.Contains(".data")) data = name;
+                else if (name.Contains(".wasm")) code = name;
+            }
+            var version = Argument("-yardVersion") ?? DateTime.UtcNow.ToString("yyyyMMddHHmm");
+            File.WriteAllText(Path.Combine(output, "yard.json"),
+                $"{{\"loader\":\"{loader}\",\"data\":\"{data}\",\"framework\":\"{framework}\",\"code\":\"{code}\",\"version\":\"{version}\"}}\n");
+            Debug.Log($"Yard web build: files listed in {Path.Combine(output, "yard.json")} ({loader}, {data}, {framework}, {code})");
         }
 
         static string Argument(string name)

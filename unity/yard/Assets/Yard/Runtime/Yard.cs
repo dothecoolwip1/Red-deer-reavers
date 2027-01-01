@@ -5,7 +5,8 @@ using UnityEngine.Rendering;
 namespace Reavers.Yard
 {
     /// <summary>The yard itself and the only thing the page talks to. The page's buttons call
-    /// SendMessage("Yard", "Load" | "Play" | "Idle" | "Spin", text) and hear back through <see cref="Bridge"/>.</summary>
+    /// SendMessage("Yard", "Load" | "Play" | "Idle" | "Hold" | "Spin", text) and hear back through <see cref="Bridge"/>.
+    /// What each message carries is listed in unity/README.md.</summary>
     public sealed class Yard : MonoBehaviour
     {
         [Serializable]
@@ -23,10 +24,39 @@ namespace Reavers.Yard
             public string id;
             public float height;
             public string[] moves;
+            /// <summary>The move playing as the fighter arrives: its idle.</summary>
+            public string move;
+            /// <summary>Whether the model has both hands, so it can hold things.</summary>
+            public bool hands;
             public float seconds;
         }
 
         [Serializable] struct MoveNote { public string name; }
+
+        // One entry of the site's gear list (assets/models/gear/gear.json), with the address of its model file.
+        [Serializable]
+        struct GearItem
+        {
+            public string id;
+            public string url;
+            public string kind;
+            public float length;
+        }
+
+        [Serializable]
+        struct HoldRequest
+        {
+            public string side;
+            public int turn;
+            public GearItem item;
+        }
+
+        [Serializable]
+        struct HeldNote
+        {
+            public string side;
+            public string id;
+        }
 
         public MoveLibrary moves;
         public Material floorMaterial;
@@ -42,6 +72,10 @@ namespace Reavers.Yard
         {
             gameObject.name = "Yard";
             Application.targetFrameRate = -1;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // The page keeps its own keys (scrolling, the menu, forms): Unity only listens while its picture has the focus.
+            WebGLInput.captureAllKeyboardInput = false;
+#endif
             BuildStage();
         }
 
@@ -127,14 +161,21 @@ namespace Reavers.Yard
             fighter?.Dispose();
             fighter = next;
             fighter.Mover.Changed = name => Bridge.Emit("move", JsonUtility.ToJson(new MoveNote { name = name }));
-            if (moves != null && moves.TryGet(string.IsNullOrEmpty(request.idle) ? "Masculine idle" : request.idle, out var idle)) fighter.Mover.SetIdle(idle);
+            var standing = "";
+            if (moves != null && moves.TryGet(string.IsNullOrEmpty(request.idle) ? "Masculine idle" : request.idle, out var idle))
+            {
+                fighter.Mover.SetIdle(idle);
+                standing = idle.name;
+            }
             orbit.Frame(fighter.Height, true);
 
             var names = new string[moves != null ? moves.moves.Count : 0];
             for (var i = 0; i < names.Length; i++) names[i] = moves.moves[i].name;
             Bridge.Emit("fighter", JsonUtility.ToJson(new FighterNote
             {
-                id = fighter.Id, height = fighter.Height, moves = names, seconds = Time.realtimeSinceStartup - started
+                id = fighter.Id, height = fighter.Height, moves = names, move = standing,
+                hands = fighter.Bone(HumanBodyBones.RightHand) != null && fighter.Bone(HumanBodyBones.LeftHand) != null,
+                seconds = Time.realtimeSinceStartup - started
             }));
         }
 
@@ -150,6 +191,22 @@ namespace Reavers.Yard
         {
             if (fighter == null || moves == null) return;
             if (moves.TryGet(name, out var move)) fighter.Mover.SetIdle(move);
+        }
+
+        /// <summary>Page: put this in a hand, or empty it. Text is {"side","turn","item":{"id","url","kind","length"}}; no item
+        /// (or one with no id) empties the hand. Answers "held" {"side","id"} once it shows, or "error".</summary>
+        public async void Hold(string json)
+        {
+            HoldRequest request;
+            try { request = JsonUtility.FromJson<HoldRequest>(json); }
+            catch (Exception e) { Bridge.Error("Could not read what to hold: " + e.Message); return; }
+            if (fighter == null) { Bridge.Error("There is no fighter to hold anything yet."); return; }
+
+            var right = request.side != "left";
+            var id = request.item.id ?? "";
+            try { await fighter.Hold(right, id, request.item.url, request.item.length); }
+            catch (Exception e) { Bridge.Error("That could not be put in the hand: " + e.Message); return; }
+            Bridge.Emit("held", JsonUtility.ToJson(new HeldNote { side = right ? "right" : "left", id = id }));
         }
 
         /// <summary>Page: the Turn around button.</summary>

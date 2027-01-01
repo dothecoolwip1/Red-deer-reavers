@@ -45,4 +45,4 @@ export default () => `${head({
   </section>
   <noscript><section class="section-tight"><div class="shell"><p class="lede">The 3D fighter needs JavaScript.</p></div></section></noscript>
 </main>
-${footer()}${dock("team")}${scripts(`<script type="module" src="assets/js/fighter3d.js?v=${V}"></script>`)}`;
+${footer()}${dock("team")}${scripts(`<script type="module" src="assets/js/yard.js?v=${V}"></script>`)}`;
