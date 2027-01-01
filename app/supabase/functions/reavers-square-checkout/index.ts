@@ -3,7 +3,7 @@
 // Public items need no sign-in; members-only items (dues) need the member's sign-in, sent as the Authorization header.
 // Secrets: SQUARE_ACCESS_TOKEN, SQUARE_LOCATION_ID, optional SQUARE_ENVIRONMENT=sandbox and SQUARE_VERSION.
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
-import { checkoutFailure, checkoutProblem, paymentLinkBody, type CheckoutItem } from "../_shared/square.ts";
+import { checkoutFailure, checkoutProblem, paymentLinkBody, returnUrlAllowed, type CheckoutItem } from "../_shared/square.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const db = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false } });
@@ -53,7 +53,7 @@ Deno.serve(async req => {
     quantity: Number(body.quantity ?? 1), buyer_name: String(body.buyer_name ?? ""), buyer_email: String(body.buyer_email ?? ""),
     dues_month: body.dues_month ?? null, user_id: userId, return_url: String(body.return_url ?? "")
   };
-  const problem = checkoutProblem(item as CheckoutItem, request);
+  const problem = checkoutProblem(item as CheckoutItem, request) ?? (returnUrlAllowed(request.return_url) ? null : "Bad return address.");
   if (problem) return reply(400, { error: problem });
 
   let res: Response;
