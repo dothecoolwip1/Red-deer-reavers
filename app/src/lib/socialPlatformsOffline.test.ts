@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { connectWithForm, exchange, publish, stats, type Config, type Ctx } from '../../supabase/functions/_shared/socialPlatforms';
+import { connectWithForm, exchange, PlatformError, publish, stats, type Config, type Ctx } from '../../supabase/functions/_shared/socialPlatforms';
 
 const cfg: Config = {
   redirectUri: 'https://api-home.example.app/functions/v1/reavers-social', graphVersion: 'v23.0', metaAppId: 'meta-id', metaAppSecret: 'META-APP-SECRET-123',
@@ -63,5 +63,28 @@ describe('addresses an editor typed or saved are only fetched on public https ho
     const vid = { url: 'https://10.0.0.5/v.mp4', path: 'v.mp4', kind: 'video' as const, mime: 'video/mp4', size: 10, name: 'v.mp4' };
     await failure(publish(ctx, 'youtube', cfg, { body: 'Hi', media: [vid] }, { external_id: 'c', name: 'Reavers' }, { access_token: 'tok' }));
     expect(seen).not.toContain('https://10.0.0.5/v.mp4');
+  });
+});
+
+describe('a network error outside the platform calls (uploads, reading the file)', () => {
+  it('comes back as a PlatformError without the signed upload address', async () => {
+    const UPLOAD = 'https://open-upload.tiktokapis.com/video/?upload_id=1&upload_token=SECRET-UPLOAD-TOKEN';
+    const ctx: Ctx = {
+      fetch: (async (url: string, init: RequestInit = {}) => {
+        const u = String(url);
+        if (u.includes('/creator_info/')) return new Response(JSON.stringify({ data: { privacy_level_options: ['SELF_ONLY'] } }));
+        if (u.startsWith('https://abc.supabase.co/')) return new Response(new Uint8Array(10));
+        if (u.includes('/video/init/')) return new Response(JSON.stringify({ data: { publish_id: 'p1', upload_url: UPLOAD } }));
+        if (init.method === 'PUT') throw new TypeError(`error sending request for url (${u}): connection reset`);
+        return new Response('{}', { status: 500 });
+      }) as unknown as typeof fetch,
+      wait: async () => {}, now: () => 0
+    };
+    const vid = { url: 'https://abc.supabase.co/storage/v1/object/public/reavers-social-media/v.mp4', path: 'v.mp4', kind: 'video' as const, mime: 'video/mp4', size: 10, name: 'v.mp4' };
+    let err: unknown;
+    try { await publish(ctx, 'tiktok', cfg, { body: 'Hi', media: [vid] }, { external_id: 't', name: 'Reavers' }, { access_token: 'tok' }); } catch (e) { err = e; }
+    expect(err).toBeInstanceOf(PlatformError);
+    expect((err as Error).message).not.toContain('SECRET-UPLOAD-TOKEN');
+    expect((err as Error).message).toContain('open-upload.tiktokapis.com');
   });
 });

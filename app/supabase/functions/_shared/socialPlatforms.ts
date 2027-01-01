@@ -330,6 +330,17 @@ export async function refresh(ctx: Ctx, p: Platform, c: Config, t: Token): Promi
 // ------------------------------------------------------------------ posting
 
 export async function publish(ctx: Ctx, p: Platform, c: Config, post: PostDraft, account: AccountRef, t: Token): Promise<Published> {
+  try {
+    return await publishTo(ctx, p, c, post, account, t);
+  } catch (e) {
+    // Uploads and file reads call fetch directly; their network errors carry the whole address (a TikTok upload address is signed), and
+    // the message is saved on the post and shown in the app. Same treatment as call().
+    if (e instanceof PlatformError) throw e;
+    throw new PlatformError(`Couldn't finish the post (${hideAddresses(String((e as Error)?.message ?? e))})`);
+  }
+}
+
+async function publishTo(ctx: Ctx, p: Platform, c: Config, post: PostDraft, account: AccountRef, t: Token): Promise<Published> {
   switch (p) {
     case "facebook": return facebook(ctx, c, post, account, t);
     case "instagram": return instagram(ctx, c, post, account, t);
