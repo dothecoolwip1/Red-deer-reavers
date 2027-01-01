@@ -12,6 +12,7 @@
 //
 // Secrets: DISCORD_BOT_TOKEN, DISCORD_PUBLIC_KEY, DISCORD_LEADERSHIP_WEBHOOK, REAVERS_CRON_SECRET (APP_URL optional).
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
+import { postToWebhook, type WebhookResult } from "../_shared/discordWebhook.ts";
 
 const env = (k: string) => Deno.env.get(k) ?? "";
 const DISCORD = "https://discord.com/api/v10";
@@ -164,17 +165,20 @@ async function daily(req: Request) {
     for (const p of expired) lines.push(`• ${clean(p.name)}${p.reply_text ? ` (they answered: "${clean(p.reply_text).slice(0, 200)}")` : " (no answer)"}`);
     lines.push("Keep them or mark them removed in the app.");
   }
-  if (lines.length) await leadership(`${lines.join("\n")}\n${APP_URL}`);
-  return json({ no_shows: no_shows.length, expired: expired.length });
+  const posted = lines.length ? await leadership(`${lines.join("\n")}\n${APP_URL}`) : null;
+  // The daily list only goes to Discord: say so when it didn't get there, so the schedule's log shows it.
+  return json({ no_shows: no_shows.length, expired: expired.length, posted: posted ? posted.ok : null }, posted && !posted.ok ? 502 : 200);
 }
 
 // ------------------------------------------------------------------ helpers
 
-async function leadership(content: string) {
+/** A note to the leadership channel. Never throws (see postToWebhook): the DM or the saved answer it reports on has already happened. */
+async function leadership(content: string): Promise<WebhookResult | null> {
   const url = env("DISCORD_LEADERSHIP_WEBHOOK");
-  if (!url) return;
-  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: content.slice(0, 1990), allowed_mentions: { parse: [] } }) });
-  if (!res.ok) console.error("leadership webhook", res.status, await res.text());
+  if (!url) return null;
+  const r = await postToWebhook(url, content);
+  if (!r.ok) console.error("leadership webhook", r.status ?? 0, r.error ?? "");
+  return r;
 }
 
 const clean = (s: string) => s.replace(/([*_`~|>\\])/g, "\\$1").replace(/@/g, "@\u200b");
