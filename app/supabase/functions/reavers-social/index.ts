@@ -24,6 +24,7 @@ import {
   type Config, type ConnectedAccount, type Ctx, type Token
 } from "../_shared/socialPlatforms.ts";
 import { sameSecret } from "../_shared/secrets.ts";
+import { safeReturn as safeReturnTo } from "../_shared/urls.ts";
 
 const env = (k: string) => Deno.env.get(k) ?? "";
 const APP_URL = (env("APP_URL") || "https://app.reddeerreavers.com/").replace(/#.*$/, "");
@@ -47,9 +48,8 @@ const cors = {
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const redirect = (to: string) => new Response(null, { status: 303, headers: { Location: to } });
 
-/** Only send people back to the app itself (or a local copy while developing). */
-const safeReturn = (u: unknown) =>
-  typeof u === "string" && (u.startsWith(APP_URL) || /^https:\/\/(app\.)?reddeerreavers\.com\//.test(u) || /^http:\/\/localhost(:\d+)?\//.test(u)) ? u : `${APP_URL}#/social`;
+/** Only send people back to the app itself, the Reavers site or a local copy while developing (see _shared/urls.ts). */
+const safeReturn = (u: unknown) => safeReturnTo(u, APP_URL);
 const withParams = (base: string, params: Record<string, string>) => `${base}${base.includes("?") ? "&" : "?"}${new URLSearchParams(params)}`;
 
 Deno.serve(async req => {
