@@ -4,7 +4,7 @@ import { recordPayment, recordRefund, type Db } from '../../supabase/functions/_
 
 type Row = Record<string, unknown>;
 /** Just enough of supabase-js for the webhook: select/update/upsert with eq, limit and maybeSingle, over in-memory tables. */
-function fakeDb(unique: Record<string, string[]>) {
+function fakeDb(unique: Record<string, string[]>, defaults: Record<string, Row> = {}) {
   const tables: Record<string, Row[]> = {};
   const failNext: Record<string, string> = {};   // "table:op" -> error message, used once
   const rows = (t: string) => (tables[t] ??= []);
@@ -17,11 +17,11 @@ function fakeDb(unique: Record<string, string[]>) {
         if (failNext[key]) { const message = failNext[key]; delete failNext[key]; return { data: null, error: { message } }; }
         const match = (r: Row) => filters.every(([c, v]) => r[c] === v);
         if (op === 'select') { const found = rows(table).filter(match).slice(0, lim); return { data: single ? found[0] ?? null : found, error: null }; }
-        if (op === 'update') { for (const r of rows(table).filter(match)) Object.assign(r, patch); return { data: null, error: null }; }
+        if (op === 'update') { const hit = rows(table).filter(match); for (const r of hit) Object.assign(r, patch); return { data: hit.map(r => ({ ...r })), error: null }; }
         const cols = (conflict || unique[table]?.join(',') || 'id').split(',');
         for (const p of payload) {
           const hit = rows(table).find(r => cols.every(c => r[c] === p[c]));
-          if (hit) { if (!ignore) Object.assign(hit, p); } else rows(table).push({ id: `${table}-${rows(table).length + 1}`, ...p });
+          if (hit) { if (!ignore) Object.assign(hit, p); } else rows(table).push({ id: `${table}-${rows(table).length + 1}`, ...defaults[table], ...p });
         }
         return { data: null, error: null };
       };
@@ -50,7 +50,8 @@ const payment: SquarePayment = {
   processing_fee: [{ amount_money: { amount: 90 } }], receipt_url: 'https://squareup.com/receipt/preview/pay1'
 };
 const setup = () => {
-  const f = fakeDb({ reavers_app_transactions: ['external_id'], reavers_app_square_payments: ['square_payment_id'], reavers_app_dues: ['member_key', 'month'] });
+  const f = fakeDb({ reavers_app_transactions: ['external_id'], reavers_app_square_payments: ['square_payment_id'], reavers_app_dues: ['member_key', 'month'] },
+    { reavers_app_square_payments: { refunded_cents: 0, refunds: {} } });   // the column defaults
   return { ...f, deps: { db: f.db, readOrder: async () => order } };
 };
 const income = (t: (n: string) => Row[]) => t('reavers_app_transactions').filter(r => String(r.external_id).endsWith('-dues'));
@@ -97,6 +98,29 @@ describe('recordPayment', () => {
     expect((await recordPayment({ ...deps, readOrder: async () => null }, payment)).status).toBe(500);
     expect(tables('reavers_app_square_payments')).toHaveLength(0);
   });
+
+  it('answers 500 when the late fee cannot be booked, and books it on the retry', async () => {
+    const { deps, tables, failNext } = setup();
+    await recordPayment(deps, { ...payment, processing_fee: null });
+    failNext['reavers_app_transactions:upsert'] = 'connection reset';
+    expect((await recordPayment(deps, payment)).status).toBe(500);   // a 200 here would lose the fee for good
+    expect((await recordPayment(deps, payment)).status).toBe(200);
+    expect(tables('reavers_app_transactions').map(r => r.external_id)).toContain('square-pay1-fee');
+  });
+
+  it('answers 500 when it cannot tell whether the payment is already filed', async () => {
+    const { deps, tables, failNext } = setup();
+    failNext['reavers_app_square_payments:select'] = 'timeout';
+    expect((await recordPayment(deps, payment)).status).toBe(500);
+    expect(tables('reavers_app_square_payments')).toHaveLength(0);
+  });
+
+  it('answers 500 when the item list cannot be read, instead of filing the payment under the wrong kind', async () => {
+    const { deps, tables, failNext } = setup();
+    failNext['reavers_app_square_items:select'] = 'timeout';
+    expect((await recordPayment(deps, payment)).status).toBe(500);
+    expect(tables('reavers_app_square_payments')).toHaveLength(0);
+  });
 });
 
 describe('recordRefund', () => {
@@ -108,5 +132,17 @@ describe('recordRefund', () => {
     await recordRefund(deps, refund);
     expect(tables('reavers_app_square_payments')[0]).toMatchObject({ refunded_cents: 1000 });
     expect(tables('reavers_app_transactions').filter(r => r.external_id === 'square-refund-ref1')).toHaveLength(1);
+  });
+
+  it('keeps both refunds when Square sends two for one payment at the same time', async () => {
+    const { deps, tables } = setup();
+    await recordPayment(deps, payment);
+    const at = '2026-12-03T10:00:00Z';
+    const [a, b] = await Promise.all([
+      recordRefund(deps, { id: 'ref1', status: 'COMPLETED', payment_id: 'pay1', amount_money: { amount: 1000 }, created_at: at }),
+      recordRefund(deps, { id: 'ref2', status: 'COMPLETED', payment_id: 'pay1', amount_money: { amount: 500 }, created_at: at })
+    ]);
+    expect([a.status, b.status]).toEqual([200, 200]);
+    expect(tables('reavers_app_square_payments')[0]).toMatchObject({ refunded_cents: 1500, refunds: { ref1: 1000, ref2: 500 } });
   });
 });

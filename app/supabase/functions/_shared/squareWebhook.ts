@@ -32,18 +32,23 @@ export async function recordPayment({ db, readOrder }: Deps, p: SquarePayment): 
   if (p.status !== "COMPLETED") return new Response("Not completed yet", { status: 200 });
   const order = p.order_id ? await readOrder(p.order_id) : null;
   if (p.order_id && !order) return fail("Order read", p.order_id);
-  const { data: known } = await db.from("reavers_app_square_items").select("title,kind");
-  const r = paymentRecord(p, order, known || []);
+  const items = await db.from("reavers_app_square_items").select("title,kind");
+  if (items.error) return fail("Item list read", items.error.message);   // filing without it would guess the kind
+  const r = paymentRecord(p, order, items.data || []);
 
   // Square sends several events per payment. The first completed one files it; later ones only refresh the fee and receipt,
   // so a kind treasury corrected by hand stays corrected.
-  const { data: existing } = await db.from("reavers_app_square_payments").select("id,kind").eq("square_payment_id", r.square_payment_id).maybeSingle();
+  const { data: existing, error: readError } = await db.from("reavers_app_square_payments").select("id,kind").eq("square_payment_id", r.square_payment_id).maybeSingle();
+  if (readError) return fail("Payment read", readError.message);
   if (existing) {
     const saved = await db.from("reavers_app_square_payments").update({ status: r.status, fee_cents: r.fee_cents, receipt_url: r.receipt_url }).eq("id", existing.id);
     if (saved.error) return fail("Payment write", saved.error.message);
     // The fee can arrive after the first event; book it once it is known.
     const fee = ledgerLines(r).filter(l => l.external_id.endsWith("-fee"));
-    if (fee.length) await db.from("reavers_app_transactions").upsert(fee, { onConflict: "external_id", ignoreDuplicates: true });
+    if (fee.length) {
+      const booked = await db.from("reavers_app_transactions").upsert(fee, { onConflict: "external_id", ignoreDuplicates: true });
+      if (booked.error) return fail("Fee write", booked.error.message);   // a 200 would stop Square retrying and lose the fee
+    }
     // A dues write that failed after the payment was filed is finished by Square's retry (the kind as filed, so treasury's correction holds).
     if (existing.kind === "dues" && duesWanted(r)) {
       const { data: filed, error } = await db.from("reavers_app_dues").select("id").eq("square_payment_id", r.square_payment_id).limit(1).maybeSingle();
@@ -75,14 +80,23 @@ export type SquareRefund = { id: string; status: string; payment_id: string; amo
 
 export async function recordRefund({ db }: Pick<Deps, "db">, f: SquareRefund): Promise<Response> {
   if (f.status !== "COMPLETED") return new Response("Refund not completed yet", { status: 200 });
-  const { data: pay, error } = await db.from("reavers_app_square_payments").select("id,refunds,summary,buyer_name").eq("square_payment_id", f.payment_id).maybeSingle();
-  if (error) return fail("Payment read", error.message);
   const amount = Number(f.amount_money?.amount ?? 0);
-  if (pay) {
-    const refunds = { ...(pay.refunds as Record<string, number>), [f.id]: amount };
+  // Two refunds of one payment can arrive at once. Each adds itself only if the total is still the one it read (compare and set),
+  // otherwise it reads again, so neither overwrites the other.
+  type Pay = { id: string; refunds: Record<string, number> | null; refunded_cents: number | null; summary: string | null; buyer_name: string | null };
+  let pay: Pay | null = null;
+  for (let attempt = 0; ; attempt++) {
+    const read = await db.from("reavers_app_square_payments").select("id,refunds,refunded_cents,summary,buyer_name").eq("square_payment_id", f.payment_id).maybeSingle();
+    if (read.error) return fail("Payment read", read.error.message);
+    pay = read.data as Pay | null;
+    if (!pay) break;
+    const refunds = { ...(pay.refunds || {}), [f.id]: amount };
     const total = Object.values(refunds).reduce((s, n) => s + Number(n), 0);
-    const up = await db.from("reavers_app_square_payments").update({ refunds, refunded_cents: total }).eq("id", pay.id);
+    const up = await db.from("reavers_app_square_payments").update({ refunds, refunded_cents: total })
+      .eq("id", pay.id).eq("refunded_cents", Number(pay.refunded_cents ?? 0)).select("id");
     if (up.error) return fail("Payment update", up.error.message);
+    if ((up.data || []).length) break;
+    if (attempt >= 4) return fail("Payment update", "the payment kept changing; Square will retry");
   }
   const ledger = await db.from("reavers_app_transactions").upsert({
     date: (f.updated_at || f.created_at).slice(0, 10), description: `Square refund${pay?.buyer_name ? ` to ${pay.buyer_name}` : ""}`,
