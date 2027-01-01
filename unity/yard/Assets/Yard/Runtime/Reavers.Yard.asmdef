@@ -1,0 +1,6 @@
+{
+  "name": "Reavers.Yard",
+  "rootNamespace": "Reavers.Yard",
+  "references": ["glTFast", "Unity.InputSystem"],
+  "autoReferenced": true
+}

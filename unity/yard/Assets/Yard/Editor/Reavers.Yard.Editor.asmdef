@@ -1,0 +1,7 @@
+{
+  "name": "Reavers.Yard.Editor",
+  "rootNamespace": "Reavers.Yard.Editor",
+  "references": ["Reavers.Yard", "glTFast"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}
