@@ -83,10 +83,17 @@ const jsonPost = (body: unknown, token?: string) => ({
 });
 const inSeconds = (ctx: Ctx, s: unknown) => (typeof s === "number" && s > 0 ? new Date(ctx.now() + s * 1000).toISOString() : null);
 
+/**
+ * A network error's words with every address cut down to its host. Deno puts the whole address in the message ("error sending request for
+ * url (https://graph.facebook.com/...?client_secret=...&access_token=...)"), and these messages are shown in the app, put in the address
+ * the browser comes back to after a sign-in, and logged. Discord webhook addresses carry their key in the path, so the path goes too.
+ */
+export const hideAddresses = (message: string) => message.replace(/\bhttps?:\/\/([^/\s)?#]+)[^\s)]*/gi, "$1");
+
 /** Calls a platform and returns its JSON, or throws PlatformError with the platform's own words. */
 async function call<T = Record<string, unknown>>(ctx: Ctx, label: string, url: string, init?: RequestInit): Promise<T> {
   let res: Response;
-  try { res = await ctx.fetch(url, init); } catch (e) { throw new PlatformError(`Couldn't reach ${label} (${(e as Error).message})`); }
+  try { res = await ctx.fetch(url, init); } catch (e) { throw new PlatformError(`Couldn't reach ${label} (${hideAddresses(String((e as Error)?.message ?? e))})`); }
   const text = await res.text();
   let body: Record<string, unknown> = {};
   try { body = text ? JSON.parse(text) : {}; } catch { body = { raw: text.slice(0, 300) }; }
