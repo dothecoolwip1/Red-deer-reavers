@@ -1,5 +1,6 @@
 // Event sign-up logic shared by the reavers-event-signup function and the app (tested from app/src/lib/events.test.ts).
 // No Deno- or Node-only APIs here: plain data only.
+import { returnUrlAllowed } from "./square.ts";
 
 export type TicketKind = "tournament" | "visitor" | "other";
 export const TICKET_KINDS: TicketKind[] = ["tournament", "visitor", "other"];
@@ -27,7 +28,9 @@ export function signupProblem(t: SignupTicket, e: Pick<SignupEvent, "ask_phone">
   if ((r.phone || "").length > 40) return "That phone number is too long.";
   if ((r.club || "").length > 120) return "That club name is too long.";
   if ((r.note || "").length > 1000) return "Keep the note under 1000 characters.";
-  if (!/^https:\/\/|^http:\/\/localhost[:/]/.test(r.return_url || "")) return "Bad return address.";
+  // Only the Reavers site or app (or a local copy): anything else would let anyone mint a genuine Reavers payment link that hands the
+  // buyer to their own page after paying. Checked here, before a place is held.
+  if (!returnUrlAllowed(r.return_url)) return "Bad return address.";
   return null;
 }
 

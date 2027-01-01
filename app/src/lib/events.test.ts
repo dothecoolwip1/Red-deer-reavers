@@ -22,6 +22,12 @@ describe("signupProblem", () => {
     expect(signupProblem(fighter, { ask_phone: true }, req({ phone: "403-555-0100" }))).toBeNull();
   });
   it("refuses odd return addresses", () => expect(signupProblem(fighter, event, req({ return_url: "javascript:alert(1)" }))).toMatch(/return/));
+  it("only sends people back to the Reavers site or app after paying, never another site", () => {
+    expect(signupProblem(fighter, event, req({ return_url: "https://reddeerreavers.com/app/#/events/ev-1" }))).toBeNull();
+    expect(signupProblem(fighter, event, req({ return_url: "http://localhost:5173/#/events/ev-1" }))).toBeNull();
+    for (const bad of ["https://evil.example/#/events/ev-1", "https://reddeerreavers.com.evil.example/", "http://localhost.evil.example/"])
+      expect(signupProblem(fighter, event, req({ return_url: bad })), bad).toMatch(/return/);
+  });
 });
 
 describe("returnUrlFor", () => {
