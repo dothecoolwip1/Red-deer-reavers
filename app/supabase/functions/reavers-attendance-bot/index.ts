@@ -13,6 +13,7 @@
 // Secrets: DISCORD_BOT_TOKEN, DISCORD_PUBLIC_KEY, DISCORD_LEADERSHIP_WEBHOOK, REAVERS_CRON_SECRET (APP_URL optional).
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { postToWebhook, type WebhookResult } from "../_shared/discordWebhook.ts";
+import { verifyDiscordInteraction } from "../_shared/discordInteraction.ts";
 import { sameSecret } from "../_shared/secrets.ts";
 
 const env = (k: string) => Deno.env.get(k) ?? "";
@@ -127,17 +128,11 @@ async function interaction(req: Request) {
   return json({ type: 4, data: { content: "This button has expired.", flags: 64 } });
 }
 
-const hex = (s: string) => new Uint8Array((s.match(/.{1,2}/g) ?? []).map(b => parseInt(b, 16)));
-async function verifyDiscord(req: Request, body: string) {
-  const signature = req.headers.get("x-signature-ed25519") ?? "";
-  const timestamp = req.headers.get("x-signature-timestamp") ?? "";
-  try {
-    const key = await crypto.subtle.importKey("raw", hex(env("DISCORD_PUBLIC_KEY")), { name: "Ed25519" }, false, ["verify"]);
-    return await crypto.subtle.verify("Ed25519", key, hex(signature), new TextEncoder().encode(timestamp + body));
-  } catch {
-    return false;
-  }
-}
+/** Discord's signature, and a timestamp no older than 5 minutes, so a signed answer can't be replayed later (see discordInteraction.ts). */
+const verifyDiscord = (req: Request, body: string) => verifyDiscordInteraction({
+  publicKey: env("DISCORD_PUBLIC_KEY"), signature: req.headers.get("x-signature-ed25519") ?? "",
+  timestamp: req.headers.get("x-signature-timestamp") ?? "", body, now: Date.now()
+});
 
 // ------------------------------------------------------------------ 3. the daily check
 
