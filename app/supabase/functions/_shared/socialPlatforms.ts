@@ -11,6 +11,7 @@
 //   Bluesky          docs.bsky.app/docs/advanced-guides/posts
 //   Discord          discord.com/developers/docs/resources/webhook#execute-webhook
 
+import { publicHttpsUrl } from "./urls.ts";
 import { blueskyLinkFacets, textFor, youtubeTitle, type Platform, type PostDraft, type PostStats, type TiktokPrivacy } from "./social.ts";
 
 export type Config = {
@@ -83,10 +84,17 @@ const jsonPost = (body: unknown, token?: string) => ({
 });
 const inSeconds = (ctx: Ctx, s: unknown) => (typeof s === "number" && s > 0 ? new Date(ctx.now() + s * 1000).toISOString() : null);
 
+/**
+ * A network error's words with every address cut down to its host. Deno puts the whole address in the message ("error sending request for
+ * url (https://graph.facebook.com/...?client_secret=...&access_token=...)"), and these messages are shown in the app, put in the address
+ * the browser comes back to after a sign-in, and logged. Discord webhook addresses carry their key in the path, so the path goes too.
+ */
+export const hideAddresses = (message: string) => message.replace(/\bhttps?:\/\/([^/\s)?#]+)[^\s)]*/gi, "$1");
+
 /** Calls a platform and returns its JSON, or throws PlatformError with the platform's own words. */
 async function call<T = Record<string, unknown>>(ctx: Ctx, label: string, url: string, init?: RequestInit): Promise<T> {
   let res: Response;
-  try { res = await ctx.fetch(url, init); } catch (e) { throw new PlatformError(`Couldn't reach ${label} (${(e as Error).message})`); }
+  try { res = await ctx.fetch(url, init); } catch (e) { throw new PlatformError(`Couldn't reach ${label} (${hideAddresses(String((e as Error)?.message ?? e))})`); }
   const text = await res.text();
   let body: Record<string, unknown> = {};
   try { body = text ? JSON.parse(text) : {}; } catch { body = { raw: text.slice(0, 300) }; }
@@ -108,8 +116,14 @@ async function call<T = Record<string, unknown>>(ctx: Ctx, label: string, url: s
   throw new PlatformError(`${label}: ${said}${detail}`, reconnect, retry && !gone, gone);
 }
 
+/** A photo or video from storage. Its address comes from the post, so it is only fetched from a public https host. */
+function mediaUrl(url: string): string {
+  if (!publicHttpsUrl(url)) throw new PlatformError("Couldn't read the file: its address isn't a public https address. Add it to the post again.", false, false);
+  return url;
+}
+
 async function bytes(ctx: Ctx, url: string): Promise<ArrayBuffer> {
-  const res = await ctx.fetch(url);
+  const res = await ctx.fetch(mediaUrl(url));
   if (!res.ok) throw new PlatformError(`Couldn't read the file from storage (${res.status})`);
   return res.arrayBuffer();
 }
@@ -245,7 +259,7 @@ export async function connectWithForm(ctx: Ctx, p: Platform, fields: Record<stri
     const password = (fields.password || "").trim();
     const service = (fields.service || "https://bsky.social").trim().replace(/\/+$/, "");
     if (!identifier || !password) throw new PlatformError("Enter the Bluesky handle and an app password.", false, false);
-    if (!/^https:\/\//.test(service)) throw new PlatformError("The Bluesky server address has to start with https://", false, false);
+    if (!publicHttpsUrl(service)) throw new PlatformError("The Bluesky server address has to be a public https:// address, like https://bsky.social", false, false);
     const s = await bskySession(ctx, { access_token: password, extra: { identifier, service } });
     const prof = await call<{ displayName?: string; avatar?: string }>(ctx, "Bluesky", `${BSKY_PUBLIC}/app.bsky.actor.getProfile?actor=${encodeURIComponent(s.did)}`).catch(() => ({} as { displayName?: string; avatar?: string }));
     return [{
@@ -316,6 +330,17 @@ export async function refresh(ctx: Ctx, p: Platform, c: Config, t: Token): Promi
 // ------------------------------------------------------------------ posting
 
 export async function publish(ctx: Ctx, p: Platform, c: Config, post: PostDraft, account: AccountRef, t: Token): Promise<Published> {
+  try {
+    return await publishTo(ctx, p, c, post, account, t);
+  } catch (e) {
+    // Uploads and file reads call fetch directly; their network errors carry the whole address (a TikTok upload address is signed), and
+    // the message is saved on the post and shown in the app. Same treatment as call().
+    if (e instanceof PlatformError) throw e;
+    throw new PlatformError(`Couldn't finish the post (${hideAddresses(String((e as Error)?.message ?? e))})`);
+  }
+}
+
+async function publishTo(ctx: Ctx, p: Platform, c: Config, post: PostDraft, account: AccountRef, t: Token): Promise<Published> {
   switch (p) {
     case "facebook": return facebook(ctx, c, post, account, t);
     case "instagram": return instagram(ctx, c, post, account, t);
@@ -423,7 +448,7 @@ async function youtube(ctx: Ctx, post: PostDraft, t: Token): Promise<Published> 
   }
   const upload = start.headers.get("Location");
   if (!upload) throw new PlatformError("YouTube didn't give an upload address.");
-  const file = await ctx.fetch(video.url);
+  const file = await ctx.fetch(mediaUrl(video.url));
   if (!file.ok || !file.body) throw new PlatformError(`Couldn't read the video from storage (${file.status})`);
   const done = await call<{ id: string; status?: { privacyStatus?: string } }>(ctx, "YouTube", upload, {
     method: "PUT", headers: { "Content-Type": video.mime, "Content-Length": String(video.size) }, body: file.body,
@@ -526,6 +551,7 @@ async function xPost(ctx: Ctx, post: PostDraft, a: AccountRef, t: Token): Promis
 
 async function bskySession(ctx: Ctx, t: Token) {
   const service = String(t.extra?.service || "https://bsky.social");
+  if (!publicHttpsUrl(service)) throw new PlatformError("The Bluesky server address saved for this account isn't a public https address. Connect it again.", true, false);
   const s = await call<{ did: string; handle: string; accessJwt: string }>(ctx, "Bluesky", `${service}/xrpc/com.atproto.server.createSession`,
     jsonPost({ identifier: t.extra?.identifier, password: t.access_token }));
   return { ...s, service };

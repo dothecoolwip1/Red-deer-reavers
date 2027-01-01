@@ -12,6 +12,9 @@
 //
 // Secrets: DISCORD_BOT_TOKEN, DISCORD_PUBLIC_KEY, DISCORD_LEADERSHIP_WEBHOOK, REAVERS_CRON_SECRET (APP_URL optional).
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
+import { postToWebhook, type WebhookResult } from "../_shared/discordWebhook.ts";
+import { verifyDiscordInteraction } from "../_shared/discordInteraction.ts";
+import { sameSecret } from "../_shared/secrets.ts";
 
 const env = (k: string) => Deno.env.get(k) ?? "";
 const DISCORD = "https://discord.com/api/v10";
@@ -125,23 +128,17 @@ async function interaction(req: Request) {
   return json({ type: 4, data: { content: "This button has expired.", flags: 64 } });
 }
 
-const hex = (s: string) => new Uint8Array((s.match(/.{1,2}/g) ?? []).map(b => parseInt(b, 16)));
-async function verifyDiscord(req: Request, body: string) {
-  const signature = req.headers.get("x-signature-ed25519") ?? "";
-  const timestamp = req.headers.get("x-signature-timestamp") ?? "";
-  try {
-    const key = await crypto.subtle.importKey("raw", hex(env("DISCORD_PUBLIC_KEY")), { name: "Ed25519" }, false, ["verify"]);
-    return await crypto.subtle.verify("Ed25519", key, hex(signature), new TextEncoder().encode(timestamp + body));
-  } catch {
-    return false;
-  }
-}
+/** Discord's signature, and a timestamp no older than 5 minutes, so a signed answer can't be replayed later (see discordInteraction.ts). */
+const verifyDiscord = (req: Request, body: string) => verifyDiscordInteraction({
+  publicKey: env("DISCORD_PUBLIC_KEY"), signature: req.headers.get("x-signature-ed25519") ?? "",
+  timestamp: req.headers.get("x-signature-timestamp") ?? "", body, now: Date.now()
+});
 
 // ------------------------------------------------------------------ 3. the daily check
 
 async function daily(req: Request) {
   const secret = env("REAVERS_CRON_SECRET");
-  if (!secret || req.headers.get("x-reavers-cron") !== secret) return json({ error: "Forbidden" }, 403);
+  if (!sameSecret(req.headers.get("x-reavers-cron"), secret)) return json({ error: "Forbidden" }, 403);
   // Admins can turn this post off on Team → Reminders (until that update is applied the table isn't there, and it stays on).
   const settings = await service.from("reavers_app_reminder_settings").select("noshow_enabled").eq("id", 1).maybeSingle();
   if (!settings.error && settings.data && settings.data.noshow_enabled === false) return json({ no_shows: 0, expired: 0, off: true });
@@ -164,17 +161,20 @@ async function daily(req: Request) {
     for (const p of expired) lines.push(`• ${clean(p.name)}${p.reply_text ? ` (they answered: "${clean(p.reply_text).slice(0, 200)}")` : " (no answer)"}`);
     lines.push("Keep them or mark them removed in the app.");
   }
-  if (lines.length) await leadership(`${lines.join("\n")}\n${APP_URL}`);
-  return json({ no_shows: no_shows.length, expired: expired.length });
+  const posted = lines.length ? await leadership(`${lines.join("\n")}\n${APP_URL}`) : null;
+  // The daily list only goes to Discord: say so when it didn't get there, so the schedule's log shows it.
+  return json({ no_shows: no_shows.length, expired: expired.length, posted: posted ? posted.ok : null }, posted && !posted.ok ? 502 : 200);
 }
 
 // ------------------------------------------------------------------ helpers
 
-async function leadership(content: string) {
+/** A note to the leadership channel. Never throws (see postToWebhook): the DM or the saved answer it reports on has already happened. */
+async function leadership(content: string): Promise<WebhookResult | null> {
   const url = env("DISCORD_LEADERSHIP_WEBHOOK");
-  if (!url) return;
-  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: content.slice(0, 1990), allowed_mentions: { parse: [] } }) });
-  if (!res.ok) console.error("leadership webhook", res.status, await res.text());
+  if (!url) return null;
+  const r = await postToWebhook(url, content);
+  if (!r.ok) console.error("leadership webhook", r.status ?? 0, r.error ?? "");
+  return r;
 }
 
 const clean = (s: string) => s.replace(/([*_`~|>\\])/g, "\\$1").replace(/@/g, "@\u200b");

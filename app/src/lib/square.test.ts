@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkoutFailure, checkoutProblem, duesKey, kindOf, ledgerLines, paymentLinkBody, paymentRecord, splitByKind, squareSignature, validSignature } from "./square";
+import { checkoutFailure, checkoutProblem, duesKey, kindOf, ledgerLines, paymentLinkBody, paymentRecord, returnUrlAllowed, splitByKind, squareSignature, validSignature } from "./square";
 
 const known = [{ title: "Visitor fee", kind: "visitor" }, { title: "Reavers sticker", kind: "sticker" }];
 
@@ -104,6 +104,18 @@ describe("checkout", () => {
     expect(b.order.line_items[0]).toMatchObject({ name: "Monthly dues (November 2026)", quantity: "1", base_price_money: { amount: 3000, currency: "CAD" } });
     expect(b.order.metadata).toEqual({ reavers_kind: "dues", reavers_item: item.id, buyer_name: "Sam", user_id: "u1", dues_month: "2026-11" });
     expect(b.checkout_options.redirect_url).toBe(req.return_url);
+  });
+});
+
+describe("returnUrlAllowed: where Square sends the buyer after paying", () => {
+  it("accepts the Reavers site and app, and a local copy while developing", () => {
+    for (const ok of ["https://reddeerreavers.com/app/#/pay?paid=1", "https://app.reddeerreavers.com/#/pay?paid=1", "http://localhost:5173/#/pay", "http://localhost/pay"])
+      expect(returnUrlAllowed(ok), ok).toBe(true);
+  });
+  it("refuses any other site, so a real Reavers payment link cannot hand the buyer to a look-alike page afterwards", () => {
+    for (const bad of ["https://evil.example/thanks", "https://reddeerreavers.com.evil.example/", "https://evil.example/?https://reddeerreavers.com/",
+      "https://user@reddeerreavers.com@evil.example/", "http://reddeerreavers.com/", "http://localhost.evil.example/", "javascript:alert(1)", ""])
+      expect(returnUrlAllowed(bad), bad).toBe(false);
   });
 });
 

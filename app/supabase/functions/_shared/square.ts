@@ -166,6 +166,20 @@ export type CheckoutRequest = { quantity: number; buyer_name: string; buyer_emai
 export const monthLabel = (ym: string) =>
   new Intl.DateTimeFormat("en-CA", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${ym.slice(0, 7)}-01T12:00:00Z`));
 
+/**
+ * Where Square may send the buyer after paying: the Reavers site or app (the origins reavers-square-checkout allows), or a local copy while
+ * developing. Anything else would let anyone mint a genuine Reavers payment link that hands the buyer to their own page afterwards.
+ * checkoutProblem only checks the shape; the function checks this (the app's copy of checkoutProblem is tested to leave origins to it).
+ */
+export function returnUrlAllowed(url: unknown): boolean {
+  if (typeof url !== "string") return false;
+  let u: URL;
+  try { u = new URL(url); } catch { return false; }
+  if (u.username || u.password) return false;
+  if (u.protocol === "https:") return u.hostname === "reddeerreavers.com" || u.hostname === "app.reddeerreavers.com";
+  return u.protocol === "http:" && u.hostname === "localhost";
+}
+
 /** Checks a checkout request; returns what is wrong, in words for the buyer, or null. */
 export function checkoutProblem(item: CheckoutItem, r: CheckoutRequest): string | null {
   if (!Number.isInteger(r.quantity) || r.quantity < 1 || r.quantity > item.max_quantity) return `Pick between 1 and ${item.max_quantity}.`;
